@@ -169,7 +169,7 @@ test('timers: a bad delay never fires at once or overflows, and a timer can be c
 import {restoreDefaults} from '../lib/prefs/about.js';
 import {KEPT_KEYS, RESET_KEYS} from '../lib/core/defaults.js';
 
-test('restore defaults: tracking and setup reset while connector data and credentials stay', () => {
+test('restore defaults: visual settings reset while legacy tracking, alert rules and credentials are kept', () => {
     const source = Gio.SettingsSchemaSource.new_from_directory(`${GLib.path_get_dirname(GLib.path_get_dirname(import.meta.url.replace('file://', '')))}/schemas`, null, false);
     const settings = Gio.Settings.new_full(source.lookup('org.gnome.shell.extensions.gnome-ai-quota', false), Gio.memory_settings_backend_new(), null);
     // Change one of each kind that is restored, including the enum ones.
@@ -194,18 +194,19 @@ test('restore defaults: tracking and setup reset while connector data and creden
     settings.set_boolean('first-use-done', true);
     settings.set_value('account-status', new GLib.Variant('a{ss}', {claude: 'rejected'}));
 
+    const legacyBefore = new Map(KEPT_KEYS.map(key => [key, settings.get_user_value(key)?.print(true) ?? null]));
     restoreDefaults(settings);
 
     for (const key of RESET_KEYS)
         assertTrue(settings.get_user_value(key) === null, `${key} was reset`);
     assertEqual([settings.get_string('position'), settings.get_string('compact-mode'), settings.get_int('bar-count'), settings.get_string('theme'),
         settings.get_boolean('notifications-enabled'), settings.get_int('alert-week-percent'), settings.get_boolean('alert-session-enabled'), settings.get_string('data-source')],
-    ['right', 'auto', 3, 'sistema-gnome', true, 95, true, 'demo']);
+    ['right', 'auto', 3, 'sistema-gnome', true, 50, false, 'demo']);
     for (const key of KEPT_KEYS)
-        assertTrue(settings.get_user_value(key) !== null, `${key} was kept`);
+        assertEqual(settings.get_user_value(key)?.print(true) ?? null, legacyBefore.get(key), `${key} was kept`);
     assertEqual([settings.get_strv('untracked-providers'), settings.get_strv('terms-acknowledged'), settings.get_string('command-code-username'),
         settings.get_int('credentials-revision'), settings.get_value('account-status').deepUnpack()],
-    [[], ['claude'], 'someone', 7, {claude: 'rejected'}]);
+    [['codex'], ['claude'], 'someone', 7, {claude: 'rejected'}]);
 });
 
 test('restore defaults: the shell is told once, not once for every key', () => {
@@ -222,7 +223,7 @@ test('restore defaults: the shell is told once, not once for every key', () => {
     assertEqual(changes, ['position=right', 'theme=sistema-gnome']);
 });
 
-test('restore defaults: later edits and setup dismissal reach an independent observer', () => {
+test('restore defaults: later visual writes reach an independent observer and setup remains saved', () => {
     const source = Gio.SettingsSchemaSource.new_from_directory(`${GLib.path_get_dirname(GLib.path_get_dirname(import.meta.url.replace('file://', '')))}/schemas`, null, false);
     const schema = source.lookup('org.gnome.shell.extensions.gnome-ai-quota', false);
     const backend = Gio.memory_settings_backend_new();
@@ -236,7 +237,7 @@ test('restore defaults: later edits and setup dismissal reach an independent obs
     assertEqual([observer.get_string('position'), observer.get_boolean('first-use-done')], ['center', true]);
     assertEqual(settings.get_has_unapplied(), false);
     restoreDefaults(settings);
-    assertEqual([observer.get_string('position'), observer.get_boolean('first-use-done')], ['right', false]);
+    assertEqual([observer.get_string('position'), observer.get_boolean('first-use-done')], ['right', true]);
     settings.set_int('bar-count', 5);
     assertEqual(observer.get_int('bar-count'), 5);
 });

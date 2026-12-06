@@ -188,19 +188,39 @@ async function runView({demo}) {
 
 async function accountMenu() {
     const {readInput, readKey, terminalLogin} = await import('./elfvision-accounts.js');
-    const {editAccount} = await import('../lib/services/portableAccounts.js');
+    const {editAccount, editPortableAlerts} = await import('../lib/services/portableAccounts.js');
     const {bindLiveCredential} = await import('../lib/services/liveRuntime.js');
     const {openPortableProfile} = await import('../lib/services/portableProfile.js');
     const config = await openPortableProfile().load();
     const connectors = config?.connectors ?? [];
-    print('Accounts');
+    print('Accounts and alerts');
+    print('alerts | alerts {session|week|month|credits} {on|off|CRITICAL WARNING|CRITICAL off}');
+    print('alerts {connection|notifications} on|off | alerts hysteresis 1..20');
     connectors.forEach((entry, index) => print(`  ${index + 1}. ${entry.label || entry.providerId} (${entry.providerId})`));
     print('add PROVIDER | bind N | key N | connect N | pause N | resume N');
     print('vaults | move N COLLECTION | cancel-move N confirm | remove-origin N confirm | remove N confirm');
     const cancellable = new Gio.Cancellable();
     const unwatch = onTermination(() => cancellable.cancel());
     try {
-        const [action, operand, confirmation] = (await readInput(128, cancellable)).trim().split(/\s+/);
+        const [action, operand, confirmation, ...rest] = (await readInput(128, cancellable)).trim().split(/\s+/);
+        if (action === 'alerts') {
+            if (operand)
+                await editPortableAlerts([operand, confirmation, ...rest].filter(Boolean).join(' '));
+            const updated = await openPortableProfile().load();
+            if (!updated) {
+                print('Create or migrate a Live profile first.');
+            } else {
+                for (const [type, rule] of Object.entries(updated.alertRules.thresholds)) {
+                    print(`${type}: ${rule.enabled ? `${rule.percent}% critical` : 'off'}` +
+                        (rule.enabled && rule.warningEnabled ? `, ${rule.warningPercent}% warning` : ''));
+                }
+                print(`Connection: ${updated.alertRules.connection ? 'on' : 'off'} · Alerts: ${updated.terminalAlerts ? 'on' : 'off'}` +
+                    ` · Hysteresis: ${updated.alertRules.hysteresis}%`);
+            }
+            print('Press Enter to return.');
+            await readInput(128, cancellable);
+            return;
+        }
         if (action === 'add') {
             await editAccount('add', operand);
             return;
@@ -233,8 +253,11 @@ async function accountMenu() {
             print('Unofficial access may violate provider terms and risk account suspension. If you accept, return to Accounts and enter connect N accept.');
             print('Press Enter to return.');
             await readInput(128, cancellable).catch(() => {});
-        } else if (!cancellable.is_cancelled() && error.code !== 'invalid_input')
-            print(`Account action failed (${error.code ?? 'unavailable'}).`);
+        } else if (!cancellable.is_cancelled()) {
+            print(`Action failed (${error.code ?? 'unavailable'}). Stop the service before editing a busy profile.`);
+            print('Press Enter to return.');
+            await readInput(128, cancellable).catch(() => {});
+        }
     } finally {
         unwatch();
     }

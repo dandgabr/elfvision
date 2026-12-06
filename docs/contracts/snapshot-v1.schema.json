@@ -46,6 +46,18 @@
                 "window": { "type": "string", "minLength": 1 },
                 "resetsAt": { "$ref": "#/$defs/timestamp" },
                 "percentUsed": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+                "id": { "type": "string", "maxLength": 64 },
+                "windowSecs": { "type": "number", "exclusiveMinimum": 0 },
+                "basis": { "const": "allowance" },
+                "pool": {
+                  "type": "object",
+                  "required": ["id", "name", "short"],
+                  "properties": {
+                    "id": { "type": "string", "maxLength": 64 },
+                    "name": { "type": "string", "maxLength": 64 },
+                    "short": { "type": "string", "maxLength": 8 }
+                  }
+                },
                 "amount": { "type": "string", "pattern": "^-?[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$" },
                 "limit": { "type": ["string", "null"] },
                 "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" }

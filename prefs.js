@@ -4,14 +4,12 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {firstUsePolicy} from './lib/core/firstUse.js';
-import {openFirstUse} from './lib/prefs/firstUse.js';
+import {openPortableProfile} from './lib/services/portableProfile.js';
+import {createDemoProviders} from './lib/providers/demo.js';
 import {scanThemes} from './lib/services/themeFiles.js';
 import {buildAboutGroup} from './lib/prefs/about.js';
-import {buildAccountsPage} from './lib/prefs/accounts.js';
 import {addPopupControls, popupPresentationPage} from './lib/prefs/popup.js';
 import {addBarConnectorsRow} from './lib/prefs/barConnectors.js';
-import {buildNotificationsPage} from './lib/prefs/notifications.js';
 import {createSuggestedFontsGroup} from './lib/prefs/suggestedFonts.js';
 import {builtinCatalog, selectedThemeName, themeDefaultIndicators, themePresentation} from './lib/prefs/themeCatalog.js';
 import {bindLogLevel, setLogProcess} from './lib/services/diagnostics.js';
@@ -168,11 +166,25 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         const _ = this.gettext.bind(this);
         const handlerIds = [];
         const initialTarget = settings.get_string('prefs-target');
-        let assistant = null;
-        let closed = false;
-        const closeSetup = () => assistant?.close();
+        let liveConnectors = null;
+        let registryGeneration = 0;
+        const demoConnectors = createDemoProviders().map(provider => ({
+            id: provider.id, providerId: provider.id, label: provider.name,
+        }));
+        const registry = demo => demo ? demoConnectors : liveConnectors;
+        registry.subscribe = listener => {
+            const generation = ++registryGeneration;
+            let closed = false;
+            const update = connectors => {
+                if (!closed && generation === registryGeneration) {
+                    liveConnectors = connectors;
+                    listener();
+                }
+            };
+            openPortableProfile().load().then(profile => update(profile?.connectors ?? []), () => update(null));
+            return () => { closed = true; };
+        };
         window.connect('close-request', () => {
-            closed = true;
             handlerIds.splice(0).forEach(id => settings.disconnect(id));
             return false;
         });
@@ -197,7 +209,7 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         });
         settings.bind('bar-count', count, 'value', 0);
         bar.add(count);
-        addBarConnectorsRow({group: bar, window, settings, gettext: _, handlerIds});
+        addBarConnectorsRow({group: bar, window, settings, gettext: _, handlerIds, registry});
 
         const compact = choiceRow(settings, 'compact-mode', [
             ['auto', _('Automatic')],
@@ -313,7 +325,7 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         });
         settings.bind('auto-open', autoOpen, 'active', 0);
         popup.add(autoOpen);
-        addPopupControls({group: popup, window, settings, gettext: _, handlerIds});
+        addPopupControls({group: popup, window, settings, gettext: _, handlerIds, registry});
         page.add(popup);
 
         const advanced = new Adw.PreferencesGroup();
@@ -325,58 +337,47 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
             ['live', _('Real providers')],
             ['demo', _('Demo data (made up)')],
         ], _('Data source'), _('Demo data queries no account.'), handlerIds);
-        const scenario = choiceRow(settings, 'demo-scenario', [
-            ['steady', _('Steady')],
-            ['flaky', _('Flaky')],
-            ['drifting', _('Drifting')],
-        ].map(([value, label]) => [value === 'drifting' ? 'drift' : value, label]),
-        _('Demo scenario'), _('Steady: all fine. Flaky: errors come and go. Drifting: usage climbs.'), handlerIds);
-        const syncScenario = () => {
-            scenario.sensitive = settings.get_string('data-source') === 'demo';
-        };
-        syncScenario();
-        handlerIds.push(settings.connect('changed::data-source', syncScenario));
         expander.add_row(source);
-        expander.add_row(scenario);
         advanced.add(expander);
         page.add(advanced);
-        const accounts = buildAccountsPage({window, settings, gettext: _, handlerIds, extensionPath: this.path, onShow: closeSetup});
-        const notificationsPage = buildNotificationsPage({settings, gettext: _, handlerIds});
-        const setup = () => {
-            if (assistant || closed)
-                return;
-            assistant = openFirstUse({window, settings, gettext: _, accounts, extensionPath: this.path,
-                notificationsPage, onClosed: () => { assistant = null; }});
-        };
-        page.add(buildAboutGroup({window, settings, gettext: _, version: this.metadata['version-name'] ?? '', extensionPath: this.path, setup}));
-        window.add(accounts.page);
+
+        const accountsPage = new Adw.PreferencesPage({title: _('Account setup'), icon_name: 'system-users-symbolic'});
+        const accounts = new Adw.PreferencesGroup({title: _('Manage accounts in a terminal')});
+        accounts.add(new Adw.ActionRow({title: _('Open the terminal interface'),
+            subtitle: 'elfvision tui', use_markup: false}));
+        accounts.add(new Adw.ActionRow({title: _('Start the local service'),
+            subtitle: 'elfvision serve', use_markup: false}));
+        accounts.add(new Adw.ActionRow({title: _('Start the Demo service'),
+            subtitle: 'elfvision --demo serve', use_markup: false}));
+        accountsPage.add(accounts);
+
+        const notifications = new Adw.PreferencesGroup({title: _('Notifications'),
+            description: _('Edit quota alert rules in the terminal interface.')});
+        const display = new Adw.SwitchRow({title: _('Show desktop notifications')});
+        settings.bind('notifications-enabled', display, 'active', Gio.SettingsBindFlags.DEFAULT);
+        notifications.add(display);
+        const test = new Adw.ActionRow({title: _('Send a test notification'), activatable: true});
+        test.connect('activated', () => settings.set_int('test-notification', (settings.get_int('test-notification') + 1) % 2147483647));
+        notifications.add(test);
+        page.add(notifications);
+        page.add(buildAboutGroup({window, settings, gettext: _, version: this.metadata['version-name'] ?? '',
+            extensionPath: this.path, setup: () => window.set_visible_page(accountsPage)}));
         window.add(page);
-        window.add(notificationsPage);
-        const showPopup = () => {
-            if (settings.get_string('prefs-target') !== 'popup')
+        window.add(accountsPage);
+        const showTarget = () => {
+            const target = settings.get_string('prefs-target');
+            if (!target)
                 return;
             settings.set_string('prefs-target', '');
-            closeSetup();
-            window.set_visible_page(page);
-            window.push_subpage(popupPresentationPage({window, settings, gettext: _, handlerIds}));
+            if (target === 'popup') {
+                window.set_visible_page(page);
+                window.push_subpage(popupPresentationPage({window, settings, gettext: _, handlerIds, registry}));
+            } else {
+                window.set_visible_page(accountsPage);
+            }
         };
-        handlerIds.push(settings.connect('changed::prefs-target', showPopup));
-        if (initialTarget === 'popup')
-            showPopup();
-        const considerSetup = () => {
-            if (closed || assistant || accounts.registryUnavailable?.())
-                return;
-            const policy = firstUsePolicy({done: settings.get_boolean('first-use-done'),
-                source: settings.get_string('data-source'), target: initialTarget || settings.get_string('prefs-target'),
-                states: [...accounts.controllers.values()].map(controller => controller.snapshot())});
-            if (policy === 'complete')
-                settings.set_boolean('first-use-done', true);
-            else if (policy === 'open')
-                setup();
-        };
-        const unsubscribes = [...accounts.controllers.values()].map(controller => controller.subscribe(considerSetup));
-        window.connect('close-request', () => { unsubscribes.forEach(fn => fn()); return false; });
-        // Keyring lookup finishes asynchronously. Unknown or unavailable accounts never count as absent.
-        Promise.allSettled([...accounts.controllers.values()].map(controller => controller.refresh())).then(considerSetup);
+        handlerIds.push(settings.connect('changed::prefs-target', showTarget));
+        if (initialTarget)
+            showTarget();
     }
 }

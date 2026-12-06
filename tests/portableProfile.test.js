@@ -29,3 +29,23 @@ test('portable profile: migration is atomic, idempotent and retains consent', as
         lock.close(null);
     }
 });
+
+test('portable alert settings use the profile lock and preserve unrelated rules', async () => {
+    const directory = tmpDir();
+    const profile = openPortableProfile(directory);
+    const {editPortableAlerts} = await import('../lib/services/portableAccounts.js');
+    const lock = await profile.acquire();
+    await profile.initialize();
+    const options = {profile: openPortableProfile(directory), ensureLegacyInactive: async () => {}};
+    try {
+        assertEqual(await editPortableAlerts('week 90 75', options).catch(error => error.code), 'busy');
+    } finally {
+        lock.close(null);
+    }
+    await editPortableAlerts('week 90 75', options);
+    assertEqual(await editPortableAlerts('week 70 75', options).catch(error => error.code), 'invalid_input');
+    await editPortableAlerts('connection off', options);
+    const config = await profile.load();
+    assertEqual(config.alertRules.thresholds.week, {enabled: true, percent: 90, warningEnabled: true, warningPercent: 75});
+    assertEqual(config.alertRules.connection, false);
+});

@@ -3114,3 +3114,72 @@ msgstr "Cenário de demonstração"
 #: prefs.js:329
 msgid "Steady: all fine. Flaky: errors come and go. Drifting: usage climbs."
 msgstr "Estável: tudo certo. Instável: erros vão e vêm. Subindo: o uso sobe."
+
+msgid "Connecting to Elfvision…"
+msgstr "Conectando ao Elfvision…"
+
+msgid "No Live profile. Open Account setup to get started."
+msgstr "Nenhum perfil Live. Abra Configuração de contas para começar."
+
+msgid "Service stopped. Start it from a terminal."
+msgstr "Serviço parado. Inicie-o em um terminal."
+
+msgid "The local service connection is unavailable."
+msgstr "A conexão com o serviço local está indisponível."
+
+msgid "The local service disconnected."
+msgstr "O serviço local se desconectou."
+
+msgid "The local service version is incompatible."
+msgstr "A versão do serviço local é incompatível."
+
+msgid "The service response is too large."
+msgstr "A resposta do serviço é grande demais."
+
+msgid "Refresh requested."
+msgstr "Atualização solicitada."
+
+msgid "Refresh already requested."
+msgstr "Já há uma solicitação de atualização."
+
+msgid "Refresh limited. Try again shortly."
+msgstr "Limite de atualizações atingido. Tente novamente em instantes."
+
+msgid "Could not request a refresh."
+msgstr "Não foi possível solicitar uma atualização."
+
+msgid "Resume a connector in the terminal."
+msgstr "Retome um conector no terminal."
+
+msgid "Use Elfvision in a terminal to add a connector."
+msgstr "Use o Elfvision no terminal para adicionar um conector."
+
+msgid "Account setup"
+msgstr "Configuração de contas"
+
+msgid "Manage accounts in a terminal"
+msgstr "Gerencie as contas em um terminal"
+
+msgid "Open the terminal interface"
+msgstr "Abra a interface de terminal"
+
+msgid "Start the local service"
+msgstr "Inicie o serviço local"
+
+msgid "Start the Demo service"
+msgstr "Inicie o serviço de demonstração"
+
+msgid "Edit quota alert rules in the terminal interface."
+msgstr "Edite as regras de alerta de cota na interface de terminal."
+
+msgid "Show desktop notifications"
+msgstr "Mostrar notificações na área de trabalho"
+
+msgid "Provider connection needs attention"
+msgstr "A conexão com o provedor precisa de atenção"
+
+msgid "Connector configuration is unavailable."
+msgstr "A configuração dos conectores está indisponível."
+
+msgid "See the commands for managing accounts and starting the service."
+msgstr "Veja os comandos para gerenciar contas e iniciar o serviço."
