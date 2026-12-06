@@ -12,13 +12,20 @@ extension from the AI tools while it runs (docs/adr/0002, 0009). To use another 
 edit the file by hand. An existing id is kept unless --force is given.
 """
 import argparse
+import fcntl
 import json
 import os
 import pathlib
+import pty
 import re
+import select
 import shutil
+import signal
 import stat
+import subprocess
 import sys
+import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -126,6 +133,100 @@ def open_https(target, timeout):
     return _https_only_opener().open(target, timeout=timeout)
 
 
+def google_client_from_url(url):
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        if (parsed.scheme != 'https' or parsed.netloc != 'accounts.google.com'
+                or parsed.path not in ('/o/oauth2/auth', '/o/oauth2/v2/auth')):
+            return None
+        ids = urllib.parse.parse_qs(parsed.query).get('client_id', [])
+        if len(ids) == 1 and re.fullmatch(r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', ids[0]):
+            return ids[0]
+    except ValueError:
+        pass
+    return None
+
+
+def select_google_clients(identities, observed):
+    if len(identities) == 1:
+        return sorted(identities)
+    return [observed] if observed in identities else []
+
+
+def observe_google_client(binary):
+    """Observe the public authorization URL without opening a browser or sharing user state."""
+    bwrap = shutil.which('bwrap')
+    if not bwrap:
+        return None
+    with tempfile.TemporaryDirectory(prefix='elfvision-oauth-discovery-') as directory:
+        root = pathlib.Path(directory)
+        (root / 'runtime').mkdir(mode=0o700)
+        (root / 'passwd').write_text(f'elfvision:x:{os.getuid()}:{os.getgid()}:Elfvision:/work:/bin/sh\n')
+        helper = root / 'browser-probe'
+        helper.write_text('#!/usr/bin/python3 -I\nimport pathlib,re,sys,urllib.parse\n'
+                          'for value in sys.argv[1:]:\n'
+                          ' if not value.startswith("https://accounts.google.com/") or len(value) > 8192: continue\n'
+                          ' url = urllib.parse.urlsplit(value)\n'
+                          ' if url.path not in ("/o/oauth2/auth", "/o/oauth2/v2/auth"): continue\n'
+                          ' ids = urllib.parse.parse_qs(url.query).get("client_id", [])\n'
+                          ' if len(ids) == 1 and re.fullmatch(r"[0-9]{12,13}-[a-z0-9]{30,34}\\.apps\\.googleusercontent\\.com", ids[0]):\n'
+                          '  pathlib.Path("/work/client-id").write_text(ids[0])\n'
+                          '  break\n')
+        helper.chmod(0o700)
+        (root / 'xdg-open').symlink_to(helper.name)
+        command = [bwrap, '--die-with-parent', '--unshare-all', '--ro-bind', '/usr', '/usr',
+                   '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/lib', '/lib',
+                   '--symlink', 'usr/bin', '/bin', '--dev', '/dev', '--proc', '/proc',
+                   '--tmpfs', '/tmp', '--ro-bind', str(root / 'passwd'), '/etc/passwd',
+                   '--bind', directory, '/work', '--ro-bind', str(binary), '/agy', '--chdir', '/work',
+                   '--clearenv', '--setenv', 'HOME', '/work', '--setenv', 'XDG_RUNTIME_DIR', '/work/runtime',
+                   '--setenv', 'PATH', '/work:/usr/bin', '--setenv', 'BROWSER', '/work/browser-probe',
+                   '--setenv', 'TERM', 'xterm-256color', '/agy']
+        master, slave = pty.openpty()
+        child = None
+        try:
+            child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+            deadline = time.monotonic() + 10
+            output = b''
+            selected = False
+            while time.monotonic() < deadline:
+                try:
+                    fd = os.open(root / 'client-id', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                except FileNotFoundError:
+                    pass
+                else:
+                    with os.fdopen(fd, 'rb') as source:
+                        if not stat.S_ISREG(os.fstat(fd).st_mode):
+                            return None
+                        observed = source.read(128).decode('ascii', errors='ignore')
+                    if re.fullmatch(r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', observed):
+                        return observed
+                if select.select([master], [], [], 0.1)[0]:
+                    output = (output + os.read(master, 65536))[-65536:]
+                    if not selected and b'Select login method' in output and b'Google OAuth' in output:
+                        os.write(master, b'\r')
+                        selected = True
+                    for candidate in re.findall(rb'https://accounts\.google\.com/[^\s"\x1b]+', output):
+                        observed = google_client_from_url(candidate.decode('ascii', errors='ignore'))
+                        if observed:
+                            return observed
+                if child.poll() is not None:
+                    break
+        except (OSError, subprocess.SubprocessError):
+            return None
+        finally:
+            if child and child.poll() is None:
+                os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    child.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+            os.close(slave)
+            os.close(master)
+    return None
+
+
 def google_pair(spec):
     """The id and secret of the Google client the installed program signs in with.
 
@@ -142,8 +243,12 @@ def google_pair(spec):
     ids = {m.decode() for m in re.findall(rb'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', data)}
     # Strings sit side by side in the program: a secret is the first 35 characters.
     secrets = {m.decode()[:35] for m in re.findall(rb'GOCSPX-[A-Za-z0-9_-]{20,}', data)}
+    if not ids or not secrets or len(ids) > 16 or len(secrets) > 16:
+        return None, None
+    observed = observe_google_client(pathlib.Path(path).resolve()) if len(ids) > 1 else None
+    candidates = select_google_clients(ids, observed)
     pairs = []
-    for client_id in sorted(ids):
+    for client_id in candidates:
         for secret in sorted(secrets):
             body = urllib.parse.urlencode({
                 'grant_type': 'authorization_code', 'code': 'not-a-real-code', 'client_id': client_id,
@@ -185,6 +290,60 @@ def from_public_source(spec):
     return None, None
 
 
+def read_configuration(path):
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return {'version': 1, 'providers': {}}
+    with os.fdopen(descriptor, 'r') as source:
+        info = os.fstat(descriptor)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or info.st_mode & 0o077 or info.st_size > 65536):
+            raise ValueError('unsafe OAuth client configuration')
+        data = json.load(source)
+    if (not isinstance(data, dict) or data.get('version') != 1
+            or not isinstance(data.get('providers'), dict)):
+        raise ValueError('invalid OAuth client configuration')
+    return data
+
+
+def save_discoveries(path, discoveries, *, force=False):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = path.parent.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
+        raise ValueError('unsafe OAuth client configuration directory')
+    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path.with_suffix('.lock'), flags, 0o600), 'r+') as lease:
+        info = os.fstat(lease.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError('unsafe OAuth client configuration lock')
+        fcntl.flock(lease, fcntl.LOCK_EX)
+        data = read_configuration(path)
+        saved = []
+        for name, discovered in discoveries.items():
+            old = data['providers'].get(name)
+            entry = old if isinstance(old, dict) else {}
+            if not force and entry.get('clientId') and ('clientSecret' not in discovered or entry.get('clientSecret')):
+                continue
+            data['providers'][name] = {**entry, **discovered}
+            saved.append(name)
+        if not saved:
+            return saved
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', prefix='.providers-', dir=path.parent, delete=False) as out:
+                temporary = pathlib.Path(out.name)
+                json.dump(data, out, indent=2)
+                out.write('\n')
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(temporary, path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        return saved
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('providers', nargs='*', default=list(PROVIDERS))
@@ -195,15 +354,13 @@ def main():
     if unknown:
         sys.exit(f'unknown provider: {", ".join(unknown)}')
 
-    data = {'version': 1, 'providers': {}}
-    if CONFIG.exists():
-        try:
-            data = json.loads(CONFIG.read_text())
-        except (OSError, ValueError):
-            sys.exit(f'{CONFIG} exists but cannot be read; fix or remove it first')
-        data.setdefault('providers', {})
+    try:
+        data = read_configuration(CONFIG)
+    except (OSError, ValueError):
+        sys.exit(f'{CONFIG} exists but cannot be read securely; fix it first')
 
-    changed = False
+    discoveries = {}
+    sources = {}
     for name in args.providers:
         entry = data['providers'].get(name)
         if not isinstance(entry, dict):
@@ -213,11 +370,12 @@ def main():
             print(f'{name}: already set, kept')
             continue
         spec = PROVIDERS[name]
+        discovered = {}
         if spec.get('custom') == 'google_pair':
             found, source = google_pair(spec)
             client_id = found['clientId'] if found else None
             if found:
-                entry['clientSecret'] = found['clientSecret']
+                discovered['clientSecret'] = found['clientSecret']
         else:
             client_id, source = from_binary(spec)
             if not client_id:
@@ -225,23 +383,19 @@ def main():
         if not client_id:
             print(f'{name}: not found; add its clientId to {CONFIG} by hand')
             continue
-        entry['clientId'] = client_id
-        data['providers'][name] = entry
-        changed = True
-        print(f'{name}: set from {source}')
+        discoveries[name] = {**discovered, 'clientId': client_id}
+        sources[name] = source
 
-    if changed:
-        CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        os.chmod(CONFIG.parent, 0o700)
-        # Write a private temporary file next to it, then replace: a crash never leaves half a file.
-        temporary = CONFIG.with_name(CONFIG.name + '.tmp')
-        temporary.unlink(missing_ok=True)      # left by an earlier crash
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        with os.fdopen(descriptor, 'w') as out:
-            json.dump(data, out, indent=2)
-            out.write('\n')
-        os.replace(temporary, CONFIG)
-        print(f'written to {CONFIG}')
+    if discoveries:
+        try:
+            saved = save_discoveries(CONFIG, discoveries, force=args.force)
+        except (OSError, ValueError):
+            sys.exit(f'{CONFIG} could not be updated securely')
+        for name in discoveries:
+            print(f'{name}: set from {sources[name]}' if name in saved else f'{name}: already set, kept')
+        if saved:
+            print(f'written to {CONFIG}')
 
 
-main()
+if __name__ == '__main__':
+    main()

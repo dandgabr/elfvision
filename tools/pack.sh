@@ -17,7 +17,6 @@ domain="$(python3 -I -c 'import json;print(json.load(open("metadata.json"))["get
 schema="$(python3 -I -c 'import json;print(json.load(open("metadata.json"))["settings-schema"])')"
 
 tools/build.sh >/dev/null
-rm -rf dist
 mkdir -p dist
 gnome-extensions pack --force --quiet \
     --gettext-domain="$domain" \

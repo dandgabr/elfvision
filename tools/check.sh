@@ -123,6 +123,13 @@ synthetic_oauth() {
 step "build" tools/build.sh
 step "graphical harness isolation" bash tests/graphicalIsolation.test.sh
 step "unit tests" timeout 600 gjs -m tests/run.js
+step "portable demo" timeout 30 bash tests/portability.sh demo
+step "portable package" timeout 30 bash tests/portablePackage.sh
+step "OAuth client selection" python3 -I tests/clientImport.test.py
+step "portable terminal" timeout 30 bash tests/portability.sh terminal
+step "portable D-Bus" timeout 30 bash tests/portability.sh ipc
+step "portable profile migration" timeout 30 bash tests/portability.sh migration
+step "portable synthetic timing" timeout 30 bash tests/portability.sh benchmark
 step "authored theme variants" python3 -I tools/test-theme-generation.py
 step "cross-process disconnect" timeout 90 tests/disconnectDisk.sh
 step "private keyring disconnect" timeout 90 tests/disconnectSecrets.sh

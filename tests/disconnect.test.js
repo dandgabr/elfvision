@@ -39,6 +39,28 @@ function fixture() {
 const deletion = (extra = {}) => ({removeCredential: async () => true, removeFile: async () => true, clearStatus: async () => {}, ...extra});
 async function failure(fn) { try { await fn(); } catch (error) { return error.code; } return null; }
 
+test('disconnect: closing during startup does not install a watcher', async () => {
+    const f = fixture();
+    const finishStartup = deferred();
+    const transact = f.store.transact;
+    f.store.transact = async fn => {
+        const state = await transact(fn);
+        await finishStartup.promise;
+        return state;
+    };
+    let watches = 0;
+    const watch = f.store.watch;
+    f.store.watch = fn => { watches++; return watch(fn); };
+    const gate = f.make('one');
+    const starting = failure(() => gate.ready());
+    const closing = gate.close();
+    finishStartup.resolve();
+    assertEqual(await starting, 'closed');
+    await closing;
+    assertEqual(watches, 0);
+    assertEqual(Object.keys(f.state().participants), []);
+});
+
 const expandedProviders = ['codex', 'command-code', 'claude'];
 test('disconnect: completed durable transaction admits expanded registry without changing its fence', async () => {
     const f = fixture(), old = f.make('one'); await old.disconnect(deletion()); await old.close();

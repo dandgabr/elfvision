@@ -34,6 +34,57 @@ The instructions and screenshots below describe the GNOME integration.
 Features and installation steps for additional integrations will be documented
 when their builds are available.
 
+### Terminal and local service from a checkout
+
+Build the relocatable Linux package with `tools/pack-portable.sh`. Verify
+`dist/elfvision-linux.tar.gz` using `dist/SHA256SUMS.portable`, then extract
+the archive and run the included `elfvision` launcher from that directory.
+The launcher can also be symlinked into a directory on your PATH.
+
+The standalone Linux demo uses synthetic data. With GJS and util-linux
+installed, run:
+
+```sh
+./elfvision --demo refresh
+./elfvision --demo status --json
+./elfvision --demo tui
+```
+
+Demo mode works without a graphical session or a session bus. To use Live,
+install a Secret Service supported by your session. After disabling an older
+Elfvision extension in every session, import its profile with
+`./elfvision migrate --legacy-disabled` and bind each existing credential with
+`./elfvision bind CONNECTOR`. For a new profile, use `./elfvision add PROVIDER`
+and authorize the returned connector using `key` or `connect`. API keys entered
+at the terminal are hidden. Use `key CONNECTOR --stdin` for explicit automation.
+The TUI lists connectors and provides account actions under **Accounts**.
+
+For Antigravity OAuth configuration, run
+`python3 -I tools/import-client-ids.py antigravity` from the checkout or
+extracted package. When the installed `agy` contains several candidates,
+the helper uses Bubblewrap to observe the Google OAuth client selected by
+the program in an isolated login screen. It verifies the corresponding
+desktop client with Google before saving its configuration. Bubblewrap is
+required for automatic selection in this ambiguous case.
+
+The active Secret Service is chosen by the session. Use `./elfvision vaults` to
+list its collections, then `./elfvision move CONNECTOR COLLECTION` to copy and
+verify a credential before changing its binding. `remove-origin CONNECTOR`
+explicitly clears the retained source after verifying the destination.
+`cancel-move` cancels an unpublished copy. `forget-origin` clears transfer
+metadata without removing either credential. If a switch to a different
+Secret Service leaves a binding unavailable, run `bind CONNECTOR [COLLECTION]`
+to confirm an existing credential or reconnect the account. An interrupted
+write that still holds a legacy coordination lease requires a reboot before
+retrying the credential operation.
+
+Start the optional local service with `./elfvision --demo serve` and consume
+updates with `./elfvision --demo watch` from another terminal in the same D-Bus
+session. Omit `--demo` for a configured Live profile. The
+[JSON schema](docs/contracts/snapshot-v1.schema.json) and
+[D-Bus interface](docs/contracts/elfvision1.xml) define the panel-facing API.
+See the [portability plan](PLAN.md) for the implementation and release criteria.
+
 ## How it works
 
 Add a connector for each account you want to monitor in Preferences. You can

@@ -1,0 +1,16 @@
+<node>
+  <interface name="io.github.dandgabr.Elfvision1">
+    <method name="GetCapabilities">
+      <arg name="capabilities" type="s" direction="out"/>
+    </method>
+    <method name="GetSnapshot">
+      <arg name="snapshot" type="s" direction="out"/>
+    </method>
+    <method name="Refresh">
+      <arg name="receipt" type="s" direction="out"/>
+    </method>
+    <signal name="Changed">
+      <arg name="revision" type="u"/>
+    </signal>
+  </interface>
+</node>

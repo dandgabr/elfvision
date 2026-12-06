@@ -4,6 +4,7 @@
 # package (sudo dnf install mutter-devkit).
 #
 #   tools/nested-shell.sh [prefs]
+#   tools/nested-shell.sh --check    # verify extension startup and close the window
 #   DATA_SOURCE=demo DEMO_SCENARIO=drift tools/nested-shell.sh   # made-up data that climbs to the limits
 #
 # The window is a throwaway session with in-memory settings. The extension is
@@ -30,6 +31,7 @@ fi
 [ -n "$parent_wayland" ] && [ -S "$parent_wayland" ] || { echo 'WAYLAND_DISPLAY must identify a Wayland socket' >&2; exit 1; }
 command -v bwrap >/dev/null || { echo 'bwrap is required for graphical isolation' >&2; exit 1; }
 work="$(mktemp -d)"
+dbus-uuidgen > "$work/machine-id"
 # Removed on every way out, a signal included: the folder can hold a copy of the client ids.
 # shellcheck source=tools/private-session-cleanup.sh
 source "$root/tools/private-session-cleanup.sh"
@@ -66,6 +68,7 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     --symlink usr/lib64 /lib64 --symlink usr/lib /lib --symlink usr/bin /bin \
     --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run \
     --ro-bind /etc/passwd /etc/passwd --ro-bind /etc/group /etc/group \
+    --ro-bind "$work/machine-id" /etc/machine-id --ro-bind "$work/machine-id" /var/lib/dbus/machine-id \
     --ro-bind "$root" "$root" --bind "$work" "$work" \
     --ro-bind "$parent_wayland" /run/parent-wayland --chdir "$root" \
     env -i PATH=/usr/bin:/bin HOME="$HOME" XDG_DATA_HOME="$XDG_DATA_HOME" \
@@ -89,16 +92,37 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     done
     [ -S "$XDG_RUNTIME_DIR/system-bus" ] || { echo "private system bus unavailable" >&2; exit 1; }
     trap '\''jobs -pr | xargs -r kill 2>/dev/null || true; wait 2>/dev/null || true'\'' EXIT
-    gnome-shell --devkit --wayland --unsafe-mode >/dev/null 2>&1 &
+    pipewire >"$WORK/pipewire.log" 2>&1 &
+    for _ in $(seq 1 100); do
+        [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break
+        sleep 0.02
+    done
+    [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || { cat "$WORK/pipewire.log" >&2; exit 1; }
+    gnome-shell --devkit --wayland --unsafe-mode >"$WORK/shell.log" 2>&1 &
     shell=$!
     for _ in $(seq 1 60); do
         sleep 0.5
+        kill -0 "$shell" 2>/dev/null || { cat "$WORK/shell.log" >&2; exit 1; }
         gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
             --method org.gnome.Shell.Extensions.ListExtensions >/dev/null 2>&1 && break
     done
-    gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
-        --method org.gnome.Shell.Extensions.EnableExtension "$UUID" >/dev/null
-    if [ "$OPEN_PREFS" = prefs ]; then
+    enabled="$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
+        --method org.gnome.Shell.Extensions.EnableExtension "$UUID")"
+    [ "$enabled" = "(true,)" ] || { echo "EnableExtension failed: $enabled" >&2; exit 1; }
+    if [ "$OPEN_PREFS" = --check ]; then
+        quote="$(printf "\047")"
+        for _ in $(seq 1 40); do
+            info="$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
+                --method org.gnome.Shell.Extensions.GetExtensionInfo "$UUID")"
+            if [[ "$info" == *"${quote}state${quote}: <1.0>"* && "$info" == *"${quote}error${quote}: <${quote}${quote}>"* ]]; then
+                printf "%s\n" "$info"
+                exit 0
+            fi
+            sleep 0.1
+        done
+        printf "%s\n" "$info" >&2
+        exit 1
+    elif [ "$OPEN_PREFS" = prefs ]; then
         sleep 2
         gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
             --method org.gnome.Shell.Extensions.OpenExtensionPrefs "$UUID" "" "{}" >/dev/null

@@ -110,7 +110,9 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
         done
         gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.SetAlias default /org/freedesktop/secrets/collection/session >/dev/null || { cat "$XDG_RUNTIME_DIR/oo7.log" >&2; exit 1; }
     fi
-    ibus-daemon --single --panel=disable --emoji-extension=disable >"$XDG_RUNTIME_DIR/ibus.log" 2>&1 &
+    # In a headless session the daemon and CLI cannot infer the same display address.
+    export IBUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/ibus"
+    ibus-daemon --address="$IBUS_ADDRESS" --single --panel=disable --emoji-extension=disable >"$XDG_RUNTIME_DIR/ibus.log" 2>&1 &
     ibus_pid=$!
     for _ in $(seq 1 100); do
         ibus list-engine >/dev/null 2>&1 && break

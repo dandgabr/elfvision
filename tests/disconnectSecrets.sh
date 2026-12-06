@@ -49,6 +49,17 @@ if [[ $ready != true ]]; then echo "$backend did not acquire the private bus nam
 gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.SetAlias default /org/freedesktop/secrets/collection/session >/dev/null
 echo "Secret Service backend: $backend"
 timeout 15 gjs -m /repo/tests/prefsDisconnectSecrets.js
+timeout 15 gjs -m /repo/tests/credentialStore.integration.js
+timeout 15 gjs -m /repo/tests/liveRuntime.integration.js
+connector=$(/repo/elfvision add command-code)
+printf '%s\n' 'synthetic-cli-key' | /repo/elfvision key "$connector" --stdin --json > /work/cli-result.json
+grep -q '"result":"key"' /work/cli-result.json
+if grep -q 'synthetic-cli-key' /work/cli-result.json; then
+    echo 'CLI emitted its API key' >&2
+    exit 1
+fi
+/repo/elfvision remove "$connector" >/dev/null
+echo 'PASS portable account commands with explicit stdin and no credential in JSON'
 kill "$keyring"
 wait "$keyring" || true
 trap - EXIT
