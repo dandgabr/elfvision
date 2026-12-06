@@ -27,12 +27,10 @@ read [Provider access and consent](#provider-access-and-consent) before connecti
 | Environment | Status | Package |
 |---|---|---|
 | GNOME Shell 50 and 51 | Available | GNOME Shell extension ZIP |
-| KDE Plasma / KWin | Planned | Integration and package not released yet |
+| KDE Plasma 6.4+ | Build from source | Native plasmoid package |
 | Other desktop environments and window managers | Planned | Integration and compatibility to be defined |
 
-The instructions and screenshots below describe the GNOME integration.
-Features and installation steps for additional integrations will be documented
-when their builds are available.
+The GNOME and KDE panels read the same local Elfvision service. The screenshots show the GNOME interface.
 
 ### Terminal and local service from a checkout
 
@@ -87,25 +85,14 @@ See the [portability plan](PLAN.md) for the implementation and release criteria.
 
 ## How it works
 
-Add a connector for each account you want to monitor in Preferences. You can
-connect several accounts from the same provider. Each connector has its own
-quota card and status; usage and balances are never combined. The top bar shows
-the highest quota usage or a monetary amount for each connector. Progress bars
-appear only when a limit is known; quota windows carry a short label. Warning, critical, stale and error states have symbols as well as
-colors. Hover for the state and time until reset.
+The Elfvision service collects quotas and publishes them to connected panels.
+Each account has a separate connector and quota card. The panels display quota
+usage, spending, reset times and data freshness. In GNOME, the popup also offers
+a legend, refresh and appearance preferences. Choose popup order and visibility
+independently of tracking.
 
-Click the indicator to open the popup. Provider cards show usage windows, reset
-times, available plan information and a pacing marker for steady usage. The footer
-offers a legend, Refresh and Preferences. Providers that cannot fit on the bar stay
-accessible in the popup. Local connector names distinguish accounts in the cards.
-You can pause one connector without removing its account. Choose the popup's
-connector order and visibility separately: hiding a card keeps its polling,
-notifications and top-bar eligibility active.
-
-The extension starts without connectors in both Live and Demo mode. The popup's
-**Add connector** action opens **Accounts**, without selecting a provider. Preferences opens
-an optional setup assistant that guides you through providers, panel display and
-notifications. Every provider is optional; selecting one does not sign you in.
+Start the service explicitly. Use `elfvision tui` or the account commands to
+configure and pause connectors. Demo uses synthetic data.
 
 ## Getting started
 
@@ -149,14 +136,22 @@ reload newly installed extension code. If you disable and re-enable the extensio
 before logging in again, it keeps using the files paired with the code already
 loaded in the current Shell session; the update takes effect at the next login.
 
-### Update without losing accounts
+### Migrate from the legacy GNOME collector
 
-Install the new release ZIP with the same `gnome-extensions install --force`
-command, then log out and back in to load its code. Ordinary updates replace the
-extension files and preserve connectors, keyring credentials, preferences,
-custom themes and public client configuration. Do not uninstall or delete the
-extension's configuration directories to update it. Restore configuration and
-Delete all connectors are separate, explicitly confirmed actions.
+1. Disable the legacy extension and close its Preferences in every GNOME
+   session. Keep the previous ZIP available for rollback.
+2. With the terminal package available, run `elfvision migrate --legacy-disabled`.
+   The first successful import preserves connector IDs, order, pauses, terms
+   acknowledgements and alert rules. Run `elfvision bind CONNECTOR` for each
+   existing keyring credential, or reconnect the account if binding fails.
+3. Install the new GNOME ZIP over the same UUID, log out and back in, then enable
+   it. Start `elfvision serve` in a terminal and select **Real providers** in
+   Preferences. For Demo, start `elfvision --demo serve` and select **Demo data**.
+
+For rollback, stop the service and wait for it to exit, disable the panel,
+reinstall the previous ZIP and log out and back in before enabling it. Keep the
+portable profile. If a credential moved or stopped working after migration,
+reconnect it in the version you are returning to.
 
 ### Build the GNOME extension from source
 
@@ -174,45 +169,38 @@ check the checkout's `metadata.json` for its declared version and shell support.
 
 ### Connect accounts
 
-Open **Preferences → Accounts → Add connector…**, choose a provider, and give
-the connector a name such as “Codex work”. Creating a connector does not sign you
-in. Its editor lets you rename it, configure access, and control tracking. Add
-another connector for another account, including an account from the same provider.
+For a new Live profile, run `elfvision add PROVIDER`. Use the returned connector
+ID with `elfvision key CONNECTOR` or `elfvision connect CONNECTOR`. The TUI offers
+the same account actions. Stop the service before editing and start it again
+afterward. Run `elfvision` without arguments to see command usage.
 
-For **Command Code**, enter your account name to open the key-management link,
-then paste your API key into the key field and save it. The extension stores the
-key in the desktop keyring.
+### Build the KDE plasmoid from source
 
-For **Codex**, **Claude** or **Antigravity**, install the corresponding client
-if you use it. In the connector editor, choose **Find configuration
-automatically** to run the packaged helper for that provider. The helper checks
-the installed client and verified public source where available, then writes the
-extension's private OAuth client configuration. You can cancel the search or use
-the copy-command fallback:
+Install CMake, Extra CMake Modules, and the development packages for Qt DBus,
+Qt Quick, KDE CoreAddons and Plasma. Build and verify from the repository root:
 
 ```sh
-python3 -I "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/gnome-ai-quota@dandgabr.github.io/tools/import-client-ids.py"
+cmake -S desktop/kde -B build/plasmoid -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build/plasmoid
+ctest --test-dir build/plasmoid --output-on-failure
+cpack --config build/plasmoid/CPackConfig.cmake -B dist
 ```
 
-Add `codex`, `claude` or `antigravity` to run the helper for one provider only.
-From a source checkout, use `python3 -I tools/import-client-ids.py` instead. It
-reads public OAuth client configuration, never account tokens.
+The archive contains the native applet and its embedded QML. Install the
+`io.github.dandgabr.elfvision.so` file under
+`$(qtpaths6 --query QT_INSTALL_PLUGINS)/plasma/applets/` using the system's package
+management or with administrator authorization. Start a new Plasma session and
+add **Elfvision** through the widget picker. For a temporary preview of a local
+build, use:
 
-Then press **Connect**, review the provider notice, and sign in
-through your browser. If the browser cannot return to this computer, paste the
-final callback address or displayed code into the field offered by Preferences.
+```sh
+QT_PLUGIN_PATH="$PWD/build/plasmoid/bin" plasmawindowed io.github.dandgabr.elfvision
+```
 
-By default, the extension keeps API keys and OAuth tokens in the desktop
-keyring. For Command Code, Codex, Claude or Antigravity, you can instead turn on
-**Use credentials from a local tool** for that connector. This
-mode reads only the documented source for the selected provider: Command Code's
-`~/.commandcode/auth.json`, Codex's `~/.codex/auth.json`, Claude Code's
-`~/.claude/.credentials.json`, or the `service=gemini` keyring item for
-Antigravity. The token or key is sent to the provider only for quota checks and
-is not copied, refreshed or removed by the extension. If it expires, renew it in
-the owning tool and choose **Check now**. OpenAI API, Anthropic API, Cursor and
-OpenRouter admin-key connectors do not yet have a verified local-tool source;
-use their normal key field.
+The applet defaults to Demo. For Live, copy the `profile` value from
+`elfvision status --json` into the applet settings and start `elfvision serve`.
+To uninstall, remove the applet from the panel, remove its native applet file
+or uninstall its package, and start a new Plasma session.
 
 ## Providers
 
@@ -246,7 +234,7 @@ own sign-in and do not reuse the official clients' saved sessions.
 
 This is a personal-use project. The three OAuth integrations use another
 application's public client configuration and unofficial quota endpoints. A
-successful sign-in does not mean the provider permits this access. Preferences
+successful sign-in does not mean the provider permits this access. Elfvision
 requires an explicit acknowledgement before an OAuth connection starts.
 
 - **Codex:** access may conflict with [OpenAI's Terms of Use](https://openai.com/policies/terms-of-use/),
@@ -291,9 +279,8 @@ requires an explicit acknowledgement before an OAuth connection starts.
   per-theme font availability in the current user and system directories and
   confirms Fontconfig and Shell/Pango refresh separately. Choosing a theme never
   downloads fonts; missing fonts use fallbacks.
-- **Demo mode:** try `steady`, `flaky`, and `drift` with fictional quotas. Accounts
-  provides a separate demo connector list with simulated connect, disconnect,
-  and remove actions. These actions use no browser, keyring, or provider request.
+- **Demo mode:** display fictional quotas with `elfvision --demo serve` or
+  `elfvision --demo tui`. Demo runs without a browser, keyring, or provider request.
 - **Languages:** English and Brazilian Portuguese follow the GNOME session
   language. Other languages fall back to English.
 
@@ -312,74 +299,43 @@ Open Preferences from the popup or run:
 gnome-extensions prefs gnome-ai-quota@dandgabr.github.io
 ```
 
-**Accounts** creates, configures, disconnects, and pauses connectors. **General** controls the
-panel, popup, themes, fonts and demo data. **Notifications** controls thresholds,
-connection notices and the test notification. The [settings
-reference](docs/usage.md#settings) describes the available controls;
-[local configuration locations](docs/usage.md#local-folders) explains where
-preferences, public OAuth client configuration and credentials are stored.
+GNOME Preferences controls panel position, popup order and visibility, themes,
+fonts, display mode and desktop notifications. **Account setup** shows the
+terminal commands. Under **Accounts and alerts** in `elfvision tui`, enter
+`alerts` to view rules or, for example, `alerts week 90 75` to set the weekly
+critical and warning thresholds. Stop the service before changing these rules.
 
-The GNOME UUID, settings schema and local folders retain the `gnome-ai-quota`
-name so Elfvision reuses existing settings and accounts. Use the command above
-and the documented legacy paths when configuring this GNOME build.
-
-Adding a connector saves its configuration; use **Connect** in its editor to
-authenticate (or **Simulate connect** in Demo). If the popup has a saved
-connector awaiting connection, open **Accounts** and choose its editor.
-Its quota card appears automatically after connecting.
-
-**General → Restore configuration** resets appearance, notifications, tracking, and setup
-dismissal. All connectors are tracked again and setup becomes available. Saved
-connectors, credentials, terms acknowledgements, client configuration, and the
-selected live/demo data source stay saved. Popup dimensions, order and visibility
-return to their defaults; ordinary upgrades preserve those choices.
-
-**Remove connector…** removes only the selected connector, its local credential,
-and its quota and alert data after confirmation. Other accounts stay saved.
-**Accounts → Delete all connectors…** removes every connector in the current
-Live or Demo mode after confirmation. Demo deletion never accesses live
-credentials. Live deletion removes this extension's
-credentials, quota snapshots and alert history, including orphaned credential
-entries. Appearance, themes, fonts and client configuration stay saved. Local
-deletion does not revoke an API key on the provider's site. Failed deletions remain
-blocked with a retry rather than reporting success.
-
-If the connector list is invalid, **Recover list…** rebuilds it from saved
-credential identities after confirmation. Secret values are not read or deleted;
-connector names and usernames may need to be entered again.
+The GNOME UUID and settings schema keep the `gnome-ai-quota` name so visual
+settings carry over. The portable profile owns connector configuration and
+tracking. Use `elfvision pause CONNECTOR` to pause tracking and
+`elfvision remove CONNECTOR` to remove the account from the portable profile.
 
 For custom themes, open **General → Your themes**. The [theme
 reference](docs/themes.md) describes the file format.
 
 ## Privacy
 
-In the default mode, API keys and OAuth tokens are stored through libsecret in
-the desktop keyring, with no plaintext fallback. The optional local-tool mode is
-read-only and accesses only the exact provider source listed above after the
-user selects that mode. It never writes, deletes or refreshes the tool's
-credential. The **Find configuration automatically** action runs the packaged
-helper for the selected OAuth provider; the helper reads public client
-configuration, not account tokens. For Codex it can also fetch the official
-public source; for Antigravity it checks candidate client pairs with Google's
-token endpoint using a made-up authorization code.
+Live stores API keys and OAuth tokens in the selected desktop Secret Service.
+The client configuration helper uses the installed applications or published
+client metadata to obtain OAuth configuration. The desktop panels consume
+quota snapshots from the local service. They never receive credential values.
 
 Quota requests go to the configured provider hosts over HTTPS. Choosing a theme
 does not contact a font server; optional font downloads require a separate action.
-Notification text includes the trusted provider name, quota window, percentage,
-and reset time; it excludes local connector labels, account identities, plans,
-and raw errors.
+GNOME notifications show the provider name and alert type. Connector labels in
+the GNOME cards come from the local profile and stay out of D-Bus snapshots.
 
 ## Troubleshooting
 
 | Problem | What to check |
 |---|---|
 | Extension is missing after installation | Confirm GNOME Shell 50 or 51, log out and back in, then run the enable command. |
-| Only the extension icon appears | Add and connect an account in Accounts. In Demo, use Simulate connect for a fictional connector. |
-| Connect asks for client configuration | Choose Find configuration automatically or use Copy command in the connector editor. |
-| Harness credential is missing or expired | Sign in or renew it in the named local tool, then choose Check now. The extension does not refresh borrowed credentials. |
-| The browser cannot complete the return | Use the callback address/code field in Preferences. Never put tokens or callback URLs in an issue. |
-| Keyring is locked or unavailable | Unlock the desktop keyring and retry. The extension cannot store secrets in ordinary files. |
-| Usage is stale or an account is rejected | Refresh; check connectivity and account status in Accounts. Reconnect explicitly if requested. |
+| Only the extension icon appears | Check that the corresponding Live or Demo service is running in the same session. Use `elfvision status --json` to inspect the local cache. |
+| Connect asks for client configuration | Run `python3 -I tools/import-client-ids.py PROVIDER` from the terminal package or checkout, then try `elfvision connect CONNECTOR` again. |
+| Harness credential is missing or expired | Sign in or renew it in the originating tool, then run `elfvision refresh`. |
+| The browser cannot complete the return | Paste the callback address or code in the terminal prompt. Never put tokens or callback URLs in an issue. |
+| Keyring is locked or unavailable | Unlock the desktop keyring, then retry the terminal command. |
+| Usage is stale or an account is rejected | Check connectivity and `elfvision status --json`. If needed, stop the service and reconnect the account before starting it again. |
 | Some providers disappear from the bar | Increase the provider count or use compact mode; open the popup to see hidden providers. |
 | Notification banners do not appear | Check the master switch and GNOME Do Not Disturb, then send a test notification. Warnings are opt-in. |
 | Motion or transparency is absent | Effects Off stops motion and textures. Select a material and turn Transparency on for glass or translucency; check the system animation setting for motion. |

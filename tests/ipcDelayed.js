@@ -1,8 +1,10 @@
+/* global ARGV */
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {iface, objectPath} from '../lib/services/portableBus.js';
 import {onTermination} from '../lib/services/termination.js';
 
+const scenario = ARGV[0];
 const name = `${iface}.p${'0'.repeat(32)}`;
 const [, bytes] = Gio.File.new_for_path('docs/contracts/elfvision1.xml').load_contents(null);
 const xml = new TextDecoder().decode(bytes);
@@ -10,9 +12,17 @@ const bus = Gio.DBus.session;
 let exported;
 let answered = 0;
 exported = Gio.DBusExportedObject.wrapJSObject(xml, {
+    GetCapabilities() {
+        return JSON.stringify({schemaVersion: scenario === 'incompatible' ? 2 : 1, profile: 'default', mode: 'demo'});
+    },
+    Refresh() { return JSON.stringify({result: 'accepted'}); },
     GetSnapshotAsync(_parameters, invocation) {
         const revision = ++answered === 1 ? 1 : 2;
         const snapshot = {schemaVersion: 1, profile: 'default', mode: 'demo', revision, connectors: []};
+        if (scenario === 'kde-delay') {
+            snapshot.connectors.push({id: 'codex', providerId: 'codex', state: revision === 1 ? 'obsolete' : 'ok',
+                fetchedAt: null, freshness: 'stale', metrics: []});
+        }
         const reply = () => invocation.return_value(new GLib.Variant('(s)', [JSON.stringify(snapshot)]));
         if (revision === 1) {
             exported.emit_signal('Changed', new GLib.Variant('(u)', [2]));
