@@ -73,9 +73,9 @@ test('theme effects: executable fields, paths, URLs, unknown presets and arrays 
         assertEqual(validateEffectProfile({texture}).profile.texture, texture);
 });
 
-test('theme effects: preferences and first-use state reset while account terms stay kept', () => {
+test('theme effects: visual settings reset while legacy first-use state and account terms are kept', () => {
     assertTrue(RESET_KEYS.includes('effects-mode') && RESET_KEYS.includes('transparency-enabled'));
-    assertTrue(RESET_KEYS.includes('first-use-done') && KEPT_KEYS.includes('terms-acknowledged'));
+    assertTrue(KEPT_KEYS.includes('first-use-done') && KEPT_KEYS.includes('terms-acknowledged'));
 });
 
 import Gio from 'gi://Gio';
@@ -94,7 +94,7 @@ test('theme effects: stored controls have safe defaults and preserve accounts on
     for (const key of RESET_KEYS)
         settings.reset(key);
     assertEqual([settings.get_string('effects-mode'), settings.get_boolean('transparency-enabled')], ['subtle', true]);
-    assertEqual([settings.get_boolean('first-use-done'), settings.get_strv('terms-acknowledged')], [false, ['claude']]);
+    assertEqual([settings.get_boolean('first-use-done'), settings.get_strv('terms-acknowledged')], [true, ['claude']]);
 });
 
 

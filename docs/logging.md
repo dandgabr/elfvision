@@ -1,6 +1,6 @@
 # Logging and diagnostics
 
-Elfvision writes structured diagnostic lines to the systemd journal. They say **where** and
+The shared service and GNOME integration write structured diagnostic lines to the systemd journal. They say **where** and
 **why** something failed without recording anything that identifies an account. The design is in
 [ADR 0011](adr/0011-logging.md).
 
@@ -13,7 +13,7 @@ A line has an event name and a few typed fields, nothing else.
 ## Reading the log
 
 ```sh
-# Everything the extension wrote in the last hour
+# Structured Elfvision events from the last hour
 journalctl --user GLIB_DOMAIN=Elfvision --since -1h -o cat
 
 # One kind of event, with its fields
@@ -26,16 +26,26 @@ journalctl --user GLIB_DOMAIN=Elfvision ELFVISION_PROCESS=prefs
 Each field is a journal field named `ELFVISION_<FIELD>` (`durationMs` is `ELFVISION_DURATION_MS`),
 so a query can filter on it, for example `ELFVISION_PROVIDER=codex ELFVISION_CODE=network`.
 
+The Plasma host can also report widget loading and QML failures separately:
+
+```sh
+journalctl --user _COMM=plasmashell --since -1h
+```
+
+Review host diagnostics before sharing them. They can include information from
+other widgets and system components.
+
 ## Changing the level
+
+For GNOME, set the diagnostic level with:
 
 ```sh
 gsettings set org.gnome.shell.extensions.gnome-ai-quota log-level debug   # off|error|warn|info|debug
 ```
 
 The default is `warn`. `debug` adds every request (host, status, duration, size) and every fetch.
-Restoring the configuration keeps this setting. For development the environment variable
-`ELFVISION_LOG=debug` overrides it in a process you start yourself (it does not reach a running
-Shell).
+Restoring the configuration keeps this setting. For development use `ELFVISION_LOG=debug` when starting a new Elfvision process, such as a
+standalone `elfvision --demo serve` run.
 
 ## Volume
 

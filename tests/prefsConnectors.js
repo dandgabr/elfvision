@@ -47,15 +47,15 @@ app.connect('activate', () => {
             const view = apiKeyGroup({meta, window, settings, gettext: _, handlerIds: localHandlers, controller: synthetic});
             check(walk(view.group).filter(item => item instanceof Adw.PasswordEntryRow).length === 1, `${meta.name} offers one key field`);
             check(!walk(view.group).some(item => item instanceof Adw.EntryRow && !(item instanceof Adw.PasswordEntryRow)), `${meta.name} does not ask for Command Code username`);
-            if (meta.credentialScope === 'organization-admin' || meta.credentialScope === 'team-admin')
+            if (meta.credentialScope === 'organization-admin')
                 check(walk(view.group).some(item => item instanceof Adw.ActionRow && item.title.includes('Admin API key')), `${meta.name} explains admin credential requirement`);
             view.dispose();
         }
         check(accounts.controllers.size === 0 && store.list().length === 0, 'fresh demo starts without any default connectors');
-        settings.set_string('demo-connectors', JSON.stringify({version: 1, connectors: ['command-code', 'codex', 'claude', 'antigravity', 'openrouter']
+        settings.set_string('demo-connectors', JSON.stringify({version: 1, connectors: ['command-code', 'codex', 'claude', 'antigravity', 'openai-api']
             .map(providerId => ({id: providerId, providerId, label: '', username: ''}))}));
         await wait();
-        check(accounts.controllers.size === 5, 'five explicitly seeded synthetic connectors including credits');
+        check(accounts.controllers.size === 5, 'five explicitly seeded synthetic connectors including spending');
         check(walk(accounts.page).some(item => item instanceof Adw.ActionRow && item.title === _('Demo connectors')), 'explicit synthetic notice');
         check(!walk(accounts.page).some(item => item instanceof Adw.PasswordEntryRow), 'demo cannot expose a live credential entry');
         const add = button(accounts.page, 'Add connector…'); contained(add, window); add.emit('clicked');
@@ -87,10 +87,10 @@ app.connect('activate', () => {
         check(!store.get(work.id) && store.get('codex'), 'confirmed removal affects only the chosen connector');
         check(!settings.get_strv('demo-connected-connectors').includes(work.id), 'simulated credential state removed');
         check(!button(accounts.page, 'Restore…'), 'Accounts has no configuration restore action');
-        const credit = store.get('openrouter');
-        check(credit && accounts.controllers.has(credit.id), 'credits is an ordinary persisted connector');
+        const spending = store.get('openai-api');
+        check(spending && accounts.controllers.has(spending.id), 'spending is an ordinary persisted connector');
         settings.set_strv('demo-connected-connectors', store.list().map(entry => entry.id));
-        settings.set_strv('untracked-providers', ['openrouter', 'unrelated-live']);
+        settings.set_strv('untracked-providers', ['openai-api', 'unrelated-live']);
         settings.set_string('theme', 'glassmorphism');
         const liveBefore = settings.get_string('connectors');
         const deleteAll = button(accounts.page, 'Delete all connectors'); contained(deleteAll, window);
@@ -101,7 +101,7 @@ app.connect('activate', () => {
         check(store.list().length === 5 && settings.get_strv('demo-connected-connectors').length === 5, 'bulk Cancel preserves every connector and connection');
         deleteAll.emit('clicked'); await wait(); deletion = window.get_visible_dialog();
         deletion.emit('response', 'disconnect'); deletion.close(); await wait();
-        check(store.list().length === 0 && accounts.controllers.size === 0, 'bulk deletion removes all five demo connectors including credits');
+        check(store.list().length === 0 && accounts.controllers.size === 0, 'bulk deletion removes all five demo connectors including spending');
         check(settings.get_strv('demo-connected-connectors').length === 0, 'bulk deletion clears every simulated connection');
         check(settings.get_strv('untracked-providers').join(',') === 'unrelated-live', 'bulk deletion removes only selected tracking references');
         check(settings.get_string('connectors') === liveBefore && settings.get_string('theme') === 'glassmorphism', 'live registry and appearance survive demo deletion');

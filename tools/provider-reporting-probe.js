@@ -1,6 +1,7 @@
 // Synthetic API monetary cards and empty-registry regression in the private test shell only.
 (async () => {
     const result = global.gaqProviderReports = {finished: false, cases: [], error: ''};
+    let service;
     const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { resolve(); return GLib.SOURCE_REMOVE; }));
     const check = (value, message) => { if (!value) throw new Error(message); };
     try {
@@ -8,9 +9,39 @@
         check(indicator, 'private extension missing');
         const settings = indicator._settings;
         check(settings.get_string('data-source') === 'demo', 'probe requires the private demo source');
+        const scratch = GLib.getenv('WORK');
+        check(scratch && GLib.get_home_dir() === `${scratch}/home`, 'probe requires a private profile');
         const Shell = imports.gi.Shell;
         const St = imports.gi.St;
-        const {MeterBar} = await import(`file://${indicator._extension.path}/lib/ui/meter.js`);
+        const root = indicator._extension.path;
+        const {MeterBar} = await import(`file://${root}/lib/ui/meter.js`);
+        const {openPortableProfile} = await import(`file://${root}/lib/services/portableProfile.js`);
+        const profile = openPortableProfile();
+        const startDemo = async (ids, scenario = 'steady') => {
+            if (service) {
+                service.send_signal(15);
+                await new Promise(resolve => service.wait_async(null, resolve));
+                service = null;
+            }
+            const lease = await profile.acquire();
+            try {
+                await profile.initialize();
+                await profile.update(config => ({...config, demo: {configured: true,
+                    connectors: ids.map(id => ({id, providerId: id, label: '', username: ''})),
+                    connected: ids, order: [], scenario}}));
+            } finally {
+                lease.close();
+            }
+            service = Gio.Subprocess.new([`${root}/elfvision`, '--demo', 'serve'], Gio.SubprocessFlags.STDOUT_SILENCE);
+            for (let attempt = 0; attempt < 80; attempt++) {
+                const snapshots = indicator._controller.snapshots();
+                if (indicator._controller.state === 'ready' && snapshots.length === ids.length &&
+                    ids.every(id => snapshots.some(row => row.id === id && row.metrics.length > 0)))
+                    return;
+                await wait(100);
+            }
+            throw new Error('Portable Demo snapshots did not match the configured profile');
+        };
         Main.overview.hide(); Main.welcomeDialog?.close(); await wait(500);
         settings.set_boolean('auto-open', false);
         settings.set_string('theme', 'sistema-gnome'); settings.set_string('color-scheme', 'light');
@@ -18,15 +49,9 @@
         const directory = `${GLib.getenv('WORK')}/captures/docs/temp/reviews/assets/provider-expansion`;
         const folder = Gio.File.new_for_path(directory);
         if (!folder.query_exists(null)) folder.make_directory_with_parents(null);
-        for (const [id, capped] of [['openai-api', true], ['anthropic-api', false], ['cursor', false], ['openrouter', true]]) {
+        for (const [id, capped] of [['openai-api', true], ['anthropic-api', false]]) {
             indicator.menu.close(false);
-            settings.set_strv('demo-connected-connectors', [id]);
-            settings.set_string('demo-connectors', JSON.stringify({version: 1, connectors: [{id, providerId: id, label: '', username: ''}]}));
-            indicator = Main.panel.statusArea['gnome-ai-quota@dandgabr.github.io'];
-            for (let attempt = 0; attempt < 50; attempt++) {
-                if (indicator._controller.snapshots().some(s => s.id === id)) break;
-                await wait(100);
-            }
+            await startDemo([id]);
             indicator.menu.open(false); await wait(300);
             const current = Main.panel.statusArea['gnome-ai-quota@dandgabr.github.io'];
             const snapshot = current._controller.snapshots().find(s => s.id === id);
@@ -35,7 +60,7 @@
             check(Gio.File.new_for_path(current._iconPath(id)).query_exists(null), `${id}: packaged icon exists`);
             check(Number.isFinite(snapshot.metrics[0].percentUsed) === capped, `${id}: cap semantics`);
             check(current._barItems.get(id)._meter.visible === capped, `${id}: top-bar meter requires a known cap`);
-            check(card._hero.text.includes(id === 'openrouter' ? '7.80' : id === 'openai-api' ? '24.80' : id === 'anthropic-api' ? '37.60' : '62.40'), `${id}: complete currency reading`);
+            check(card._hero.text.includes(id === 'openai-api' ? '24.80' : '37.60'), `${id}: complete currency reading`);
             const [textWidth] = card._hero.clutter_text.get_layout().get_pixel_size();
             check(textWidth <= card._hero.width + 1, `${id}: hero text is not clipped`);
             // Uncapped spending must have no fictional summary percentage meter.
@@ -52,15 +77,19 @@
             try { await new Shell.Screenshot().screenshot(false, expanded); } finally { expanded.close(null); }
             result.cases.push(id);
         }
-        settings.set_strv('demo-connected-connectors', []);
-        settings.set_string('demo-connectors', JSON.stringify({version: 1, connectors: []}));
+        await startDemo([]);
         await wait(900);
         indicator = Main.panel.statusArea['gnome-ai-quota@dandgabr.github.io'];
         check(indicator._controller.snapshots().length === 0 && indicator._cards.size === 0, 'empty demo has no ghost connector');
         check(indicator._emptyBox.visible && indicator._addAccount.visible && indicator._emptyIcon.visible, 'empty demo offers Add account instead of waiting for nonexistent data');
-        settings.set_string('demo-scenario', 'drift'); await wait(900);
+        await startDemo([], 'drift'); await wait(900);
         indicator = Main.panel.statusArea['gnome-ai-quota@dandgabr.github.io'];
         check(indicator._controller.snapshots().length === 0 && indicator._cards.size === 0, 'empty demo remains empty after scenario change');
         result.finished = true;
-    } catch (error) { result.error = String(error.message); result.finished = true; }
+    } catch (error) {
+        result.error = String(error.message);
+    } finally {
+        service?.send_signal(15);
+        result.finished = true;
+    }
 })(); 'GAQ_PROVIDER_REPORTS_STARTED'

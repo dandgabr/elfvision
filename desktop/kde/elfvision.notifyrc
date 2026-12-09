@@ -1,0 +1,23 @@
+[Global]
+IconName=office-chart-line
+Name=Elfvision
+Comment=AI quota and connection alerts
+Comment[pt_BR]=Alertas de cotas e conexões de IA
+
+[Event/quota]
+Name=Quota alert
+Name[pt_BR]=Alerta de cota
+Action=Popup
+Urgency=Normal
+
+[Event/connection]
+Name=Connection alert
+Name[pt_BR]=Alerta de conexão
+Action=Popup
+Urgency=Normal
+
+[Event/test]
+Name=Test notification
+Name[pt_BR]=Notificação de teste
+Action=Popup
+Urgency=Normal

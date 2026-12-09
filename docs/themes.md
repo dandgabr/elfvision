@@ -1,16 +1,34 @@
 # Themes
 
-The theme format and rendering capabilities of Elfvision's GNOME integration.
-Other desktop integrations are planned; their rendering capabilities are not yet
-defined. How the current themes are built and why is in
-[ADR 0006](adr/0006-theming.md); how to add a built-in theme and how the generated ones are made is
-in the [development guide](development.md#themes).
+Elfvision ships 22 built-in themes with light and dark variants. **System
+(GNOME)** uses the Shell's colors and accent. Plasma also offers **System
+(Plasma)**, which follows the Plasma theme. The Elfvision themes are shared
+and the two desktops draw them using their own native rendering code. See
+[ADR 0006](adr/0006-theming.md) for the original GNOME design and the
+[development guide](development.md#themes) for the theme authoring workflow.
 
-The extension ships 22 themes, each with a light and a dark variant. The default,
-System (GNOME), follows the shell: the popup surface, the GNOME accent color and
-the light or dark preference. The others are derived from a gallery of visual
-styles and are grouped in the picker (clean and functional, typography and
-editorial, surface and materials, and so on).
+## Choose a theme and material
+
+In GNOME open **Preferences → General → Colors and theme**. In Plasma open
+**Configure Elfvision → Appearance**. Choose the theme and preview the scheme,
+material, transparency and effects. The system animation setting takes
+precedence over the selected motion level.
+
+- **Translucent** lets the desktop show through the reading surface.
+- **Decorative glass** adds designed optical details to that surface.
+- **Frosted glass** requests native blur. Plasma uses the KWin Blur effect with
+  a compatible compositor. If blur is unavailable, a compatible theme can
+  use decorative glass instead.
+- Turn **Transparency** off to use an opaque surface. Set **Effects** to
+  **Off** to retain the chosen material with static surfaces.
+- **Subtle** shows static decoration. **Full** permits ambient motion on
+  compatible themes. For Organic, this includes falling leaves. Open the quota
+  window to see ambient motion when system animations are enabled.
+
+Suggested fonts are optional. The font installer shows the files before you
+download them. A theme uses a fallback when its preferred font is unavailable.
+
+## Theme files
 
 The shipped pairs have individually authored palettes and geometry. Their design
 references and light/dark acceptance criteria are recorded in the
@@ -21,8 +39,8 @@ font is absent.
 A theme is a folder with a `theme.json`. Put your own in
 `~/.local/share/gnome-ai-quota/themes/<id>/theme.json`; a theme there replaces a
 built-in one with the same id. This legacy directory name is retained for
-Elfvision upgrades; `XDG_DATA_HOME` changes the data directory when set.
-The file lists colors for a `light` and a `dark`
+Elfvision upgrades. `XDG_DATA_HOME` changes the data directory when set. In
+Plasma, choose **Reload themes** after editing a file. The file lists colors for a `light` and a `dark`
 scheme and a few shape and font choices:
 
 ```json
@@ -126,7 +144,7 @@ effects. The picker and selected-theme label identify such overrides as user
 themes, with the user-supplied name and description, including overrides of
 System (GNOME).
 
-General exposes Effects (`Off`, `Subtle`, `Full`), Transparency, and Material.
+GNOME General exposes Effects (`Off`, `Subtle`, `Full`), Transparency, and Material.
 The material follows the theme by default. The Material control offers
 Translucent, Decorative glass, and Frosted glass for compatible built-in themes.
 Transparent built-in backgrounds use opacity 0.80 in light mode and 0.74 in dark

@@ -171,12 +171,24 @@ CHECK
 mkdir -p "$work/source/captures/dir" "$work/export"
 printf 'synthetic log' > "$work/source/shell.log"
 printf 'synthetic image' > "$work/source/captures/dir/image.png"
+printf 'sandbox status' > "$work/source/captures/run-status.txt"
 printf 'untouched' > "$work/victim"
 ln -s "$work/victim" "$work/log-link"
-python3 -I tools/export-private-artifacts.py "$work/source" "$work/log-link" "$work/export"
+python3 -I tools/export-private-artifacts.py "$work/source" "$work/log-link" "$work/export" --status 7
 [[ $(cat "$work/victim") == untouched && $(cat "$work/log-link") == 'synthetic log' ]]
 [[ $(cat "$work/export/dir/image.png") == 'synthetic image' ]]
+[[ $(cat "$work/export/run-status.txt") == 'exit_status=7' ]]
+[[ $(cat "$work/source/captures/run-status.txt") == 'sandbox status' ]]
+[[ $(stat -c %a "$work/export/run-status.txt") == 600 ]]
 ln -s "$work/victim" "$work/source/captures/dir/link"
 if python3 -I tools/export-private-artifacts.py "$work/source" '' "$work/export" 2>/dev/null; then
     echo 'artifact export followed source symlink' >&2; exit 1
 fi
+
+# A source root must itself be a directory even when it contains no files.
+mkdir "$work/no-artifacts" "$work/linked-source"
+ln -s "$work/no-artifacts" "$work/linked-source/captures"
+if python3 -I tools/export-private-artifacts.py "$work/linked-source" '' "$work/new-export" 2>/dev/null; then
+    echo 'artifact export accepted a symbolic captures root' >&2; exit 1
+fi
+[[ ! -e "$work/new-export" ]]

@@ -1,16 +1,18 @@
 # Provider data and permissions
 
-Verified against the linked official documentation on **2026-10-08**. No live
+Verified against the linked official documentation on **2026-12-09**. No live
 account credentials or authenticated billing requests were used for this research.
-Subscription quotas, organization costs, key allowances and prepaid balances are
+Subscription quotas, organization costs, spending limits and prepaid balances are
 separate values; they are never combined or inferred from token counts.
 
 ## Subscription connectors
 
 Command Code uses an API key. Codex, Claude and Antigravity use browser OAuth 2
-with PKCE and public client configuration imported by the user-run helper. Their
-quota integrations are unofficial; read the consent notices and the
-[README access conditions](../README.md#provider-access-and-consent).
+with PKCE and separately configured OAuth client details. Where the local tool
+is supported, you can also use its read-only session credential and renew it in
+the tool. Choose an authentication path in the [account tutorial](usage.md#oauth-and-local-tool-options).
+These quota integrations are unofficial. Read the consent notices and
+[provider access conditions](../README.md#provider-access-and-consent).
 
 ## API reporting connectors
 
@@ -18,23 +20,18 @@ quota integrations are unofficial; read the consent notices and the
 |---|---|---|---|
 | OpenAI API | Organization Admin API key, Bearer | `GET https://api.openai.com/v1/organization/costs` | UTC calendar-month organization costs in USD |
 | OpenAI API, optional limit | Same | `GET https://api.openai.com/v1/organization/spend_limit` | Configured monthly threshold, returned in cents; not prepaid balance |
-| Anthropic API | Organization Admin API key, `x-api-key` | `GET https://api.anthropic.com/v1/organizations/cost_report` | UTC calendar-month reported costs; decimal cent strings converted to USD |
-| Cursor | Team Admin API key, HTTP Basic username with empty password | `POST https://api.cursor.com/teams/spend` | Aggregate team `overallSpendCents`, including included and additional usage; not just overage |
-| OpenRouter | API key, Bearer | `GET https://openrouter.ai/api/v1/key` | Remaining allowance of this key; a reset period is shown only when provided |
-| OpenRouter management key | Management API key, Bearer | `GET https://openrouter.ai/api/v1/credits` | Purchased account credits minus reported usage; management keys have broader privileges |
+| Anthropic API | Claude Console Admin API key or Claude Enterprise Analytics API key with `read:analytics`, sent as `x-api-key` | `GET https://api.anthropic.com/v1/organizations/analytics/cost` | UTC calendar-month costs after discounts and before credits. Decimal cent strings are converted to USD. |
 
-Organization administrative keys have broader permissions than ordinary inference
-keys. OpenAI/Anthropic project inference keys cannot substitute for administrative
-reporting credentials. Cursor personal-account quotas are not exposed by the
-implemented team reporting endpoint. Cursor is polled no more than hourly. Its
-POST is a read-only report query, never a generation or billing mutation.
+Use the Accounts page to replace a regular inference key with an authorized reporting
+key. A saved key and a completed vault binding confirm local storage. The provider
+decides whether that key can read the organization’s costs.
 
-OpenAI's optional limit endpoint can return 404 when no limit is available. Costs
-then display without a limit. An unknown limit never creates a percentage, meter,
-remaining balance, or quota threshold notification. Anthropic reporting can omit
-cost categories such as Priority Tier; the card reports the available API data,
-not a certified full invoice. OpenRouter unlimited keys show spending without a
-fabricated cap; limited keys show allowance, not account balance.
+When OpenAI returns a configured monthly limit, Elfvision shows the reported costs
+and the amount left within that limit. Costs display on their own when the limit
+is unavailable. Anthropic Analytics returns organization costs with a reporting lag.
+It can omit separately billed charges. Check prepaid credit balances on the
+[OpenAI billing page](https://platform.openai.com/settings/organization/billing/overview)
+or the [Claude Console billing page](https://platform.claude.com/spending/billing).
 
 Pages and response sizes are bounded. Incomplete or inconsistent pagination is
 rejected rather than shown as a complete total. These totals and their time
@@ -42,12 +39,14 @@ windows remain separate for each connector, including multiple accounts from the
 same provider. Cache records retain normalized display metrics, not raw responses
 or member identities. Credentials remain in the desktop keyring.
 
+OpenRouter and Cursor are currently unavailable. Existing account records and
+vault references are preserved locally as dormant data. They are excluded from
+the selector and from quota polling.
+
 Primary sources:
 
 - [OpenAI organization costs](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/costs), [spending limit](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit/methods/retrieve), [Admin API guide](https://developers.openai.com/api/docs/guides/admin-apis).
-- [Anthropic usage and cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api), [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api).
-- [Cursor Team Admin API](https://cursor.com/docs/account/teams/admin-api).
-- [OpenRouter key information](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key), [credits](https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits), [limits](https://openrouter.ai/docs/api_reference/limits).
+- [Anthropic Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api), [Claude API prepaid billing](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage).
 
 ## Gemini API and Z.ai: explicit limitations
 

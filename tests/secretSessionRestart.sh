@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
-work=$(mktemp -d "${TMPDIR:-/tmp/opencode}/elfvision-session.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/elfvision-session.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir -m 700 "$work/home" "$work/runtime" "$work/config" "$work/data" "$work/cache" "$work/state"
 printf "test:x:%s:%s:test:/work/home:/bin/false\n" "$(id -u)" "$(id -g)" > "$work/passwd"

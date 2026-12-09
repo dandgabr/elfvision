@@ -146,23 +146,6 @@ test('connectors: secret addressing refuses unknown provider and credential kind
     }
 });
 
-for (const source of ['live', 'demo']) {
-    test(`connectors: corrupt ${source} registry keeps controller and Preferences access available`, () => {
-        const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
-        const text = new TextDecoder().decode(GLib.file_get_contents(`${root}/extension.js`)[1]);
-        const body = text.match(/ {4}_createController\(\) \{([\s\S]*?)\n {4}\}\n\n {4}\/\*\*/)[1];
-        const settings = settingsFixture(); settings.set_string('data-source', source); settings.set_string(source === 'demo' ? 'demo-connectors' : 'connectors', '{bad');
-        settings.get_strv = () => [];
-        let running;
-        const construct = new Function('createConnectorStore', 'createProviders', 'GLib', 'CacheStore', 'QuotaController', 'availableProviders', 'availableDemoProviders', 'diag', 'errorName', body);
-        class Controller { constructor({providers}) { running = providers; } markSynced() {} subscribe() { return () => {}; } start() { return Promise.resolve(); } }
-        const extension = {_settings: settings, _disconnectGate: {}, _syncProviders() {}, _createAlerts() {}};
-        construct.call(extension, createConnectorStore, () => [{id: 'openrouter'}], GLib, class {}, Controller, () => [], () => [], {log() {}}, () => 'other');
-        assertTrue(extension._controller !== null); assertEqual(extension._controller.registryProblem, true);
-        assertEqual(running.map(provider => provider.id), []);
-    });
-}
-
 test('connectors: multibyte metadata round trips within the byte bound and failed writes are atomic', () => {
     const settings = settingsFixture(); settings.set_string('connectors', '{"version":1,"connectors":[]}'); let serial = 0;
     const store = createConnectorStore(settings, {uuid: () => `12345678-1234-4234-8234-${(++serial).toString(16).padStart(12, '0')}`});
@@ -194,9 +177,9 @@ test('connectors: demo identities persist only in the demo registry', () => {
     const settings = settingsFixture();
     const demo = createConnectorStore(settings, {demo: true, uuid: () => '12345678-1234-4234-8234-123456789abc'});
     assertEqual(demo.list().map(entry => entry.id), ['command-code', 'codex', 'claude', 'antigravity']);
-    const extra = demo.add('openrouter', 'Preview credits');
-    assertEqual(demo.get(extra.id).providerId, 'openrouter');
-    assertEqual(providerIdForConnector(extra.id, {demo: true}), 'openrouter');
+    const extra = demo.add('anthropic-api', 'Preview spending');
+    assertEqual(demo.get(extra.id).providerId, 'anthropic-api');
+    assertEqual(providerIdForConnector(extra.id, {demo: true}), 'anthropic-api');
     const live = createConnectorStore(settings);
     assertEqual(live.list().length, 4);
     demo.clear(); assertEqual(createConnectorStore(settings, {demo: true}).list(), []);
@@ -209,6 +192,27 @@ test('connectors: a saved demo registry that lists the removed example connector
         {id: 'example-credits', providerId: 'example-credits', label: 'Preview credits', username: ''},
     ]});
     assertEqual(decodeConnectors(value, {demo: true}).map(entry => entry.id), ['codex']);
+});
+
+test('connectors: retired GNOME entries remain on disk but are excluded from choices and cannot be added', () => {
+    const settings = settingsFixture(false);
+    const saved = [
+        {id: 'codex', providerId: 'codex', label: '', username: ''},
+        {id: 'cursor--12345678-1234-4234-8234-123456789abc', providerId: 'cursor', label: 'Previous', username: ''},
+    ];
+    settings.set_string('connectors', JSON.stringify({version: 1, connectors: saved}));
+    const store = createConnectorStore(settings);
+    try {
+        assertEqual(store.list(), saved.slice(0, 1));
+        let rejected = false;
+        try { store.add('openrouter'); } catch (_error) { rejected = true; }
+        assertTrue(rejected);
+        store.update('codex', {label: 'Renamed'});
+        assertEqual(JSON.parse(settings.get_string('connectors')).connectors[1], saved[1]);
+        assertEqual(providerIdForConnector(saved[1].id), null);
+    } finally {
+        store.dispose();
+    }
 });
 
 import {disconnectAll} from '../lib/services/disconnectAll.js';
@@ -274,44 +278,8 @@ test('connectors: failed demo registry write cannot report completed deletion', 
 });
 
 
-import {QuotaController} from '../lib/services/controller.js';
-import {createDemoProviders} from '../lib/providers/demo.js';
-import {availableDemoProviders} from '../lib/providers/registry.js';
-import {demoSnapshots} from '../lib/core/fixtures.js';
-
-test('connectors: deleting Example and every demo connector prevents cache ghosts across restart and scenario changes', async () => {
-    const settings = settingsFixture(); settings.set_string('data-source', 'demo');
-    settings.get_strv = key => key === 'demo-connected-connectors' ? ['command-code', 'codex', 'claude', 'antigravity', 'openrouter'] : [];
-    const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
-    const text = new TextDecoder().decode(GLib.file_get_contents(`${root}/extension.js`)[1]);
-    const body = text.match(/ {4}_createController\(\) \{([\s\S]*?)\n {4}\}\n\n {4}\/\*\*/)[1];
-    const construct = new Function('createConnectorStore', 'createProviders', 'GLib', 'CacheStore', 'QuotaController', 'availableProviders', 'availableDemoProviders', body);
-    const saved = [];
-    class Cached {
-        async load() { return {snapshots: demoSnapshots(), problems: []}; }
-        save(snapshots) { saved.push(snapshots.map(snapshot => snapshot.id)); }
-    }
-    const store = createConnectorStore(settings, {demo: true});
-    store.remove('openrouter');
-    for (const clearAll of [false, true]) {
-        if (clearAll) store.clear();
-        for (const scenario of ['steady', 'flaky', 'drift']) {
-            settings.set_string('demo-scenario', scenario);
-            const extension = {_settings: settings, _createAlerts() {}};
-            construct.call(extension, createConnectorStore, ({scenario: selected}) => createDemoProviders(selected), GLib, Cached, QuotaController, () => [], availableDemoProviders);
-            await extension._controller.start();
-            assertEqual(extension._controller.providerIds(), clearAll ? [] : ['command-code', 'codex', 'claude', 'antigravity']);
-            assertTrue(!extension._controller.snapshots().some(snapshot => snapshot.id === 'openrouter'));
-            if (clearAll) assertEqual(extension._controller.snapshots(), []);
-            await extension._controller.stop();
-            assertTrue(!saved.at(-1).includes('openrouter'));
-        }
-    }
-    store.dispose();
-});
-
 test('connectors: new API runtimes isolate sibling keys and fence a delayed lookup before HTTP', async () => {
-    for (const providerId of ['openai-api', 'anthropic-api', 'cursor', 'openrouter']) {
+    for (const providerId of ['openai-api', 'anthropic-api']) {
         const reads = [], captures = [], hosts = [], requests = [];
         let current = true;
         const gate = {capture: async provider => { captures.push(provider); return {provider}; },
@@ -320,11 +288,7 @@ test('connectors: new API runtimes isolate sibling keys and fence a delayed look
             createHttp: options => { hosts.push(options.allowedHosts); return {dispose() {}, request: async url => {
                 requests.push(url);
                 if (url.endsWith('/spend_limit')) return {status: 404, json: null};
-                const json = providerId === 'openai-api' ? {data: [], has_more: false} :
-                    providerId === 'anthropic-api' ? {data: [], has_more: false} :
-                        providerId === 'cursor' ? {teamMemberSpend: [], totalMembers: 0, totalPages: 0} :
-                            {data: {limit: 1, limit_remaining: 0.5, limit_reset: null}};
-                return {status: 200, json};
+                return {status: 200, json: {data: [], has_more: false}};
             }}; }};
         const siblings = ['12345678-1234-4234-8234-123456789abc', 'abcdef12-1234-4234-8234-123456789abc'].map(uuid => `${providerId}--${uuid}`);
         for (const connectorId of siblings) {

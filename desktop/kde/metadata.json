@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "io.github.dandgabr.elfvision",
+        "Name": "Elfvision",
+        "Version": "0.4.0",
+        "Description": "AI quotas, reset times and spending from the local Elfvision service",
+        "Icon": "office-chart-line",
+        "Category": "Utilities",
+        "License": "AGPL-3.0-or-later",
+        "Website": "https://github.com/dandgabr/elfvision"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

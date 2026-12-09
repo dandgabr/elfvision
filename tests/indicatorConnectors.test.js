@@ -1,6 +1,6 @@
 import Gio from 'gi://Gio';
 import {assertEqual, assertTrue, test} from './harness.js';
-import {cardView} from '../lib/core/viewmodel.js';
+import {cardView, footerText, problemCount} from '../lib/core/viewmodel.js';
 import {selectForBar} from '../lib/core/selection.js';
 import {popupKeys, popupPresentation} from '../lib/core/popup.js';
 import {safeText} from '../lib/core/text.js';
@@ -25,6 +25,26 @@ test('indicator connectors: Add connector opens Accounts even with a disconnecte
         _settings: {set_string: (key, value) => calls.push([key, value])},
         _extension: {openPreferences: () => calls.push('open')}});
     assertEqual(calls, ['close', ['prefs-target', 'accounts'], 'open']);
+});
+
+test('indicator connectors: stopped and empty monitors offer account setup', () => {
+    const indicator = {
+        _t: {gettext: s => s}, _snapshots: [], _summary: {}, _emptyBox: {}, _emptyTitle: {}, _emptyHint: {},
+        _refreshButton: {}, _addAccount: {}, _updated: {}, _settings: {get_string: () => 'demo'},
+        _controller: {state: 'service_absent'}, _relayout() {}, _isEmpty: () => false, _connectorEntries: () => [],
+        _updatedLabel: actualMethod('_updatedLabel', '', {footerText, problemCount}),
+    };
+    const render = actualMethod('_renderSnapshots', '');
+    render.call(indicator);
+    assertEqual([indicator._addAccount.visible, indicator._updated.text],
+        [true, 'Demo data (made up) · Service stopped. Open Account setup to start it.']);
+
+    indicator._controller.state = 'ready';
+    indicator._isEmpty = () => true;
+    indicator._connectorEntries = () => [{paused: true}];
+    render.call(indicator);
+    assertEqual([indicator._addAccount.visible, indicator._emptyHint.text],
+        [true, 'Open Account setup to resume a connector.']);
 });
 
 test('indicator connectors: local labels stay out of snapshots used by panel tooltips', () => {

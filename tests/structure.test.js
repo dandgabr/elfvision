@@ -63,9 +63,9 @@ test('structure: the system bus is reached from the services only', () => {
 });
 
 test('registry: ordered, unique, and only complete providers are available', () => {
-    assertEqual(PROVIDERS.map(p => p.id), ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api', 'cursor', 'openrouter']);
+    assertEqual(PROVIDERS.map(p => p.id), ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api']);
     assertEqual(new Set(PROVIDERS.map(p => p.id)).size, PROVIDERS.length);
-    assertEqual(LIVE_PROVIDER_IDS, ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api', 'cursor', 'openrouter']);
+    assertEqual(LIVE_PROVIDER_IDS, ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api']);
     for (const meta of PROVIDERS) {
         assertTrue(['api-key', 'oauth-pkce'].includes(meta.auth), meta.id);
         assertTrue(GLib.file_test(`${root}/icons/${meta.id}-symbolic.svg`, GLib.FileTest.IS_REGULAR), `${meta.id} has a packaged provider icon`);
@@ -84,23 +84,10 @@ test('registry: ordered, unique, and only complete providers are available', () 
 
 // ---- secrets stay out of the repository (docs/adr/0003, 0009)
 
-import {readLocalConfig} from '../lib/services/localConfig.js';
-
 const git = (...args) => {
     const [, stdout] = GLib.spawn_sync(root, ['git', ...args], null, GLib.SpawnFlags.SEARCH_PATH, null);
     return decoder.decode(stdout ?? new Uint8Array());
 };
-
-test('secrets: no value of the local configuration appears in the repository or its history', () => {
-    const {providers} = readLocalConfig();
-    const values = Object.values(providers).flatMap(p => [p.clientId, p.clientSecret]).filter(v => v && v.length >= 8);
-    if (values.length === 0)
-        console.log('    (no local configuration here: the check has nothing to compare)');
-    for (const value of values) {
-        assertEqual(git('grep', '-F', '-l', '--', value), '', 'a local value is in a tracked file');
-        assertEqual(git('log', '--all', '-S', value, '--oneline'), '', 'a local value is in the history');
-    }
-});
 
 test('secrets: no tracked file holds a token whose hash is on the known-ids list', () => {
     const known = new Set(text('tests/known-ids.sha256').split('\n').map(line => line.trim().toLowerCase()).filter(line => /^[0-9a-f]{64}$/.test(line)));
@@ -123,12 +110,14 @@ test('secrets: no tracked file holds a token whose hash is on the known-ids list
 const CHECKER = `${root}/tools/check-secrets.py`;
 
 function run(cwd, argv, env = []) {
-    const [, stdout, stderr, status] = GLib.spawn_sync(cwd, argv, [...GLib.get_environ(), ...env], GLib.SpawnFlags.SEARCH_PATH, null);
+    const names = new Set(env.map(entry => entry.slice(0, entry.indexOf('='))));
+    const inherited = GLib.get_environ().filter(entry => !names.has(entry.slice(0, entry.indexOf('='))));
+    const [, stdout, stderr, status] = GLib.spawn_sync(cwd, argv, [...inherited, ...env], GLib.SpawnFlags.SEARCH_PATH, null);
     return {out: decoder.decode(stdout ?? new Uint8Array()), err: decoder.decode(stderr ?? new Uint8Array()), ok: status === 0};
 }
 
-/** A scratch repository with `files` staged, and the checker run in it with no local config. */
-function checkStaged(files, {knownHashes = ''} = {}) {
+/** Run the checker against a scratch repository and an optional synthetic config. */
+function checkStaged(files, {knownHashes = '', providers = {}} = {}) {
     const repo = tmpDir();
     run(repo, ['git', 'init', '-q']);
     GLib.mkdir_with_parents(`${repo}/tests`, 0o755);
@@ -136,11 +125,23 @@ function checkStaged(files, {knownHashes = ''} = {}) {
     for (const [name, content] of Object.entries(files))
         GLib.file_set_contents(`${repo}/${name}`, content);
     run(repo, ['git', 'add', '-A']);
-    return run(repo, ['python3', '-I', CHECKER], [`XDG_CONFIG_HOME=${repo}/none`]);
+    const config = `${repo}/fixture-config/gnome-ai-quota`;
+    GLib.mkdir_with_parents(config, 0o700);
+    GLib.file_set_contents(`${config}/providers.local.json`, JSON.stringify({version: 1, providers}));
+    return run(repo, ['python3', '-I', CHECKER], [`XDG_CONFIG_HOME=${repo}/fixture-config`]);
 }
 
 test('secret check: a clean change passes', () => {
     assertEqual(checkStaged({'notes.md': 'nothing to see here, just words and a path/to/file.js\n'}).ok, true);
+});
+
+test('secret check: local client values stay out of the report', () => {
+    const value = 'arbitrary-synthetic-client-value';
+    const providers = {codex: {clientId: 'fixture-app', clientSecret: value}};
+    const result = checkStaged({'notes.md': `value=${value}\n`}, {providers});
+    assertEqual(result.ok, false);
+    assertTrue(result.err.includes('holds a value from your providers.local.json'));
+    assertTrue(!result.err.includes(value) && !result.out.includes(value));
 });
 
 test('secret check: credential formats are found, and the finding does not print the secret', () => {

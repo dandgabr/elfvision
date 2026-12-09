@@ -3,8 +3,8 @@
     python3 -I tools/import-client-ids.py [--force] [codex ...]
 
 For each provider this looks first for the client id the AI tool installed on this
-computer uses (a public identifier embedded in its program; no token or credential
-file is read), then in that tool's open-source code, and writes the result to
+computer uses (from its program or an isolated login prompt), then in that tool's
+open-source code, and writes the result to
 ~/.config/gnome-ai-quota/providers.local.json (directory 0700, file 0600).
 
 The ids are never printed, never go into the repository and are not read by the
@@ -12,13 +12,21 @@ extension from the AI tools while it runs (docs/adr/0002, 0009). To use another 
 edit the file by hand. An existing id is kept unless --force is given.
 """
 import argparse
+import fcntl
 import json
 import os
 import pathlib
+import pty
 import re
+import select
 import shutil
+import signal
 import stat
+# Only used to start the isolated login probe.
+import subprocess  # nosec B404
 import sys
+import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -126,12 +134,134 @@ def open_https(target, timeout):
     return _https_only_opener().open(target, timeout=timeout)
 
 
+AUTHORIZATION = {
+    'antigravity': ('accounts.google.com', ('/o/oauth2/auth', '/o/oauth2/v2/auth'),
+                    r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', []),
+    'codex': ('auth.openai.com', ('/oauth/authorize',), PROVIDERS['codex']['id_pattern'], ['login']),
+    'claude': ('claude.com', ('/cai/oauth/authorize',), PROVIDERS['claude']['id_pattern'], ['auth', 'login']),
+}
+
+
+def harness_client_from_url(provider, value):
+    if len(value) > 8192:
+        return None
+    host, paths, pattern, _ = AUTHORIZATION[provider]
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme != 'https' or parsed.netloc != host or parsed.path not in paths):
+            return None
+        ids = urllib.parse.parse_qs(parsed.query).get('client_id', [])
+        if len(ids) == 1 and re.fullmatch(pattern, ids[0]):
+            return ids[0]
+    except ValueError:
+        pass
+    return None
+
+
+def write_probe_client(provider, argv, target):
+    """Persist the matched application identifier alone, without the URL or its state."""
+    for value in argv:
+        client = harness_client_from_url(provider, value)
+        if client is None:
+            continue
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        try:
+            descriptor = os.open(target, flags, 0o600)
+        except FileExistsError:
+            return
+        with os.fdopen(descriptor, 'w', encoding='ascii') as output:
+            output.write(client)
+        return
+
+
+def select_google_clients(identities, observed):
+    if len(identities) == 1:
+        return sorted(identities)
+    return [observed] if observed in identities else []
+
+
+def observe_harness_client(binary, provider):
+    """Read the client identifier from a fresh, offline login without completing it."""
+    bwrap = shutil.which('bwrap')
+    if not bwrap:
+        return None
+    executable = '/' + PROVIDERS[provider]['command']
+    # This path is inside bubblewrap and is backed by a fresh tmpfs.
+    sandbox_tmp = '/tmp'  # nosec B108
+    with tempfile.TemporaryDirectory(prefix='elfvision-oauth-discovery-') as directory:
+        root = pathlib.Path(directory)
+        result = root / 'result'
+        result.mkdir(mode=0o700)
+        (root / 'passwd').write_text(f'elfvision:x:{os.getuid()}:{os.getgid()}:Elfvision:/work:/bin/sh\n')
+        helper = root / 'browser-probe'
+        helper.write_text('#!/usr/bin/python3 -I\nimport runpy,sys\n'
+                          'probe = runpy.run_path("/elfvision-import-client.py")\n'
+                          f'probe["write_probe_client"]({provider!r}, sys.argv[1:], "/probe-result/client-id")\n')
+        helper.chmod(0o700)
+        command = [bwrap, '--die-with-parent', '--unshare-all', '--ro-bind', '/usr', '/usr',
+                   '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/lib', '/lib',
+                   '--symlink', 'usr/bin', '/bin', '--dev', '/dev', '--proc', '/proc',
+                   '--tmpfs', sandbox_tmp, '--ro-bind', str(root / 'passwd'), '/etc/passwd',
+                   '--tmpfs', '/work', '--perms', '0700', '--dir', '/work/runtime',
+                   '--ro-bind', str(helper), '/work/browser-probe',
+                   '--symlink', 'browser-probe', '/work/xdg-open',
+                   '--bind', str(result), '/probe-result', '--ro-bind', str(binary), executable, '--chdir', '/work',
+                   '--ro-bind', str(pathlib.Path(__file__).resolve()), '/elfvision-import-client.py',
+                   '--clearenv', '--setenv', 'HOME', '/work', '--setenv', 'XDG_RUNTIME_DIR', '/work/runtime',
+                   '--setenv', 'PATH', '/work:/usr/bin', '--setenv', 'BROWSER', '/work/browser-probe',
+                   '--setenv', 'TERM', 'xterm-256color', executable, *AUTHORIZATION[provider][3]]
+        master, slave = pty.openpty()
+        child = None
+        try:
+            # Fixed sandbox argv, with the installed executable mounted read-only.
+            child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)  # nosec B603
+            deadline = time.monotonic() + 10
+            output = b''
+            selected = False
+            while time.monotonic() < deadline:
+                try:
+                    fd = os.open(result / 'client-id', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                except FileNotFoundError:
+                    pass
+                else:
+                    with os.fdopen(fd, 'rb') as source:
+                        if not stat.S_ISREG(os.fstat(fd).st_mode):
+                            return None
+                        observed = source.read(129).decode('ascii', errors='replace')
+                    if re.fullmatch(AUTHORIZATION[provider][2], observed):
+                        return observed
+                if select.select([master], [], [], 0.1)[0]:
+                    output = (output + os.read(master, 65536))[-65536:]
+                    if provider == 'antigravity' and not selected and b'Select login method' in output and b'Google OAuth' in output:
+                        os.write(master, b'\r')
+                        selected = True
+                    for candidate in re.findall(rb'https://[^\s"<>\x1b]+', output):
+                        observed = harness_client_from_url(provider, candidate.decode('ascii', errors='ignore'))
+                        if observed:
+                            return observed
+                if child.poll() is not None:
+                    break
+        except (OSError, subprocess.SubprocessError):
+            return None
+        finally:
+            if child and child.poll() is None:
+                os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    child.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait()
+            os.close(slave)
+            os.close(master)
+    return None
+
+
 def google_pair(spec):
     """The id and secret of the Google client the installed program signs in with.
 
     Every candidate id is tried with every candidate secret against Google's token address
     with a made-up code: `invalid_grant` means the id and the secret belong together,
-    `invalid_client` that they do not. No credential is involved or sent."""
+    `invalid_client` that they do not. This uses no account sign-in code or session token."""
     path = shutil.which(spec['command'])
     if not path:
         return None, None
@@ -142,8 +272,12 @@ def google_pair(spec):
     ids = {m.decode() for m in re.findall(rb'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', data)}
     # Strings sit side by side in the program: a secret is the first 35 characters.
     secrets = {m.decode()[:35] for m in re.findall(rb'GOCSPX-[A-Za-z0-9_-]{20,}', data)}
+    if not ids or not secrets or len(ids) > 16 or len(secrets) > 16:
+        return None, None
+    observed = observe_harness_client(pathlib.Path(path).resolve(), 'antigravity') if len(ids) > 1 else None
+    candidates = select_google_clients(ids, observed)
     pairs = []
-    for client_id in sorted(ids):
+    for client_id in candidates:
         for secret in sorted(secrets):
             body = urllib.parse.urlencode({
                 'grant_type': 'authorization_code', 'code': 'not-a-real-code', 'client_id': client_id,
@@ -185,25 +319,81 @@ def from_public_source(spec):
     return None, None
 
 
+def read_configuration(path):
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return {'version': 1, 'providers': {}}
+    with os.fdopen(descriptor, 'r') as source:
+        info = os.fstat(descriptor)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or info.st_mode & 0o077 or info.st_size > 65536):
+            raise ValueError('unsafe OAuth client configuration')
+        data = json.load(source)
+    if (not isinstance(data, dict) or data.get('version') != 1
+            or not isinstance(data.get('providers'), dict)):
+        raise ValueError('invalid OAuth client configuration')
+    return data
+
+
+def save_discoveries(path, discoveries, *, force=False):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = path.parent.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
+        raise ValueError('unsafe OAuth client configuration directory')
+    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path.with_suffix('.lock'), flags, 0o600), 'r+') as lease:
+        info = os.fstat(lease.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError('unsafe OAuth client configuration lock')
+        fcntl.flock(lease, fcntl.LOCK_EX)
+        data = read_configuration(path)
+        saved = []
+        for name, discovered in discoveries.items():
+            old = data['providers'].get(name)
+            entry = old if isinstance(old, dict) else {}
+            if not force and entry.get('clientId') and ('clientSecret' not in discovered or entry.get('clientSecret')):
+                continue
+            data['providers'][name] = {**entry, **discovered}
+            saved.append(name)
+        if not saved:
+            return saved
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', prefix='.providers-', dir=path.parent, delete=False) as out:
+                temporary = pathlib.Path(out.name)
+                json.dump(data, out, indent=2)
+                out.write('\n')
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(temporary, path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        return saved
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('providers', nargs='*', default=list(PROVIDERS))
     parser.add_argument('--force', action='store_true', help='replace an id that is already set')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--local-only', action='store_true', help='use the installed tool as the source')
+    source.add_argument('--public-only', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--output', type=pathlib.Path, default=CONFIG, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     unknown = [name for name in args.providers if name not in PROVIDERS]
     if unknown:
         sys.exit(f'unknown provider: {", ".join(unknown)}')
 
-    data = {'version': 1, 'providers': {}}
-    if CONFIG.exists():
-        try:
-            data = json.loads(CONFIG.read_text())
-        except (OSError, ValueError):
-            sys.exit(f'{CONFIG} exists but cannot be read; fix or remove it first')
-        data.setdefault('providers', {})
+    try:
+        data = read_configuration(args.output)
+    except (OSError, ValueError):
+        sys.exit('OAuth client configuration cannot be read securely')
 
-    changed = False
+    discoveries = {}
+    sources = {}
     for name in args.providers:
         entry = data['providers'].get(name)
         if not isinstance(entry, dict):
@@ -213,35 +403,39 @@ def main():
             print(f'{name}: already set, kept')
             continue
         spec = PROVIDERS[name]
-        if spec.get('custom') == 'google_pair':
+        discovered = {}
+        if args.public_only:
+            client_id, source = from_public_source(spec)
+        elif spec.get('custom') == 'google_pair':
             found, source = google_pair(spec)
             client_id = found['clientId'] if found else None
             if found:
-                entry['clientSecret'] = found['clientSecret']
+                discovered['clientSecret'] = found['clientSecret']
         else:
             client_id, source = from_binary(spec)
             if not client_id:
+                command = shutil.which(spec['command'])
+                if command:
+                    client_id = observe_harness_client(pathlib.Path(command).resolve(), name)
+                    source = 'the installed tool’s sign-in'
+            if not client_id and not args.local_only:
                 client_id, source = from_public_source(spec)
         if not client_id:
-            print(f'{name}: not found; add its clientId to {CONFIG} by hand')
+            print(f'{name}: OAuth client configuration not found')
             continue
-        entry['clientId'] = client_id
-        data['providers'][name] = entry
-        changed = True
-        print(f'{name}: set from {source}')
+        discoveries[name] = {**discovered, 'clientId': client_id}
+        sources[name] = source
 
-    if changed:
-        CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        os.chmod(CONFIG.parent, 0o700)
-        # Write a private temporary file next to it, then replace: a crash never leaves half a file.
-        temporary = CONFIG.with_name(CONFIG.name + '.tmp')
-        temporary.unlink(missing_ok=True)      # left by an earlier crash
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        with os.fdopen(descriptor, 'w') as out:
-            json.dump(data, out, indent=2)
-            out.write('\n')
-        os.replace(temporary, CONFIG)
-        print(f'written to {CONFIG}')
+    if discoveries:
+        try:
+            saved = save_discoveries(args.output, discoveries, force=args.force)
+        except (OSError, ValueError):
+            sys.exit('OAuth client configuration could not be updated securely')
+        for name in discoveries:
+            print(f'{name}: set from {sources[name]}' if name in saved else f'{name}: already set, kept')
+        if saved:
+            print(f'written to {args.output}')
 
 
-main()
+if __name__ == '__main__':
+    main()

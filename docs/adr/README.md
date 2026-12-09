@@ -1,8 +1,9 @@
 # Architecture decision records
 
-These records describe Elfvision's currently implemented GNOME integration and
-shared provider semantics. GJS, St/Clutter and GTK decisions govern the GNOME
-build; future desktop integrations will add their own platform decisions.
+These records describe Elfvision's desktop integrations and shared provider
+semantics. GJS, St/Clutter and GTK decisions govern the GNOME build.
+The native Plasma applet uses the same
+[configuration service](../configuration.md).
 
 Each record states the context, the decision and its consequences, and reads as the current decision.
 When a decision changes, the record is rewritten and its status line says so. A decision that is

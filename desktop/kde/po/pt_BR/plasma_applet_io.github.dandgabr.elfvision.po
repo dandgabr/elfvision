@@ -1,0 +1,1125 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Elfvision 0.2.0\n"
+"PO-Revision-Date: 2026-12-08 23:00-0300\n"
+"Last-Translator: Elfvision Contributors\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "! %1"
+msgstr "! %1"
+
+msgid "%1 %2"
+msgstr "%1 %2"
+
+msgid "%1 account needs attention"
+msgid_plural "%1 accounts need attention"
+msgstr[0] "%1 conta precisa de atenção"
+msgstr[1] "%1 contas precisam de atenção"
+
+msgid "%1 active account outside the indicator"
+msgid_plural "%1 active accounts outside the indicator"
+msgstr[0] "%1 conta ativa fora do indicador"
+msgstr[1] "%1 contas ativas fora do indicador"
+
+msgid "%1 font: %2 (installed)"
+msgstr "Fonte %1: %2 (instalada)"
+
+msgid "%1 font: %2 → %3"
+msgstr "Fonte %1: %2 → %3"
+
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] "%1 hora"
+msgstr[1] "%1 horas"
+
+msgctxt "short quota reset countdown in minutes"
+msgid "%1 min"
+msgstr "%1 min"
+
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuto"
+msgstr[1] "%1 minutos"
+
+msgid "%1 remaining"
+msgstr "%1 restantes"
+
+msgid "%1 spent"
+msgstr "%1 gastos"
+
+msgid "%1 spent · %2 left within monthly limit"
+msgstr "%1 gastos · %2 disponíveis dentro do limite mensal"
+
+msgid "%1 used"
+msgstr "%1 usados"
+
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+msgid "%1 · Connection alert"
+msgstr "%1 · Alerta de conexão"
+
+msgid "%1%"
+msgstr "%1%"
+
+msgctxt "%1 is a locally formatted percentage number"
+msgid "%1%"
+msgstr "%1%"
+
+msgid "%1% used"
+msgstr "%1% usados"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgctxt "short quota reset countdown in days and hours"
+msgid "%1d %2h"
+msgstr "%1d %2h"
+
+msgctxt "short quota reset countdown in hours and minutes"
+msgid "%1h%2"
+msgstr "%1h%2"
+
+msgctxt "number of additional accounts on the panel"
+msgid "+%1"
+msgstr "+%1"
+
+msgctxt "List separator"
+msgid ", "
+msgstr ", "
+
+msgid "12-hour"
+msgstr "12 horas"
+
+msgid "24-hour"
+msgstr "24 horas"
+
+msgid "A private D-Bus session is required to connect to the configuration service."
+msgstr "É necessária uma sessão D-Bus privada para conectar ao serviço de configuração."
+
+msgid "A quota is near its limit."
+msgstr "Uma cota está perto do limite."
+
+msgid "A quota reached its critical threshold."
+msgstr "Uma cota atingiu o limiar crítico."
+
+msgid "API key"
+msgstr "Chave de API"
+
+msgid "API key cannot read organization costs"
+msgstr "A chave de API não pode consultar os custos da organização"
+
+msgid "API key rejected"
+msgstr "Chave de API recusada"
+
+msgid "API key required"
+msgstr "Chave de API necessária"
+
+msgid "Account"
+msgstr "Conta"
+
+msgid "Account actions"
+msgstr "Ações da conta"
+
+msgid "Account and vault tools"
+msgstr "Ferramentas de conta e cofre"
+
+msgid "Account list"
+msgstr "Lista de contas"
+
+msgid "Account name"
+msgstr "Nome da conta"
+
+msgid "Account names are unavailable. Open Accounts to set up a profile or start the configuration service."
+msgstr "Os nomes das contas estão indisponíveis. Abra Contas para configurar um perfil ou iniciar o serviço."
+
+msgid "Account operation"
+msgstr "Operação da conta"
+
+msgid "Accounts"
+msgstr "Contas"
+
+msgid "Accounts shown"
+msgstr "Contas exibidas"
+
+msgid "Acknowledge the provider’s terms to continue."
+msgstr "Aceite os termos do provedor para continuar."
+
+msgid "Add Demo account"
+msgstr "Adicionar conta de demonstração"
+
+msgid "Add account"
+msgstr "Adicionar conta"
+
+msgid "Alerts"
+msgstr "Alertas"
+
+msgid "All quota cards are hidden"
+msgstr "Todos os cartões estão ocultos"
+
+msgid "Allow transparency"
+msgstr "Permitir transparência"
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "An account needs attention. Open account settings for details."
+msgstr "Uma conta precisa de atenção. Abra as configurações da conta para ver os detalhes."
+
+msgid "Appearance"
+msgstr "Aparência"
+
+msgid "Authorization response"
+msgstr "Resposta de autorização"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Automatic maximum height"
+msgstr "Altura máxima automática"
+
+msgid "Automatic width"
+msgstr "Largura automática"
+
+msgid "Available vaults: %1"
+msgstr "Cofres disponíveis: %1"
+
+msgid "Body"
+msgstr "Texto"
+
+msgid "Cancel operation"
+msgstr "Cancelar operação"
+
+msgid "Cancel the pending transfer and discard its destination copy?"
+msgstr "Cancelar a transferência pendente e descartar a cópia no destino?"
+
+msgid "Cancel vault transfer"
+msgstr "Cancelar transferência entre cofres"
+
+msgid "Cannot connect to Elfvision"
+msgstr "Não foi possível conectar ao Elfvision"
+
+msgid "Changes on this page take effect immediately."
+msgstr "As alterações nesta página entram em vigor imediatamente."
+
+msgid "Changing usage"
+msgstr "Uso variável"
+
+msgid "Choose accounts and move them into display order. With no selection, the indicator chooses automatically."
+msgstr "Escolha e ordene as contas. Com a seleção vazia, o indicador escolhe automaticamente."
+
+msgid "Choose cards"
+msgstr "Escolher cartões"
+
+msgid "Choose cards…"
+msgstr "Escolher cartões…"
+
+msgid "Choose the vault containing the credential Elfvision previously saved for this account. To use the local tool’s sign-in, choose the read-only option in the account menu."
+msgstr "Escolha o cofre onde o Elfvision salvou a credencial desta conta. Para aproveitar a sessão da ferramenta local, escolha a opção somente leitura no menu da conta."
+
+msgid "Choose vault"
+msgstr "Escolher cofre"
+
+msgid "Choose which cards to show and move them into display order."
+msgstr "Escolha quais cartões exibir e em que ordem."
+
+msgid "Clock format"
+msgstr "Formato do relógio"
+
+msgid "Collapsed"
+msgstr "Recolhido"
+
+msgid "Color scheme"
+msgstr "Esquema de cores"
+
+msgid "Color scheme and clock format are shared with other Elfvision interfaces and take effect immediately."
+msgstr "O esquema de cores e o relógio são compartilhados com as outras interfaces do Elfvision e mudam imediatamente."
+
+msgid "Compact display"
+msgstr "Compactação"
+
+msgid "Compatible materials: %1"
+msgstr "Materiais compatíveis: %1"
+
+msgid "Configure Elfvision"
+msgstr "Configurar Elfvision"
+
+msgid "Configure accounts"
+msgstr "Configurar contas"
+
+msgid "Confirm change"
+msgstr "Confirmar alteração"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connect this account"
+msgstr "Conectar esta conta"
+
+msgid "Connecting to Elfvision…"
+msgstr "Conectando ao Elfvision…"
+
+msgid "Connecting to the configuration service…"
+msgstr "Conectando ao serviço de configuração…"
+
+msgid "Connection alerts"
+msgstr "Alertas de conexão"
+
+msgid "Could not import the OAuth client from the local tool. Enter the client details manually or use the tool’s existing sign-in."
+msgstr "Não foi possível importar o cliente OAuth da ferramenta local. Informe os dados manualmente ou aproveite a sessão da ferramenta."
+
+msgid "Could not open the provider sign-in page."
+msgstr "Não foi possível abrir a página de login do provedor."
+
+msgid "Could not request a refresh"
+msgstr "Não foi possível pedir uma atualização"
+
+msgid "Could not save alert rules. Review the current values and try again."
+msgstr "Não foi possível salvar as regras de alerta. Confira os valores atuais e tente novamente."
+
+msgid "Could not save the shared appearance settings. Review the current values and try again."
+msgstr "Não foi possível salvar as preferências compartilhadas de aparência. Confira os valores e tente novamente."
+
+msgid "Could not start the local configuration service. Check that elfvision is installed and available on PATH."
+msgstr "Não foi possível iniciar o serviço de configuração. Verifique se o Elfvision está instalado e disponível no PATH."
+
+msgid "Could not start the monitor. Open settings for details."
+msgstr "Não foi possível iniciar o monitor. Veja os detalhes nas configurações."
+
+msgid "Could not update"
+msgstr "Não foi possível atualizar"
+
+msgid "Create a local profile to connect Live accounts, or import your settings from GNOME. Profile changes take effect immediately."
+msgstr "Crie um perfil local para conectar contas reais ou importe as configurações do GNOME. As alterações de perfil são imediatas."
+
+msgid "Create or migrate a profile first."
+msgstr "Crie ou importe um perfil primeiro."
+
+msgid "Create profile"
+msgstr "Criar perfil"
+
+msgid "Credential missing"
+msgstr "Credencial ausente"
+
+msgid "Credential needed"
+msgstr "Credencial necessária"
+
+msgid "Credential transfer pending"
+msgstr "Transferência de credencial pendente"
+
+msgid "Credential unreadable"
+msgstr "Credencial ilegível"
+
+msgid "Credits"
+msgstr "Créditos"
+
+msgid "Critical (%)"
+msgstr "Crítico (%)"
+
+msgid "Critical at %1%"
+msgstr "Crítico em %1%"
+
+msgid "Critical quota"
+msgstr "Cota em nível crítico"
+
+msgid "Critical threshold"
+msgstr "Limite crítico"
+
+msgid "Current color scheme"
+msgstr "Esquema de cores atual"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Day"
+msgstr "Dia"
+
+msgid "Decorative glass"
+msgstr "Vidro decorativo"
+
+msgid "Delete original credential"
+msgstr "Excluir credencial original"
+
+msgid "Delete the original credential after the service checks the destination copy?"
+msgstr "Excluir a credencial original após verificar a cópia no destino?"
+
+msgid "Demo"
+msgstr "Demonstração"
+
+msgid "Demo account tools"
+msgstr "Ferramentas de demonstração"
+
+msgid "Demo accounts"
+msgstr "Contas de demonstração"
+
+msgid "Demo data"
+msgstr "Dados de demonstração"
+
+msgid "Demo monitor is running"
+msgstr "Monitor de demonstração em execução"
+
+msgid "Demo monitor stopped"
+msgstr "Monitor de demonstração parado"
+
+msgid "Demo provider"
+msgstr "Provedor de demonstração"
+
+msgid "Demo scenario"
+msgstr "Cenário de demonstração"
+
+msgid "Demo settings"
+msgstr "Configurações da demonstração"
+
+msgid "Diagnostics guide"
+msgstr "Guia de diagnóstico"
+
+msgid "Disable"
+msgstr "Desativar"
+
+msgid "Disabled"
+msgstr "Desativado"
+
+msgid "Display"
+msgstr "Destaque"
+
+msgid "Download %1 from GitHub and install the OFL-licensed fonts for your user account?"
+msgstr "Baixar %1 do GitHub e instalar as fontes com licença OFL na sua conta?"
+
+msgid "Downloading and verifying font files…"
+msgstr "Baixando e verificando as fontes…"
+
+msgid "Effects"
+msgstr "Efeitos"
+
+msgid "Elfvision"
+msgstr "Elfvision"
+
+msgid "Elfvision update required"
+msgstr "Atualização do Elfvision necessária"
+
+msgid "Elfvision · Demo"
+msgstr "Elfvision · Demonstração"
+
+msgid "Enable"
+msgstr "Ativar"
+
+msgid "Enabled"
+msgstr "Ativado"
+
+msgid "Enter OAuth client details…"
+msgstr "Configurar cliente OAuth…"
+
+msgid "Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field."
+msgstr "Informe os dados do aplicativo OAuth deste provedor. Para opções avançadas, cole o JSON do cliente OAuth no campo de ID."
+
+msgid "Enter the requested credential."
+msgstr "Informe a credencial solicitada."
+
+msgid "Example account"
+msgstr "Conta de exemplo"
+
+msgid "Example preview"
+msgstr "Prévia com valores de exemplo"
+
+msgid "Expand cards that need attention"
+msgstr "Abrir cartões que precisam de atenção"
+
+msgid "Expanded"
+msgstr "Expandido"
+
+msgid "Featured metric"
+msgstr "Métrica em destaque"
+
+msgid "Font installation failed. Your current fonts remain available."
+msgstr "A instalação das fontes falhou. As fontes atuais continuam disponíveis."
+
+msgid "Fonts could not be downloaded. Check your connection and try again."
+msgstr "Não foi possível baixar as fontes. Confira a conexão e tente novamente."
+
+msgid "Fonts installed. Reopen your session if Plasma still uses a substitute."
+msgstr "Fontes instaladas. Abra uma nova sessão se o Plasma continuar usando fontes substitutas."
+
+msgid "Frosted glass"
+msgstr "Vidro fosco"
+
+msgid "Full"
+msgstr "Completo"
+
+msgid "Full plays each theme’s background animation when system animations are enabled."
+msgstr "O modo Completo reproduz a animação de fundo de cada tema quando as animações do sistema estão ativadas."
+
+msgid "Help and reset"
+msgstr "Ajuda e restauração"
+
+msgid "Hide quota details"
+msgstr "Ocultar detalhes de cota"
+
+msgid "If no local or saved client is available, Elfvision can use the client ID from the official Codex source code."
+msgstr "Se nenhum cliente local ou salvo estiver disponível, o Elfvision pode usar o ID do cliente publicado no código-fonte oficial do Codex."
+
+msgid "If required by the provider"
+msgstr "Se exigido pelo provedor"
+
+msgid "Import GNOME profile"
+msgstr "Importar perfil do GNOME"
+
+msgid "Import OAuth client from local tool…"
+msgstr "Importar cliente OAuth da ferramenta local…"
+
+msgid "Import settings from the existing GNOME profile into a new local profile?"
+msgstr "Importar as configurações do GNOME para um novo perfil local?"
+
+msgid "Import the OAuth client ID and any available client secret from the installed %1 tool? This replaces the client settings for this provider. Existing Elfvision accounts from this provider may need to sign in again."
+msgstr "Importar o ID e o segredo do cliente OAuth, quando disponível, da ferramenta %1 instalada? Isso substitui as configurações do cliente deste provedor. Talvez seja preciso entrar novamente nas contas deste provedor que já usam o Elfvision."
+
+msgid "Imported %1 Live account."
+msgid_plural "Imported %1 Live accounts."
+msgstr[0] "%1 conta real importada."
+msgstr[1] "%1 contas reais importadas."
+
+msgid "Indicator"
+msgstr "Indicador"
+
+msgid "Indicator legend"
+msgstr "Legenda do indicador"
+
+msgid "Install suggested fonts?"
+msgstr "Instalar fontes sugeridas?"
+
+msgid "Install suggested fonts…"
+msgstr "Instalar fontes sugeridas…"
+
+msgid "Intermittent errors"
+msgstr "Erros intermitentes"
+
+msgid "Invalid JSON"
+msgstr "JSON inválido"
+
+msgid "Invalid font family declaration"
+msgstr "Declaração de família tipográfica inválida"
+
+msgid "Invalid material or effects profile"
+msgstr "Material ou perfil de efeitos inválido"
+
+msgid "Invalid theme ID"
+msgstr "ID de tema inválido"
+
+msgid "Items in the panel"
+msgstr "Itens na barra"
+
+msgid "Items in the panel…"
+msgstr "Itens na barra…"
+
+msgid "Keep original credential"
+msgstr "Manter credencial original"
+
+msgid "Keep the original credential and clear the record of this transfer?"
+msgstr "Manter a credencial original e limpar o registro desta transferência?"
+
+msgid "Last known reading"
+msgstr "Última leitura conhecida"
+
+msgid "License"
+msgstr "Licença"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Link existing vault credential"
+msgstr "Vincular credencial existente do cofre"
+
+msgid "List vaults"
+msgstr "Listar cofres"
+
+msgid "Live"
+msgstr "Contas reais"
+
+msgid "Live accounts"
+msgstr "Contas reais"
+
+msgid "Live monitor is running"
+msgstr "Monitor real em execução"
+
+msgid "Live monitor stopped"
+msgstr "Monitor de contas reais parado"
+
+msgid "Local theme"
+msgstr "Tema local"
+
+msgid "Long"
+msgstr "Longo"
+
+msgid "Manage account"
+msgstr "Gerenciar conta"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Maximum accounts"
+msgstr "Máximo de contas"
+
+msgid "Maximum height (pixels)"
+msgstr "Altura máxima (pixels)"
+
+msgid "Missing or invalid light or dark palette"
+msgstr "Paleta clara ou escura ausente ou inválida"
+
+msgid "Monitor alerts"
+msgstr "Alertas do monitor"
+
+msgid "Monitor and account actions take effect immediately."
+msgstr "As ações do monitor e das contas são imediatas."
+
+msgid "Monitor is stopped"
+msgstr "O monitor está parado"
+
+msgid "Monitor options"
+msgstr "Opções do monitor"
+
+msgid "Monospace"
+msgstr "Monoespaçada"
+
+msgid "Month"
+msgstr "Mês"
+
+msgid "More accounts reached quota thresholds"
+msgstr "Mais contas atingiram os limiares de cota"
+
+msgid "More accounts reached quota thresholds."
+msgstr "Mais contas atingiram os limiares de cota."
+
+msgid "More than one matching credential"
+msgstr "Mais de uma credencial correspondente"
+
+msgid "Most used"
+msgstr "Mais usado"
+
+msgid "Move %1 down"
+msgstr "Mover %1 para baixo"
+
+msgid "Move %1 up"
+msgstr "Mover %1 para cima"
+
+msgid "Move account down"
+msgstr "Mover conta para baixo"
+
+msgid "Move account up"
+msgstr "Mover conta para cima"
+
+msgid "Move to another vault"
+msgstr "Mover para outro cofre"
+
+msgid "Moved from %1 to %2"
+msgstr "Transferida de %1 para %2"
+
+msgid "Moving from %1 to %2"
+msgstr "Transferindo de %1 para %2"
+
+msgid "Near the limit"
+msgstr "Perto do limite"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "No Demo accounts. Add a provider and enable its simulated data."
+msgstr "Nenhuma conta de demonstração. Adicione um provedor e ative os dados simulados."
+
+msgid "No Live accounts. Add a provider to connect an account."
+msgstr "Nenhuma conta real. Adicione um provedor para conectar uma conta."
+
+msgid "No accounts to monitor"
+msgstr "Nenhuma conta para monitorar"
+
+msgid "No demo accounts"
+msgstr "Nenhuma conta de demonstração"
+
+msgid "No matching OAuth client was found in the installed tool. Enter the client details manually or use the tool’s existing sign-in."
+msgstr "Nenhum cliente OAuth compatível foi encontrado na ferramenta instalada. Informe os dados manualmente ou aproveite a sessão da ferramenta."
+
+msgid "No vaults are available."
+msgstr "Nenhum cofre disponível."
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "OAuth client ID"
+msgstr "ID do cliente OAuth"
+
+msgid "OAuth client saved from the official Codex source code. Connect the account in your browser to sign in."
+msgstr "Cliente OAuth salvo a partir do código-fonte oficial do Codex. Conecte a conta pelo navegador para entrar."
+
+msgid "OAuth client saved. Connect the account in your browser to sign in."
+msgstr "Cliente OAuth salvo. Conecte a conta pelo navegador para entrar."
+
+msgid "OAuth client secret"
+msgstr "Segredo do cliente OAuth"
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Only regular files and folders inside the themes folder are accepted"
+msgstr "Use arquivos e pastas regulares dentro da pasta de temas."
+
+msgid "Opaque"
+msgstr "Opaco"
+
+msgid "Open Accounts to start the configuration service and set up a profile for shared alert rules."
+msgstr "Abra Contas para iniciar o serviço e configurar um perfil para as regras de alerta."
+
+msgid "Open Accounts to start the configuration service and set up a profile to change the shared color scheme and clock format."
+msgstr "Abra Contas para iniciar o serviço e configurar um perfil. Depois você pode alterar as cores e o relógio compartilhados."
+
+msgid "Open account settings"
+msgstr "Abrir configurações de conta"
+
+msgid "Open quotas"
+msgstr "Abrir cotas"
+
+msgid "Open sign-in page"
+msgstr "Abrir página de login"
+
+msgid "Open themes folder"
+msgstr "Abrir pasta de temas"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Paused"
+msgstr "Pausado"
+
+msgid "Paused · %1"
+msgstr "Pausado · %1"
+
+msgid "Plasma banners require monitor alerts to be published."
+msgstr "Para receber notificações do Plasma, ative a publicação de alertas do monitor."
+
+msgid "Plasma notifications"
+msgstr "Notificações do Plasma"
+
+msgid "Preview"
+msgstr "Prévia"
+
+msgid "Preview color scheme"
+msgstr "Esquema de cores da prévia"
+
+msgid "Project website"
+msgstr "Site do projeto"
+
+msgid "Provider"
+msgstr "Provedor"
+
+msgid "Publish monitor alerts"
+msgstr "Publicar alertas do monitor"
+
+msgid "Quota alert"
+msgstr "Alerta de cota"
+
+msgid "Quota data is too large to display"
+msgstr "Dados de cota grandes demais para exibir"
+
+msgid "Quota thresholds"
+msgstr "Limiares de cota"
+
+msgid "Quota unavailable"
+msgstr "Cota indisponível"
+
+msgid "Quota window"
+msgstr "Janela de cotas"
+
+msgid "Quota window material: %1"
+msgstr "Material da janela de cotas: %1"
+
+msgid "Read-only tool credential selected"
+msgstr "Credencial da ferramenta selecionada em modo somente leitura"
+
+msgid "Reading expired"
+msgstr "Leitura expirada"
+
+msgid "Rearm margin (%)"
+msgstr "Margem para reativar o alerta (%)"
+
+msgid "Reconnect in browser"
+msgstr "Reconectar no navegador"
+
+msgid "Recover accounts"
+msgstr "Recuperar contas"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Refresh already requested"
+msgstr "Atualização já solicitada"
+
+msgid "Refresh limited. Try again shortly."
+msgstr "Limite de atualizações atingido. Tente novamente em instantes."
+
+msgid "Refresh requested"
+msgstr "Atualização solicitada"
+
+msgid "Relink vault credential"
+msgstr "Vincular novamente a credencial do cofre"
+
+msgid "Reload themes"
+msgstr "Recarregar temas"
+
+msgid "Remove account"
+msgstr "Remover conta"
+
+msgid "Remove all Demo accounts?"
+msgstr "Remover todas as contas da demonstração?"
+
+msgid "Remove all Live accounts and delete their Elfvision-managed credentials?"
+msgstr "Remover todas as contas reais e excluir as credenciais gerenciadas pelo Elfvision?"
+
+msgid "Remove all accounts"
+msgstr "Remover todas as contas"
+
+msgid "Remove the Demo account “%1”?"
+msgstr "Remover a conta de demonstração “%1”?"
+
+msgid "Remove “%1” and delete its Elfvision-managed credential?"
+msgstr "Remover “%1” e excluir a credencial gerenciada pelo Elfvision?"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Rename account"
+msgstr "Renomear conta"
+
+msgid "Replace API key"
+msgstr "Substituir chave de API"
+
+msgid "Report an issue"
+msgstr "Relatar um problema"
+
+msgid "Reset countdown"
+msgstr "Tempo até a renovação"
+
+msgid "Reset due"
+msgstr "Renovação prevista agora"
+
+msgid "Resets %1 at %2"
+msgstr "Renova em %1 às %2"
+
+msgid "Resets in %1"
+msgstr "Renova em %1"
+
+msgid "Resets in %1 %2"
+msgstr "Renova em %1 %2"
+
+msgid "Resets in %1 day"
+msgid_plural "Resets in %1 days"
+msgstr[0] "Renova em %1 dia"
+msgstr[1] "Renova em %1 dias"
+
+msgid "Resets in %1 minute"
+msgid_plural "Resets in %1 minutes"
+msgstr[0] "Renova em %1 minuto"
+msgstr[1] "Renova em %1 minutos"
+
+msgid "Restore missing accounts from saved Elfvision records? After restoring an account, use Link existing vault credential to reconnect it."
+msgstr "Restaurar contas ausentes a partir dos registros salvos pelo Elfvision? Após restaurar uma conta, use Vincular credencial existente do cofre para reconectá-la."
+
+msgid "Restore presentation"
+msgstr "Restaurar apresentação"
+
+msgid "Restore presentation?"
+msgstr "Restaurar apresentação?"
+
+msgid "Restore this widget’s indicator, quota window, theme and effects, including the Live and Demo account selections and card order. This restores presentation only. Accounts, credentials, alert rules, shared color and clock settings, and monitoring are preserved."
+msgstr "Restaure o indicador, a janela de cotas, o tema e os efeitos deste widget, incluindo as seleções de contas reais e de demonstração e a ordem dos cartões. Contas, credenciais, alertas, cores e relógio compartilhados e monitoramento são preservados."
+
+msgid "Resume"
+msgstr "Retomar"
+
+msgid "Retry vault transfer"
+msgstr "Tentar transferência novamente"
+
+msgid "Review the values you entered and try again."
+msgstr "Confira os valores informados e tente novamente."
+
+msgid "Select Apply to restore the presentation defaults."
+msgstr "Clique em Aplicar para restaurar a apresentação padrão."
+
+msgid "Send test notification"
+msgstr "Enviar notificação de teste"
+
+msgid "Session"
+msgstr "Sessão"
+
+msgid "Set API key"
+msgstr "Definir chave de API"
+
+msgid "Set the OAuth client for this provider before connecting."
+msgstr "Configure o cliente OAuth deste provedor antes de conectar."
+
+msgid "Set up accounts"
+msgstr "Configurar contas"
+
+msgid "Several saved entries match this account. Select the vault that contains the correct Elfvision entry."
+msgstr "Há várias credenciais salvas para esta conta. Selecione o cofre que contém a entrada correta do Elfvision."
+
+msgid "Shared preferences"
+msgstr "Preferências compartilhadas"
+
+msgid "Short"
+msgstr "Curto"
+
+msgid "Show Plasma notifications"
+msgstr "Mostrar notificações do Plasma"
+
+msgid "Show quota details"
+msgstr "Mostrar detalhes de cota"
+
+msgid "Sign in using your browser. Paste the authorization response here if prompted."
+msgstr "Entre pelo navegador. Cole a resposta de autorização aqui se for solicitada."
+
+msgid "Sign-in required"
+msgstr "Login necessário"
+
+msgid "Size and behavior"
+msgstr "Tamanho e comportamento"
+
+msgid "Start Demo monitor"
+msgstr "Iniciar monitor de demonstração"
+
+msgid "Start Live monitor"
+msgstr "Iniciar monitor de contas reais"
+
+msgid "Start configuration service"
+msgstr "Iniciar serviço de configuração"
+
+msgid "Start monitor"
+msgstr "Iniciar monitor"
+
+msgid "Steady"
+msgstr "Estável"
+
+msgid "Stop Demo monitor"
+msgstr "Parar monitor de demonstração"
+
+msgid "Stop Live monitor"
+msgstr "Parar monitor de contas reais"
+
+msgid "Stop the previous monitoring service before editing this profile."
+msgstr "Pare o monitor anterior antes de editar este perfil."
+
+msgid "Submit"
+msgstr "Enviar"
+
+msgid "Subtle"
+msgstr "Sutil"
+
+msgid "Switch to Demo monitor"
+msgstr "Alternar para o monitor de demonstração"
+
+msgid "Switch to Live monitor"
+msgstr "Alternar para o monitor de contas reais"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System (Plasma)"
+msgstr "Sistema (Plasma)"
+
+msgid "The API key has an invalid format."
+msgstr "O formato da chave de API é inválido."
+
+msgid "The GNOME configuration schema is unavailable. Install the Elfvision GNOME extension or create a local profile."
+msgstr "A configuração do GNOME está indisponível. Instale a extensão Elfvision para GNOME ou crie um perfil local."
+
+msgid "The OAuth client configuration file could not be read securely."
+msgstr "Não foi possível ler com segurança o arquivo de configuração do cliente OAuth."
+
+msgid "The configuration changed. Review the latest settings and try again."
+msgstr "A configuração mudou. Confira os ajustes atuais e tente novamente."
+
+msgid "The credential vault is unavailable. Open your password manager and try again."
+msgstr "O cofre de credenciais está indisponível. Abra o gerenciador de senhas e tente novamente."
+
+msgid "The local configuration service is incompatible."
+msgstr "O serviço de configuração local é incompatível."
+
+msgid "The local configuration service is stopped."
+msgstr "O serviço de configuração local está parado."
+
+msgid "The selected theme is unavailable. Plasma’s system theme is in use."
+msgstr "O tema selecionado está indisponível. O tema do sistema do Plasma está em uso."
+
+msgid "The selected vault has no saved Elfvision credential for this account. Try another vault or reconnect the account."
+msgstr "O cofre selecionado não tem uma credencial do Elfvision para esta conta. Tente outro cofre ou conecte a conta novamente."
+
+msgid "The service could not complete the request (%1)."
+msgstr "O serviço não concluiu a solicitação (%1)."
+
+msgid "The theme catalog could not be loaded."
+msgstr "Não foi possível carregar o catálogo de temas."
+
+msgid "The themes folder contains too many entries"
+msgstr "A pasta de temas contém itens demais."
+
+msgid "The themes folder could not be opened."
+msgstr "Não foi possível abrir a pasta de temas."
+
+msgid "The tool did not supply a new OAuth client. The saved Elfvision client is available for browser sign-in."
+msgstr "A ferramenta não forneceu um novo cliente OAuth. O cliente já salvo no Elfvision pode ser usado para entrar pelo navegador."
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Theme ID differs from the folder name"
+msgstr "O ID do tema difere do nome da pasta."
+
+msgid "Theme file could not be read"
+msgstr "Não foi possível ler o arquivo do tema."
+
+msgid "Theme file exceeds 64 KiB"
+msgstr "O arquivo do tema excede 64 KiB."
+
+msgid "Theme files and fonts"
+msgstr "Arquivos de tema e fontes"
+
+msgid "This preview simulates blur. The quota window uses the material shown above because Plasma’s Blur effect is unavailable."
+msgstr "Esta prévia simula o desfoque. A janela de cotas usa o material indicado acima porque o efeito Desfoque do Plasma está indisponível."
+
+msgid "This preview uses an example background. The quota window blurs your desktop."
+msgstr "Esta prévia usa um fundo de exemplo. A janela de cotas desfoca a área de trabalho."
+
+msgid "To move the indicator, enter Edit Mode from the Plasma panel menu."
+msgstr "Para mover o indicador, entre no modo de edição pelo menu do painel do Plasma."
+
+msgid "Translucent"
+msgstr "Translúcido"
+
+msgid "Try the widget with simulated usage and separate Demo accounts."
+msgstr "Experimente o widget com dados simulados e contas de demonstração."
+
+msgid "Try the widget with simulated usage. Create a local profile to edit Demo accounts."
+msgstr "Experimente o widget com dados simulados. Crie um perfil local para editar as contas de demonstração."
+
+msgid "Unavailable"
+msgstr "Indisponível"
+
+msgid "Unknown"
+msgstr "Desconhecido"
+
+msgid "Unlock the selected vault and try again."
+msgstr "Desbloqueie o cofre selecionado e tente novamente."
+
+msgid "Unlock the wallet, then refresh."
+msgstr "Desbloqueie o cofre e atualize os dados."
+
+msgid "Unlock the wallet, then restart the monitor in settings."
+msgstr "Desbloqueie o cofre e reinicie o monitor nas configurações."
+
+msgid "Update limited by provider"
+msgstr "Atualização limitada pelo provedor"
+
+msgid "Updated %1 day ago"
+msgid_plural "Updated %1 days ago"
+msgstr[0] "Atualizado há %1 dia"
+msgstr[1] "Atualizado há %1 dias"
+
+msgid "Updated %1 hour ago"
+msgid_plural "Updated %1 hours ago"
+msgstr[0] "Atualizado há %1 hora"
+msgstr[1] "Atualizado há %1 horas"
+
+msgid "Updated %1 minute ago"
+msgid_plural "Updated %1 minutes ago"
+msgstr[0] "Atualizado há %1 minuto"
+msgstr[1] "Atualizado há %1 minutos"
+
+msgid "Updated just now"
+msgstr "Atualizado agora"
+
+msgid "Usage"
+msgstr "Uso"
+
+msgid "Usage and quotas"
+msgstr "Uso e cotas"
+
+msgid "Use a Claude Console Admin API key or a Claude Enterprise Analytics API key to read costs."
+msgstr "Use uma chave de API de administrador do Claude Console ou uma chave de API do Claude Enterprise Analytics para consultar os custos."
+
+msgid "Use an OpenAI organization Admin API key to read costs."
+msgstr "Use uma chave de API de administrador da organização na OpenAI para consultar os custos."
+
+msgid "Use Elfvision credential"
+msgstr "Usar credencial do Elfvision"
+
+msgid "Use read-only tool credential"
+msgstr "Usar credencial da ferramenta em modo somente leitura"
+
+msgid "Use the read-only credential from %1?"
+msgstr "Usar a credencial de %1 em modo somente leitura?"
+
+msgid "Use the read-only credential from %1? Confirm that you understand the provider’s terms and want to continue."
+msgstr "Usar a credencial de %1 em modo somente leitura? Confirme que você entende os termos do provedor e deseja continuar."
+
+msgid "Using %1 through Elfvision may be restricted by the provider’s terms. Confirm that you understand the provider’s terms and want to continue."
+msgstr "Os termos do provedor podem restringir o uso de %1 pelo Elfvision. Confirme que você entende os termos e deseja continuar."
+
+msgid "Vault"
+msgstr "Cofre"
+
+msgid "Vault credential linked"
+msgstr "Credencial do cofre vinculada"
+
+msgid "Vault transfer pending"
+msgstr "Transferência entre cofres pendente"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Waiting for the first reading"
+msgstr "Aguardando a primeira leitura"
+
+msgid "Wallet locked"
+msgstr "Cofre bloqueado"
+
+msgid "Wallet unavailable"
+msgstr "Cofre indisponível"
+
+msgid "Warning (%)"
+msgstr "Aviso (%)"
+
+msgid "Warning at %1% · Critical at %2%"
+msgstr "Aviso em %1% · Crítico em %2%"
+
+msgid "Warning threshold"
+msgstr "Limite de aviso"
+
+msgid "Week"
+msgstr "Semana"
+
+msgid "Widget data source"
+msgstr "Fonte de dados do widget"
+
+msgid "Width (pixels)"
+msgstr "Largura (pixels)"
+
+msgid "Working…"
+msgstr "Processando…"
+
+msgid "Your Plasma notifications are working."
+msgstr "As notificações do Plasma estão funcionando."
+
+msgid "▲ %1"
+msgstr "▲ %1"
+
+msgid "▲ %1 account needs attention"
+msgid_plural "▲ %1 accounts need attention"
+msgstr[0] "▲ %1 conta precisa de atenção"
+msgstr[1] "▲ %1 contas precisam de atenção"
+
+msgid "▲ Near the limit. ! Critical quota or connection problem. +N counts active accounts outside the indicator. Percentages show quota used."
+msgstr "▲ Perto do limite. ! Cota crítica ou problema de conexão. +N conta as contas ativas fora do indicador. As porcentagens mostram a cota usada."

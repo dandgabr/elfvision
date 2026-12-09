@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Elfvision\n"
 "Report-Msgid-Bugs-To: https://github.com/dandgabr/elfvision/issues\n"
-"POT-Creation-Date: 2026-10-15 11:23-0300\n"
+"POT-Creation-Date: 2026-12-09 00:42-0300\n"
 "PO-Revision-Date: 2026-10-06 21:45-0300\n"
 "Last-Translator: Elfvision authors\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: lib/core/alertText.js:22
+#: lib/core/alertText.js:22 lib/ui/notifier.js:46
 msgid "Several quotas need attention"
 msgstr "Várias cotas pedem atenção"
 
-#: lib/core/alertText.js:23
+#: lib/core/alertText.js:23 lib/ui/notifier.js:48
 msgid "Open the panel to see which."
 msgstr "Abra o painel para ver quais."
 
@@ -41,7 +41,7 @@ msgstr ""
 msgid "A provider"
 msgstr "Um provedor"
 
-#: lib/core/alertText.js:42
+#: lib/core/alertText.js:42 lib/ui/notifier.js:46
 msgid "Quota alert"
 msgstr "Alerta de cota"
 
@@ -55,7 +55,8 @@ msgstr "Crítico: %s em %s%%"
 msgid "Warning: %s at %s%%"
 msgstr "Atenção: %s em %s%%"
 
-#: lib/core/alertText.js:57 lib/prefs/notifications.js:23
+#: lib/core/alertText.js:57 lib/prefs/configurationAlerts.js:25
+#: lib/prefs/notifications.js:23
 msgid "Credits"
 msgstr "Créditos"
 
@@ -104,11 +105,12 @@ msgstr "5 horas"
 msgid "Day"
 msgstr "Dia"
 
-#: lib/core/viewmodel.js:60 prefs.js:208 prefs.js:303
+#: lib/core/viewmodel.js:60 lib/prefs/configurationAlerts.js:25 prefs.js:208
+#: prefs.js:303
 msgid "Week"
 msgstr "Semana"
 
-#: lib/core/viewmodel.js:61
+#: lib/core/viewmodel.js:61 lib/prefs/configurationAlerts.js:25
 msgid "Month"
 msgstr "Mês"
 
@@ -147,156 +149,238 @@ msgstr "%s: chave recusada"
 
 #: lib/core/viewmodel.js:138
 #, javascript-format
+msgid "%s: billing access required"
+msgstr "%s: acesso ao faturamento necessário"
+
+#: lib/core/viewmodel.js:139
+#, javascript-format
 msgid "%s: sign-in expired"
 msgstr "%s: login expirou"
 
-#: lib/core/viewmodel.js:139
+#: lib/core/viewmodel.js:140
 #, javascript-format
 msgid "%s: access refused"
 msgstr "%s: acesso recusado"
 
-#: lib/core/viewmodel.js:140
+#: lib/core/viewmodel.js:141
 #, javascript-format
 msgid "%s: setup needed"
 msgstr "%s: configuração necessária"
 
-#: lib/core/viewmodel.js:141
+#: lib/core/viewmodel.js:142
 #, javascript-format
 msgid "%s: not connected"
 msgstr "%s: não conectado"
 
-#: lib/core/viewmodel.js:143
+#: lib/core/viewmodel.js:144
 #, javascript-format
 msgid "%s: rate limited"
 msgstr "%s: limite de requisições"
 
-#: lib/core/viewmodel.js:145
+#: lib/core/viewmodel.js:146
 #, javascript-format
 msgid "%s: no connection"
 msgstr "%s: sem conexão"
 
-#: lib/core/viewmodel.js:147
+#: lib/core/viewmodel.js:148
 #, javascript-format
 msgid "%s: service problem"
 msgstr "%s: problema no serviço"
 
-#: lib/core/viewmodel.js:149
+#: lib/core/viewmodel.js:150
 #, javascript-format
 msgid "%s: data out of date"
 msgstr "%s: dados desatualizados"
 
-#: lib/core/viewmodel.js:151
+#: lib/core/viewmodel.js:152
 #, javascript-format
 msgid "%s: %s, %s"
 msgstr "%s: %s, %s"
 
-#: lib/core/viewmodel.js:154
+#: lib/core/viewmodel.js:155
 #, javascript-format
 msgid "%s: %s key allowance left"
 msgstr "%s: restam %s do limite da chave"
 
-#: lib/core/viewmodel.js:155
+#: lib/core/viewmodel.js:156
 #, javascript-format
 msgid "%s: %s left"
 msgstr "%s: restam %s"
 
-#: lib/core/viewmodel.js:160
+#: lib/core/viewmodel.js:161
 #, javascript-format
 msgid "%s: %s%% of %s used (%s)"
 msgstr "%s: %s%% usado, %s (%s)"
 
-#: lib/core/viewmodel.js:162
+#: lib/core/viewmodel.js:163
 #, javascript-format
 msgid "%s: %s%% of %s used"
 msgstr "%s: %s%% usado, %s"
 
-#: lib/core/viewmodel.js:165 lib/core/viewmodel.js:175
+#: lib/core/viewmodel.js:166 lib/core/viewmodel.js:176
 msgid "critical"
 msgstr "crítico"
 
-#: lib/core/viewmodel.js:167 lib/core/viewmodel.js:175
+#: lib/core/viewmodel.js:168 lib/core/viewmodel.js:176
 msgid "warning"
 msgstr "atenção"
 
-#: lib/core/viewmodel.js:176
+#: lib/core/viewmodel.js:177
 #, javascript-format
 msgid "%s · %s · %s%% used"
 msgstr "%s · %s · %s%% usado"
 
-#: lib/core/viewmodel.js:198 lib/core/viewmodel.js:556
+#: lib/core/viewmodel.js:200
+msgid "Keyring locked"
+msgstr "Chaveiro bloqueado"
+
+#: lib/core/viewmodel.js:201
+msgid "Unlock the keyring, then restart the monitor in Settings."
+msgstr "Desbloqueie o cofre e reinicie o monitor nas Configurações."
+
+#: lib/core/viewmodel.js:202
+msgid "Unlock the keyring, then refresh."
+msgstr "Desbloqueie o cofre e atualize os dados."
+
+#: lib/core/viewmodel.js:204 lib/prefs/configuration.js:257
+msgid "Credential missing"
+msgstr "Credencial ausente"
+
+#: lib/core/viewmodel.js:204
+msgid "Open Settings to reconnect this account or link a saved credential."
+msgstr ""
+"Abra as Configurações para reconectar esta conta ou vincular uma credencial "
+"salva."
+
+#: lib/core/viewmodel.js:206
+msgid "Open Settings to link a vault credential to this connector."
+msgstr ""
+"Abra as Configurações para vincular uma credencial do cofre a este conector."
+
+#: lib/core/viewmodel.js:206 lib/prefs/configuration.js:256
+#: lib/prefs/configuration.js:259
+msgid "Vault binding needed"
+msgstr "Vínculo com o cofre necessário"
+
+#: lib/core/viewmodel.js:208
+msgid "Credential unreadable"
+msgstr "Credencial ilegível"
+
+#: lib/core/viewmodel.js:208
+msgid "Open Settings to check the credential source or reconnect this account."
+msgstr ""
+"Abra as Configurações para verificar a origem da credencial ou reconectar a "
+"conta."
+
+#: lib/core/viewmodel.js:210
+msgid "Multiple credentials found"
+msgstr "Mais de uma credencial encontrada"
+
+#: lib/core/viewmodel.js:210
+msgid "Open Settings to choose a vault credential."
+msgstr "Abra as Configurações para escolher uma credencial do cofre."
+
+#: lib/core/viewmodel.js:212
+msgid "Open Settings to finish moving the credential."
+msgstr "Abra as Configurações para concluir a transferência da credencial."
+
+#: lib/core/viewmodel.js:212 lib/prefs/configuration.js:237
+#: lib/prefs/configuration.js:259
+msgid "Vault transfer pending"
+msgstr "Transferência entre cofres pendente"
+
+#: lib/core/viewmodel.js:215
+msgid ""
+"Can't access the credential store. Open Settings to check this connector."
+msgstr ""
+"O cofre está inacessível. Abra as Configurações para verificar este conector."
+
+#: lib/core/viewmodel.js:215
+msgid "Keyring unavailable"
+msgstr "Cofre indisponível"
+
+#: lib/core/viewmodel.js:222 lib/core/viewmodel.js:595
 msgid "Critical"
 msgstr "Crítico"
 
-#: lib/core/viewmodel.js:199 lib/core/viewmodel.js:558
+#: lib/core/viewmodel.js:223 lib/core/viewmodel.js:597
 msgid "Warning"
 msgstr "Atenção"
 
-#: lib/core/viewmodel.js:202
+#: lib/core/viewmodel.js:226
 msgid "No key"
 msgstr "Sem chave"
 
-#: lib/core/viewmodel.js:203
+#: lib/core/viewmodel.js:227
 msgid "Key rejected"
 msgstr "Chave recusada"
 
-#: lib/core/viewmodel.js:204
+#: lib/core/viewmodel.js:228
+msgid "Billing access required"
+msgstr "Acesso ao faturamento necessário"
+
+#: lib/core/viewmodel.js:229
 msgid "Sign-in expired"
 msgstr "Login expirou"
 
-#: lib/core/viewmodel.js:205
+#: lib/core/viewmodel.js:230
 msgid "Access refused"
 msgstr "Acesso recusado"
 
-#: lib/core/viewmodel.js:206
+#: lib/core/viewmodel.js:231
 msgid "Setup needed"
 msgstr "Configuração necessária"
 
-#: lib/core/viewmodel.js:207 lib/core/viewmodel.js:562
+#: lib/core/viewmodel.js:232 lib/core/viewmodel.js:601
 #: lib/prefs/firstUse.js:204
 msgid "Not connected"
 msgstr "Não conectado"
 
-#: lib/core/viewmodel.js:212
-msgid "Keyring locked"
-msgstr "Chaveiro bloqueado"
-
-#: lib/core/viewmodel.js:212 lib/core/viewmodel.js:216
+#: lib/core/viewmodel.js:237 lib/core/viewmodel.js:241
 msgid "No connection"
 msgstr "Sem conexão"
 
-#: lib/core/viewmodel.js:213
+#: lib/core/viewmodel.js:238
 msgid "Rate limited"
 msgstr "Limite atingido"
 
-#: lib/core/viewmodel.js:214
+#: lib/core/viewmodel.js:239
 msgid "Unexpected reply"
 msgstr "Resposta inesperada"
 
-#: lib/core/viewmodel.js:215
+#: lib/core/viewmodel.js:240
 msgid "Service changed"
 msgstr "Serviço alterado"
 
-#: lib/core/viewmodel.js:222
+#: lib/core/viewmodel.js:247
 #, javascript-format
 msgid "%s ago"
 msgstr "há %s"
 
-#: lib/core/viewmodel.js:223
+#: lib/core/viewmodel.js:248
 msgid "Out of date"
 msgstr "Desatualizado"
 
-#: lib/core/viewmodel.js:243
+#: lib/core/viewmodel.js:270
 msgid "No API key yet. Paste one in Preferences."
 msgstr "Ainda não há chave de API. Cole uma nas Preferências."
 
-#: lib/core/viewmodel.js:244
+#: lib/core/viewmodel.js:271
 msgid ""
 "The server rejected this key. Check it or paste a new one in Preferences."
 msgstr ""
 "O servidor recusou esta chave. Confira a chave ou cole outra nas "
 "Preferências."
 
-#: lib/core/viewmodel.js:245
+#: lib/core/viewmodel.js:272
+msgid ""
+"This API key cannot read organization costs. Replace it with a key that has "
+"billing reporting access."
+msgstr ""
+"Esta chave de API não pode consultar os custos da organização. Substitua-a "
+"por uma chave com acesso aos relatórios de faturamento."
+
+#: lib/core/viewmodel.js:273
 #, javascript-format
 msgid ""
 "Your %s sign-in expired or was revoked. Connect again to keep seeing this "
@@ -305,12 +389,12 @@ msgstr ""
 "O login do %s expirou ou foi revogado. Conecte de novo para continuar vendo "
 "esta cota."
 
-#: lib/core/viewmodel.js:246
+#: lib/core/viewmodel.js:274
 #, javascript-format
 msgid "%s refused access. Check your account on its site."
 msgstr "O %s recusou o acesso. Veja sua conta no site dele."
 
-#: lib/core/viewmodel.js:247
+#: lib/core/viewmodel.js:275
 #, javascript-format
 msgid ""
 "%s is not set up yet. Open Preferences and follow the steps for this account."
@@ -318,103 +402,104 @@ msgstr ""
 "O %s ainda não foi configurado. Abra as Preferências e siga os passos desta "
 "conta."
 
-#: lib/core/viewmodel.js:248
+#: lib/core/viewmodel.js:276
 msgid "Open Preferences to connect this account."
 msgstr "Abra as Preferências para conectar esta conta."
 
-#: lib/core/viewmodel.js:251
+#: lib/core/viewmodel.js:279
 msgid "Too many requests."
 msgstr "O serviço pediu para esperar."
 
-#: lib/core/viewmodel.js:255
+#: lib/core/viewmodel.js:283
 msgid "The service replied in an unexpected way. Showing the last value."
 msgstr "O serviço respondeu de forma inesperada. Mostrando o último valor."
 
-#: lib/core/viewmodel.js:256
+#: lib/core/viewmodel.js:284
 msgid "The service replied in an unexpected way."
 msgstr "O serviço respondeu de forma inesperada."
 
-#: lib/core/viewmodel.js:259
+#: lib/core/viewmodel.js:287
 msgid "The service seems to have changed. This extension needs an update."
 msgstr "O serviço parece ter mudado. Esta extensão precisa de atualização."
 
-#: lib/core/viewmodel.js:263
-msgid "Can't read the keyring. Unlock it, then try again."
-msgstr "Não foi possível ler o chaveiro. Desbloqueie-o e tente de novo."
-
-#: lib/core/viewmodel.js:267
+#: lib/core/viewmodel.js:291
 #, javascript-format
 msgid "Can't reach the service. Showing the last value, from %s ago."
 msgstr "Sem conexão com o serviço. Mostrando o último valor, obtido há %s."
 
-#: lib/core/viewmodel.js:268
+#: lib/core/viewmodel.js:292
 msgid "Couldn't get the data yet."
 msgstr "Ainda não foi possível obter os dados."
 
-#: lib/core/viewmodel.js:273
+#: lib/core/viewmodel.js:297
 #, javascript-format
 msgid "Retrying in %s."
 msgstr "Nova tentativa em %s."
 
-#: lib/core/viewmodel.js:274
+#: lib/core/viewmodel.js:298
 msgid "Retrying soon."
 msgstr "Nova tentativa em breve."
 
-#: lib/core/viewmodel.js:292 lib/core/viewmodel.js:416
+#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:448
 msgid "Balance"
 msgstr "Saldo"
 
-#: lib/core/viewmodel.js:292 lib/core/viewmodel.js:356
-#: lib/core/viewmodel.js:416
+#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:381
+#: lib/core/viewmodel.js:448
 msgid "Key allowance left"
 msgstr "Limite restante da chave"
 
-#: lib/core/viewmodel.js:296
+#: lib/core/viewmodel.js:320
 #, javascript-format
 msgid "%s left"
 msgstr "%s disponível"
 
-#: lib/core/viewmodel.js:315
+#: lib/core/viewmodel.js:339
 #, javascript-format
 msgid "%s%% used"
 msgstr "%s%% usado"
 
-#: lib/core/viewmodel.js:319 lib/core/viewmodel.js:412
+#: lib/core/viewmodel.js:343 lib/core/viewmodel.js:444
 #, javascript-format
 msgid "resets in %s"
 msgstr "reinicia em %s"
 
-#: lib/core/viewmodel.js:328
+#: lib/core/viewmodel.js:352
 #, javascript-format
 msgid "Expected by now: %s%%"
 msgstr "Esperado até agora: %s%%"
 
-#: lib/core/viewmodel.js:356
+#: lib/core/viewmodel.js:381
 msgid "left"
 msgstr "disponível"
 
-#: lib/core/viewmodel.js:374
+#: lib/core/viewmodel.js:398 lib/core/viewmodel.js:414
+msgid "Open Settings"
+msgstr "Abrir Configurações"
+
+#: lib/core/viewmodel.js:399
 msgid "Add key"
 msgstr "Adicionar chave"
 
-#: lib/core/viewmodel.js:375
+#: lib/core/viewmodel.js:400 lib/core/viewmodel.js:401
+#: lib/prefs/configuration.js:302
 msgid "Replace key"
 msgstr "Trocar chave"
 
-#: lib/core/viewmodel.js:376 lib/prefs/oauthGroup.js:100 lib/ui/notifier.js:69
+#: lib/core/viewmodel.js:402 lib/prefs/oauthGroup.js:100 lib/ui/notifier.js:73
 msgid "Reconnect"
 msgstr "Reconectar"
 
-#: lib/core/viewmodel.js:377 lib/core/viewmodel.js:391
+#: lib/core/viewmodel.js:403 lib/core/viewmodel.js:421
 #: lib/ui/providerCard.js:229
 msgid "Open Preferences"
 msgstr "Abrir Preferências"
 
-#: lib/core/viewmodel.js:395
+#: lib/core/viewmodel.js:425
 msgid "The last data is more than a day old."
 msgstr "Os últimos dados têm mais de um dia."
 
-#: lib/core/viewmodel.js:397
+#: lib/core/viewmodel.js:427
 msgid ""
 "Quota data is unavailable through the public API. Open the provider "
 "dashboard for details."
@@ -422,133 +507,143 @@ msgstr ""
 "Os dados de cota não estão disponíveis pela API pública. Abra o painel do "
 "provedor para ver os detalhes."
 
-#: lib/core/viewmodel.js:398
+#: lib/core/viewmodel.js:428
 msgid "No quota data yet."
 msgstr "Ainda sem dados de cota."
 
-#: lib/core/viewmodel.js:409
+#: lib/core/viewmodel.js:439
 msgid "Reported spend"
 msgstr "Gasto informado"
 
-#: lib/core/viewmodel.js:410
+#: lib/core/viewmodel.js:440
 msgid "No reset: prepaid balance"
 msgstr "Sem reinício: saldo pré-pago"
 
-#: lib/core/viewmodel.js:410
+#: lib/core/viewmodel.js:440
 msgid "Remaining key allowance"
 msgstr "Limite restante da chave"
 
-#: lib/core/viewmodel.js:415
+#: lib/core/viewmodel.js:442
+#, javascript-format
+msgid "%s left within the monthly limit"
+msgstr "%s disponíveis dentro do limite mensal"
+
+#: lib/core/viewmodel.js:447
 msgid "Budget spent"
 msgstr "Orçamento gasto"
 
-#: lib/core/viewmodel.js:418
+#: lib/core/viewmodel.js:450
 #, javascript-format
 msgid "of %s · %s%%"
 msgstr "de %s · %s%%"
 
-#: lib/core/viewmodel.js:423 lib/core/viewmodel.js:459
+#: lib/core/viewmodel.js:455 lib/core/viewmodel.js:498
 msgid "Data is out of date."
 msgstr "Dado desatualizado."
 
-#: lib/core/viewmodel.js:453
+#: lib/core/viewmodel.js:482 lib/prefs/firstUse.js:208
+#, javascript-format
+msgid "%s · %s"
+msgstr "%s · %s"
+
+#: lib/core/viewmodel.js:492
 #, javascript-format
 msgid "%s: %d point ahead of an even pace"
 msgid_plural "%s: %d points ahead of an even pace"
 msgstr[0] "%s: %d ponto acima do ritmo uniforme"
 msgstr[1] "%s: %d pontos acima do ritmo uniforme"
 
-#: lib/core/viewmodel.js:485
+#: lib/core/viewmodel.js:524
 #, javascript-format
 msgid "%d ok"
 msgstr "%d ok"
 
-#: lib/core/viewmodel.js:486
+#: lib/core/viewmodel.js:525
 #, javascript-format
 msgid "%d warning"
 msgid_plural "%d warnings"
 msgstr[0] "%d em atenção"
 msgstr[1] "%d em atenção"
 
-#: lib/core/viewmodel.js:487
+#: lib/core/viewmodel.js:526
 #, javascript-format
 msgid "%d critical"
 msgid_plural "%d critical"
 msgstr[0] "%d crítico"
 msgstr[1] "%d críticos"
 
-#: lib/core/viewmodel.js:488
+#: lib/core/viewmodel.js:527
 #, javascript-format
 msgid "%d not connected"
 msgid_plural "%d not connected"
 msgstr[0] "%d não conectado"
 msgstr[1] "%d não conectados"
 
-#: lib/core/viewmodel.js:489
+#: lib/core/viewmodel.js:528
 #, javascript-format
 msgid "%d with a problem"
 msgstr "%d com problema"
 
-#: lib/core/viewmodel.js:501
+#: lib/core/viewmodel.js:540
 #, javascript-format
 msgid "Updated %d min ago"
 msgstr "Atualizado há %d min"
 
-#: lib/core/viewmodel.js:501
+#: lib/core/viewmodel.js:540
 msgid "Updated just now"
 msgstr "Atualizado agora"
 
-#: lib/core/viewmodel.js:516
+#: lib/core/viewmodel.js:555
 msgid "Not updated yet"
 msgstr "Ainda não atualizado"
 
-#: lib/core/viewmodel.js:519
+#: lib/core/viewmodel.js:558
 #, javascript-format
 msgid "%s · %d with a problem"
 msgid_plural "%s · %d with problems"
 msgstr[0] "%s · %d com problema"
 msgstr[1] "%s · %d com problemas"
 
-#: lib/core/viewmodel.js:543
+#: lib/core/viewmodel.js:582
 #, javascript-format
 msgid "Resets in %s"
 msgstr "Reinicia em %s"
 
-#: lib/core/viewmodel.js:557
+#: lib/core/viewmodel.js:596
 msgid "The quota is nearly used up."
 msgstr "A cota está quase toda usada."
 
-#: lib/core/viewmodel.js:559
+#: lib/core/viewmodel.js:598
 msgid "The quota is getting high."
 msgstr "A cota está ficando alta."
 
-#: lib/core/viewmodel.js:560
+#: lib/core/viewmodel.js:599
 msgid "Approximate"
 msgstr "Aproximado"
 
-#: lib/core/viewmodel.js:561
+#: lib/core/viewmodel.js:600
 msgid "The last known value; the service could not be reached just now."
 msgstr "O último valor conhecido; não foi possível consultar o serviço agora."
 
-#: lib/core/viewmodel.js:563
+#: lib/core/viewmodel.js:602
 msgid "Sign in again, or add a key, in Preferences."
 msgstr "Entre novamente ou adicione uma chave nas Preferências."
 
-#: lib/core/viewmodel.js:564
+#: lib/core/viewmodel.js:603
 msgid "Problem"
 msgstr "Problema"
 
-#: lib/core/viewmodel.js:565
+#: lib/core/viewmodel.js:604
 msgid "The service could not be reached or replied in an unexpected way."
 msgstr ""
 "Não foi possível consultar o serviço, ou ele respondeu de um jeito "
 "inesperado."
 
-#: lib/core/viewmodel.js:566
+#: lib/core/viewmodel.js:605
 msgid "Pace"
 msgstr "Ritmo"
 
-#: lib/core/viewmodel.js:567
+#: lib/core/viewmodel.js:606
 msgid ""
 "The mark on a bar is where the usage would be if it were spread evenly until "
 "the reset."
@@ -604,13 +699,13 @@ msgstr "Relatar uma vulnerabilidade"
 msgid "Could not open the report page"
 msgstr "Não foi possível abrir a página de relato"
 
-#: lib/prefs/about.js:72
-msgid "Choose providers and review the bar and notifications."
-msgstr "Escolha provedores e confira a barra e as notificações."
+#: lib/prefs/about.js:72 lib/prefs/configuration.js:19 lib/ui/indicator.js:204
+msgid "Account setup"
+msgstr "Configuração de contas"
 
 #: lib/prefs/about.js:72
-msgid "Set up again"
-msgstr "Configurar novamente"
+msgid "Manage accounts, vaults and the local service."
+msgstr "Gerencie contas, cofres e o serviço local."
 
 #: lib/prefs/about.js:78
 msgid "Restore configuration"
@@ -618,11 +713,10 @@ msgstr "Restaurar configurações"
 
 #: lib/prefs/about.js:79
 msgid ""
-"Appearance, top bar, popup and notifications. Saved connectors and "
-"credentials stay saved. Tracking returns to its default."
+"Restore the appearance, top bar, popup and desktop notification defaults."
 msgstr ""
-"Aparência, barra superior, painel e notificações. Os conectores e as "
-"credenciais salvos são mantidos. O acompanhamento volta ao padrão."
+"Restaura os padrões de aparência, da barra superior, do menu e das "
+"notificações da área de trabalho."
 
 #: lib/prefs/about.js:82
 msgid "Restore…"
@@ -634,22 +728,19 @@ msgstr "Restaurar as configurações padrão?"
 
 #: lib/prefs/about.js:92
 msgid ""
-"Appearance, theme, top bar, popup and notification settings go back to their "
-"defaults. Saved connectors, credentials and client configuration are kept. "
-"All connectors are tracked again and setup becomes available. Your data "
-"source stays the same."
+"Appearance, theme, top bar, popup and desktop notification settings go back "
+"to their defaults."
 msgstr ""
-"A aparência, o tema, a barra superior, o painel e as notificações voltam às "
-"configurações padrão. Os conectores, as credenciais e a configuração de "
-"cliente salvos são mantidos. Todos os conectores voltam a ser acompanhados e "
-"a configuração inicial fica disponível. A fonte de dados permanece a mesma."
+"As configurações de aparência, tema, barra superior, menu e notificações da "
+"área de trabalho voltam aos valores padrão."
 
 #: lib/prefs/about.js:94 lib/prefs/accounts.js:63 lib/prefs/accounts.js:230
-#: lib/prefs/accounts.js:270 lib/prefs/accounts.js:398
-#: lib/prefs/credentialModeControl.js:75 lib/prefs/disconnectDialog.js:38
-#: lib/prefs/oauthGroup.js:63 lib/prefs/oauthGroup.js:195
-#: lib/prefs/suggestedFonts.js:59 lib/prefs/suggestedFonts.js:136
-#: lib/prefs/termsDialog.js:48
+#: lib/prefs/accounts.js:270 lib/prefs/accounts.js:399
+#: lib/prefs/configuration.js:100 lib/prefs/configuration.js:161
+#: lib/prefs/configurationWidgets.js:49 lib/prefs/credentialModeControl.js:75
+#: lib/prefs/disconnectDialog.js:38 lib/prefs/oauthGroup.js:63
+#: lib/prefs/oauthGroup.js:195 lib/prefs/suggestedFonts.js:59
+#: lib/prefs/suggestedFonts.js:136 lib/prefs/termsDialog.js:48
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -779,7 +870,7 @@ msgstr "Conectado, mas falta o client id na configuração local."
 msgid "Connected. Not checked yet."
 msgstr "Conectado, ainda não verificado."
 
-#: lib/prefs/accounts.js:37
+#: lib/prefs/accounts.js:37 lib/prefs/configuration.js:404
 msgid "Accounts"
 msgstr "Contas"
 
@@ -792,7 +883,6 @@ msgstr ""
 "mesmo provedor."
 
 #: lib/prefs/accounts.js:45 lib/prefs/accounts.js:218 lib/prefs/accounts.js:230
-#: lib/ui/indicator.js:206
 msgid "Add connector"
 msgstr "Adicionar conector"
 
@@ -816,7 +906,7 @@ msgstr ""
 "Contas fictícias. A conexão e a remoção são simuladas, sem usar o navegador "
 "ou o chaveiro nem enviar solicitações ao provedor."
 
-#: lib/prefs/accounts.js:51 lib/ui/indicator.js:555
+#: lib/prefs/accounts.js:51
 msgid "Connector configuration is unavailable"
 msgstr "A configuração dos conectores está indisponível"
 
@@ -882,12 +972,12 @@ msgstr ""
 msgid "Add a connector to start tracking an account."
 msgstr "Adicione um conector para começar a acompanhar uma conta."
 
-#: lib/prefs/accounts.js:81 lib/prefs/barConnectors.js:94
-#: lib/prefs/popup.js:142
+#: lib/prefs/accounts.js:81 lib/prefs/barConnectors.js:96
+#: lib/prefs/popup.js:151
 msgid "No connectors"
 msgstr "Nenhum conector"
 
-#: lib/prefs/accounts.js:103
+#: lib/prefs/accounts.js:103 lib/prefs/configuration.js:264
 msgid "Paused"
 msgstr "Pausado"
 
@@ -981,7 +1071,7 @@ msgstr ""
 "A credencial gerenciada pela extensão e os dados de cota serão removidos. As "
 "credenciais em %s não serão alteradas. Os outros conectores serão mantidos."
 
-#: lib/prefs/accounts.js:268 lib/prefs/accounts.js:361
+#: lib/prefs/accounts.js:268 lib/prefs/accounts.js:362
 msgid "the local tool"
 msgstr "a ferramenta local"
 
@@ -1042,7 +1132,7 @@ msgstr "Simular conexão"
 msgid "Simulate disconnect"
 msgstr "Simular desconexão"
 
-#: lib/prefs/accounts.js:327 lib/prefs/accounts.js:362
+#: lib/prefs/accounts.js:327 lib/prefs/accounts.js:363
 #, javascript-format
 msgid "The key is kept in the system keyring and sent only to %s."
 msgstr "A chave fica no chaveiro do sistema e só é enviada a %s."
@@ -1061,27 +1151,25 @@ msgstr "Remover chave"
 msgid "Remove the %s key"
 msgstr "Remover a chave do %s"
 
-#: lib/prefs/accounts.js:338 lib/prefs/accounts.js:507
+#: lib/prefs/accounts.js:338 lib/prefs/accounts.js:508
 msgid "API key"
 msgstr "Chave de API"
 
-#: lib/prefs/accounts.js:349
-msgid ""
-"Use an organization Admin API key. A personal inference key cannot read "
-"organization costs."
+#: lib/prefs/accounts.js:349 lib/prefs/configuration.js:174
+msgid "Use an OpenAI organization Admin API key to read costs."
 msgstr ""
-"Use uma chave de API de administrador da organização. Uma chave pessoal de "
-"inferência não permite consultar os custos da organização."
+"Use uma chave de API de administrador da organização na OpenAI para "
+"consultar os custos."
 
-#: lib/prefs/accounts.js:350
+#: lib/prefs/accounts.js:350 lib/prefs/configuration.js:175
 msgid ""
-"Use a Team Admin API key. A personal subscription sign-in cannot read team "
-"spending."
+"Use a Claude Console Admin API key or an Enterprise Analytics API key to "
+"read costs."
 msgstr ""
-"Use uma chave de API de administrador da equipe. O acesso de uma assinatura "
-"pessoal não permite consultar os gastos da equipe."
+"Use uma chave de API de administrador do Claude Console ou uma chave de API "
+"do Claude Enterprise Analytics para consultar os custos."
 
-#: lib/prefs/accounts.js:361
+#: lib/prefs/accounts.js:362
 #, javascript-format
 msgid ""
 "The credential stays with %s. Elfvision reads it only to request quota from "
@@ -1090,12 +1178,12 @@ msgstr ""
 "A credencial permanece no %s. O Elfvision a lê apenas para consultar a cota "
 "em %s e não a renova."
 
-#: lib/prefs/accounts.js:395
+#: lib/prefs/accounts.js:396
 #, javascript-format
 msgid "Remove the %s key?"
 msgstr "Remover a chave do %s?"
 
-#: lib/prefs/accounts.js:396
+#: lib/prefs/accounts.js:397
 #, javascript-format
 msgid ""
 "It is deleted from the extension keyring. The key stays valid on the %s site."
@@ -1103,51 +1191,52 @@ msgstr ""
 "A chave será removida do chaveiro da extensão. Ela continuará válida no site "
 "de %s."
 
-#: lib/prefs/accounts.js:399
+#: lib/prefs/accounts.js:400 lib/prefs/configuration.js:323
+#: lib/prefs/configuration.js:326
 msgid "Remove"
 msgstr "Remover"
 
-#: lib/prefs/accounts.js:446
+#: lib/prefs/accounts.js:447
 #, javascript-format
 msgid "Track %s"
 msgstr "Acompanhar o %s"
 
-#: lib/prefs/accounts.js:447
+#: lib/prefs/accounts.js:448
 msgid ""
 "Off stops fetching and hides it from the bar. Your credentials stay saved."
 msgstr ""
 "Desligado, para de consultar e some da barra. Suas credenciais continuam "
 "guardadas."
 
-#: lib/prefs/accounts.js:468
+#: lib/prefs/accounts.js:469
 msgid "Open the provider’s API key settings."
 msgstr "Abra as configurações de chaves de API do provedor."
 
-#: lib/prefs/accounts.js:468 lib/prefs/accounts.js:476
+#: lib/prefs/accounts.js:469 lib/prefs/accounts.js:477
 msgid "Where do I get a key?"
 msgstr "Onde consigo uma chave?"
 
-#: lib/prefs/accounts.js:473
+#: lib/prefs/accounts.js:474
 #, javascript-format
 msgid "Your %s username"
 msgstr "Seu usuário no %s"
 
-#: lib/prefs/accounts.js:477
+#: lib/prefs/accounts.js:478
 #, javascript-format
 msgid "Opens your keys page. Enter your %s username above first."
 msgstr ""
 "Abre a sua página de chaves. Informe antes o seu usuário no %s, no campo "
 "acima."
 
-#: lib/prefs/accounts.js:506
+#: lib/prefs/accounts.js:507
 msgid "Dashboard only"
 msgstr "Somente painel"
 
-#: lib/prefs/accounts.js:508
+#: lib/prefs/accounts.js:509
 msgid "OAuth 2"
 msgstr "OAuth 2"
 
-#: lib/prefs/accounts.js:513
+#: lib/prefs/accounts.js:514
 msgid ""
 "Automatic quota reporting is unavailable for this service. No API key is "
 "requested or stored. Check usage in the provider dashboard."
@@ -1156,7 +1245,7 @@ msgstr ""
 "chave de API é solicitada ou armazenada. Consulte o uso no painel do "
 "provedor."
 
-#: lib/prefs/accounts.js:514
+#: lib/prefs/accounts.js:515
 msgid "Open provider dashboard"
 msgstr "Abrir painel do provedor"
 
@@ -1197,19 +1286,23 @@ msgid "The server rejected this key."
 msgstr "O servidor recusou esta chave."
 
 #: lib/prefs/apiKeyController.js:161
+msgid "Key saved. This key cannot read organization costs."
+msgstr "Chave salva. Ela não pode consultar os custos da organização."
+
+#: lib/prefs/apiKeyController.js:162
 msgid "Key saved. The keyring is locked, so it was not checked."
 msgstr ""
 "Chave guardada. O chaveiro está bloqueado, então ela não foi verificada."
 
-#: lib/prefs/apiKeyController.js:162
+#: lib/prefs/apiKeyController.js:163
 msgid "Key saved. Could not reach the server."
 msgstr "Chave guardada. Não foi possível falar com o servidor."
 
-#: lib/prefs/apiKeyController.js:163
+#: lib/prefs/apiKeyController.js:164
 msgid "Key saved. The service replied in an unexpected way."
 msgstr "Chave guardada. O serviço respondeu de forma inesperada."
 
-#: lib/prefs/apiKeyController.js:164
+#: lib/prefs/apiKeyController.js:165
 msgid "Key saved. Not checked yet."
 msgstr "Chave guardada, ainda não verificada."
 
@@ -1233,37 +1326,694 @@ msgstr "Escolher automaticamente"
 msgid "Shows the most used connectors, worst first."
 msgstr "Mostra os conectores mais usados, o pior primeiro."
 
-#: lib/prefs/barConnectors.js:71
+#: lib/prefs/barConnectors.js:73
 msgid "Show on the top bar"
 msgstr "Mostrar na barra superior"
 
-#: lib/prefs/barConnectors.js:73
+#: lib/prefs/barConnectors.js:75
 #, javascript-format
 msgid "%s: Show on the top bar"
 msgstr "%s: mostrar na barra superior"
 
-#: lib/prefs/barConnectors.js:94 lib/prefs/popup.js:78
+#: lib/prefs/barConnectors.js:96
 msgid "Connector configuration is unavailable. Recover the list in Accounts."
 msgstr ""
 "A configuração dos conectores está indisponível. Recupere a lista em Contas."
 
-#: lib/prefs/barConnectors.js:95 lib/prefs/popup.js:142
+#: lib/prefs/barConnectors.js:97 lib/prefs/popup.js:151
 msgid "Add a connector in Accounts."
 msgstr "Adicione um conector em Contas."
 
-#: lib/prefs/barConnectors.js:127
+#: lib/prefs/barConnectors.js:97 lib/prefs/popup.js:151
+msgid "Use Elfvision in a terminal to add a connector."
+msgstr "Use o Elfvision no terminal para adicionar um conector."
+
+#: lib/prefs/barConnectors.js:130
 msgid "Top bar connectors"
 msgstr "Conectores da barra superior"
 
-#: lib/prefs/barConnectors.js:133
+#: lib/prefs/barConnectors.js:136
 msgid "Connectors on the bar"
 msgstr "Conectores na barra"
 
-#: lib/prefs/barConnectors.js:134
+#: lib/prefs/barConnectors.js:137
 msgid "Choose which connectors take the slots, or let the most used ones show."
 msgstr ""
 "Escolha quais conectores ocupam os espaços ou deixe aparecerem os mais "
 "usados."
+
+#: lib/prefs/configuration.js:20
+msgid "Alerts"
+msgstr "Alertas"
+
+#: lib/prefs/configuration.js:25
+msgid "Demo"
+msgstr "Demonstração"
+
+#: lib/prefs/configuration.js:25
+msgid "Live"
+msgstr "Contas reais"
+
+#: lib/prefs/configuration.js:26
+msgid "Changing usage"
+msgstr "Uso variável"
+
+#: lib/prefs/configuration.js:26
+msgid "Intermittent failures"
+msgstr "Falhas intermitentes"
+
+#: lib/prefs/configuration.js:26
+msgid "Steady"
+msgstr "Estável"
+
+#: lib/prefs/configuration.js:51
+msgid ""
+"Another monitor or account operation owns this profile. Stop it and try "
+"again."
+msgstr ""
+"Outro monitor ou operação de conta está usando este perfil. Encerre a "
+"atividade e tente novamente."
+
+#: lib/prefs/configuration.js:52
+msgid ""
+"The profile changed in another window. Review the latest settings and try "
+"again."
+msgstr ""
+"O perfil mudou em outra janela. Confira as configurações atualizadas e tente "
+"novamente."
+
+#: lib/prefs/configuration.js:53
+msgid "The configuration service is unavailable. Use Configure to start it."
+msgstr ""
+"O serviço de configuração está indisponível. Use Configurar para iniciá-lo."
+
+#: lib/prefs/configuration.js:54
+msgid "Create a profile before configuring Elfvision."
+msgstr "Crie um perfil antes de configurar o Elfvision."
+
+#: lib/prefs/configuration.js:55
+msgid "The configuration service refused this request."
+msgstr "O serviço de configuração recusou a solicitação."
+
+#: lib/prefs/configuration.js:56
+msgid "Check the values and try again."
+msgstr "Confira os valores e tente novamente."
+
+#: lib/prefs/configuration.js:57
+msgid "Check the API key format and try again."
+msgstr "Confira o formato da chave de API e tente novamente."
+
+#: lib/prefs/configuration.js:58
+msgid "Choose a vault that is available in this session."
+msgstr "Escolha um cofre disponível nesta sessão."
+
+#: lib/prefs/configuration.js:59
+msgid "Disable the legacy extension in every session before continuing."
+msgstr "Desative a extensão antiga em todas as sessões antes de continuar."
+
+#: lib/prefs/configuration.js:60
+msgid "Confirm the provider terms before continuing."
+msgstr "Confirme os termos do provedor antes de continuar."
+
+#: lib/prefs/configuration.js:61
+msgid "Choose an existing vault binding first."
+msgstr "Vincule a credencial ao cofre atual primeiro."
+
+#: lib/prefs/configuration.js:62
+msgid "The credential is missing. Reconnect the account."
+msgstr "A credencial está ausente. Reconecte a conta."
+
+#: lib/prefs/configuration.js:63
+msgid "Switch to an Elfvision-managed credential first."
+msgstr "Altere primeiro para uma credencial gerenciada pelo Elfvision."
+
+#: lib/prefs/configuration.js:64
+msgid "The destination vault cannot verify the credential."
+msgstr "O cofre de destino não conseguiu verificar a credencial."
+
+#: lib/prefs/configuration.js:65
+msgid "Configure the provider’s OAuth client before signing in."
+msgstr "Configure o cliente OAuth do provedor antes de entrar."
+
+#: lib/prefs/configuration.js:66
+msgid "Unlock the vault and try again."
+msgstr "Desbloqueie o cofre e tente novamente."
+
+#: lib/prefs/configuration.js:67
+msgid "Sign-in is unavailable. Check the provider’s OAuth client settings."
+msgstr ""
+"O login está indisponível. Confira a configuração do cliente OAuth do "
+"provedor."
+
+#: lib/prefs/configuration.js:68
+msgid "Complete or cancel the vault transfer before continuing."
+msgstr "Conclua ou cancele a transferência entre cofres antes de continuar."
+
+#: lib/prefs/configuration.js:69
+msgid "The configuration service could not complete the request."
+msgstr "O serviço de configuração não conseguiu concluir a solicitação."
+
+#: lib/prefs/configuration.js:90
+msgid "Sign in with your browser"
+msgstr "Entre pelo navegador"
+
+#: lib/prefs/configuration.js:91
+msgid ""
+"After signing in, return here. You can also paste the callback URL or "
+"authorization code."
+msgstr ""
+"Depois de entrar, volte para cá. Você também pode colar a URL de retorno ou "
+"o código de autorização."
+
+#: lib/prefs/configuration.js:94
+msgid "Open sign-in page"
+msgstr "Abrir página de login"
+
+#: lib/prefs/configuration.js:96 lib/prefs/configuration.js:97
+msgid "Callback URL or authorization code"
+msgstr "URL de retorno ou código de autorização"
+
+#: lib/prefs/configuration.js:101
+msgid "Submit callback"
+msgstr "Enviar autorização"
+
+#: lib/prefs/configuration.js:117
+msgid "Could not open the sign-in page."
+msgstr "Não foi possível abrir a página de login."
+
+#: lib/prefs/configuration.js:161
+msgid "Account operation in progress"
+msgstr "Operação de conta em andamento"
+
+#: lib/prefs/configuration.js:170
+msgid "Enter an API key"
+msgstr "Digite uma chave de API"
+
+#: lib/prefs/configuration.js:171
+msgid "Configure an OAuth client"
+msgstr "Configure um cliente OAuth"
+
+#: lib/prefs/configuration.js:171
+msgid "Enter the sign-in callback"
+msgstr "Informe o retorno do login"
+
+#: lib/prefs/configuration.js:173
+msgid "Paste the client ID or the JSON client settings."
+msgstr "Cole o ID do cliente ou as configurações do cliente em JSON."
+
+#: lib/prefs/configuration.js:176
+msgid "This input is sent privately to the configuration service."
+msgstr "Este valor é enviado de forma privada ao serviço de configuração."
+
+#: lib/prefs/configuration.js:177
+msgid "Submit"
+msgstr "Enviar"
+
+#: lib/prefs/configuration.js:216 lib/prefs/configuration.js:452
+msgid "No vaults are available in this session."
+msgstr "Nenhum cofre está disponível nesta sessão."
+
+#: lib/prefs/configuration.js:220
+msgid "Choose a vault"
+msgstr "Escolha um cofre"
+
+#: lib/prefs/configuration.js:221 lib/prefs/firstUse.js:36
+#: lib/prefs/firstUse.js:94
+msgid "Continue"
+msgstr "Continuar"
+
+#: lib/prefs/configuration.js:221
+msgid "Select a vault provided by the current desktop session."
+msgstr "Selecione um cofre disponível na sessão atual da área de trabalho."
+
+#: lib/prefs/configuration.js:226
+msgid "Original vault"
+msgstr "Cofre de origem"
+
+#: lib/prefs/configuration.js:227
+msgid "Delete the credential from the original vault?"
+msgstr "Excluir a credencial do cofre de origem?"
+
+#: lib/prefs/configuration.js:228 lib/prefs/configuration.js:230
+msgid "Delete original"
+msgstr "Excluir original"
+
+#: lib/prefs/configuration.js:228
+msgid ""
+"Elfvision verifies the destination before it removes the original credential."
+msgstr ""
+"O Elfvision verifica a credencial no destino antes de excluir a original."
+
+#: lib/prefs/configuration.js:231
+msgid "Keep the original credential"
+msgstr "Manter a credencial original"
+
+#: lib/prefs/configuration.js:232
+msgid "Finish without deleting the original credential?"
+msgstr "Concluir sem excluir a credencial original?"
+
+#: lib/prefs/configuration.js:233 lib/prefs/configuration.js:235
+msgid "Keep original"
+msgstr "Manter original"
+
+#: lib/prefs/configuration.js:233
+msgid "The original vault entry will remain after the transfer is cleared."
+msgstr ""
+"A credencial permanece no cofre de origem após concluir a transferência."
+
+#: lib/prefs/configuration.js:237
+msgid "Retry transfer"
+msgstr "Tentar transferir novamente"
+
+#: lib/prefs/configuration.js:238
+msgid "Discard the incomplete copy"
+msgstr "Descartar a cópia incompleta"
+
+#: lib/prefs/configuration.js:239
+msgid "Cancel the vault transfer?"
+msgstr "Cancelar a transferência entre cofres?"
+
+#: lib/prefs/configuration.js:239 lib/prefs/configuration.js:241
+msgid "Cancel transfer"
+msgstr "Cancelar transferência"
+
+#: lib/prefs/configuration.js:239
+msgid "The original credential remains in its vault."
+msgstr "A credencial original permanece no cofre de origem."
+
+#: lib/prefs/configuration.js:243
+msgid "Bind to vault"
+msgstr "Vincular ao cofre"
+
+#: lib/prefs/configuration.js:243
+msgid "Credential vault"
+msgstr "Cofre da credencial"
+
+#: lib/prefs/configuration.js:245
+msgid "Move to another vault"
+msgstr "Mover para outro cofre"
+
+#: lib/prefs/configuration.js:245
+msgid "Transfer credential"
+msgstr "Transferir credencial"
+
+#: lib/prefs/configuration.js:256
+msgid "Stored in a vault"
+msgstr "Guardada em um cofre"
+
+#: lib/prefs/configuration.js:257
+msgid "Vault unavailable"
+msgstr "Cofre indisponível"
+
+#: lib/prefs/configuration.js:258
+msgid "Credential available"
+msgstr "Credencial disponível"
+
+#: lib/prefs/configuration.js:258
+msgid "Using the tool’s credential"
+msgstr "Usando a credencial da ferramenta"
+
+#: lib/prefs/configuration.js:263
+msgid "Simulated account connected"
+msgstr "Conta simulada conectada"
+
+#: lib/prefs/configuration.js:263
+msgid "Simulated account disconnected"
+msgstr "Conta simulada desconectada"
+
+#: lib/prefs/configuration.js:264 lib/prefs/configuration.js:292
+msgid "Tracking"
+msgstr "Monitoramento"
+
+#: lib/prefs/configuration.js:273
+msgid "Account name"
+msgstr "Nome da conta"
+
+#: lib/prefs/configuration.js:274
+msgid "Rename account"
+msgstr "Renomear conta"
+
+#: lib/prefs/configuration.js:274
+msgid "Save"
+msgstr "Salvar"
+
+#: lib/prefs/configuration.js:277
+msgid "Rename"
+msgstr "Renomear"
+
+#: lib/prefs/configuration.js:279 lib/prefs/popup.js:108
+msgid "Move down"
+msgstr "Mover para baixo"
+
+#: lib/prefs/configuration.js:279 lib/prefs/popup.js:107
+msgid "Move up"
+msgstr "Mover para cima"
+
+#: lib/prefs/configuration.js:290
+msgid "Connect demo account"
+msgstr "Conectar conta simulada"
+
+#: lib/prefs/configuration.js:290
+msgid "Disconnect demo account"
+msgstr "Desconectar conta simulada"
+
+#: lib/prefs/configuration.js:291
+msgid "Pause"
+msgstr "Pausar"
+
+#: lib/prefs/configuration.js:291 lib/ui/popupExtras.js:106
+msgid "Resume"
+msgstr "Retomar"
+
+#: lib/prefs/configuration.js:298
+msgid "Credential"
+msgstr "Credencial"
+
+#: lib/prefs/configuration.js:302
+msgid "Connect with browser"
+msgstr "Conectar pelo navegador"
+
+#: lib/prefs/configuration.js:302
+msgid "Set API key"
+msgstr "Definir chave de API"
+
+#: lib/prefs/configuration.js:304
+msgid "Provider OAuth client"
+msgstr "Cliente OAuth do provedor"
+
+#: lib/prefs/configuration.js:305
+msgid "Configure OAuth client"
+msgstr "Configurar cliente OAuth"
+
+#: lib/prefs/configuration.js:309
+msgid "Credential source"
+msgstr "Origem da credencial"
+
+#: lib/prefs/configuration.js:310
+msgid "Use the credential from the provider’s tool?"
+msgstr "Usar a credencial da ferramenta do provedor?"
+
+#: lib/prefs/configuration.js:311
+msgid ""
+"Elfvision will use the tool’s existing sign-in. The tool still manages "
+"renewal."
+msgstr ""
+"O Elfvision vai usar o login existente da ferramenta. A ferramenta continua "
+"responsável pela renovação."
+
+#: lib/prefs/configuration.js:311 lib/prefs/configuration.js:317
+msgid "Use tool credential"
+msgstr "Usar credencial da ferramenta"
+
+#: lib/prefs/configuration.js:317
+msgid "Use Elfvision credential"
+msgstr "Usar credencial do Elfvision"
+
+#: lib/prefs/configuration.js:320
+msgid "Remove account"
+msgstr "Remover conta"
+
+#: lib/prefs/configuration.js:321
+msgid "Remove this simulated account from the Demo list."
+msgstr "Remove esta conta simulada da lista da demonstração."
+
+#: lib/prefs/configuration.js:322
+msgid ""
+"Remove this account and its Elfvision-managed credential from this profile."
+msgstr "Remove deste perfil a conta e a credencial gerenciada pelo Elfvision."
+
+#: lib/prefs/configuration.js:323
+msgid "Remove this account?"
+msgstr "Remover esta conta?"
+
+#: lib/prefs/configuration.js:339
+msgid "Local service"
+msgstr "Serviço local"
+
+#: lib/prefs/configuration.js:341
+msgid "Configuration service unavailable"
+msgstr "Serviço de configuração indisponível"
+
+#: lib/prefs/configuration.js:350
+msgid ""
+"Could not start the configuration service. Make sure Elfvision is installed."
+msgstr ""
+"Não foi possível iniciar o serviço de configuração. Confira se o Elfvision "
+"está instalado."
+
+#: lib/prefs/configuration.js:358
+msgid ""
+"The configuration service could not start. Try running elfvision configure-"
+"service in a terminal."
+msgstr ""
+"O serviço de configuração não conseguiu iniciar. Tente executar elfvision "
+"configure-service em um terminal."
+
+#: lib/prefs/configuration.js:372
+msgid "Configure"
+msgstr "Configurar"
+
+#: lib/prefs/configuration.js:372
+msgid ""
+"Start the local service to create a profile, edit accounts and configure "
+"alerts."
+msgstr ""
+"Inicie o serviço local para criar um perfil, editar contas e configurar "
+"alertas."
+
+#: lib/prefs/configuration.js:376
+msgid "Demo monitor running"
+msgstr "Monitor de demonstração em execução"
+
+#: lib/prefs/configuration.js:376
+msgid "Live monitor running"
+msgstr "Monitor de contas reais em execução"
+
+#: lib/prefs/configuration.js:376
+msgid "Monitor stopped"
+msgstr "Monitor parado"
+
+#: lib/prefs/configuration.js:381 lib/prefs/configuration.js:395
+msgid "Monitor"
+msgstr "Monitor"
+
+#: lib/prefs/configuration.js:381 lib/prefs/configuration.js:395
+msgid "Stop monitor"
+msgstr "Parar monitor"
+
+#: lib/prefs/configuration.js:383 lib/prefs/configuration.js:401
+msgid "Start"
+msgstr "Iniciar"
+
+#: lib/prefs/configuration.js:383 lib/prefs/configuration.js:400
+msgid "Start Demo monitor"
+msgstr "Iniciar monitor de demonstração"
+
+#: lib/prefs/configuration.js:384
+msgid "New profile"
+msgstr "Novo perfil"
+
+#: lib/prefs/configuration.js:385
+msgid "Create profile"
+msgstr "Criar perfil"
+
+#: lib/prefs/configuration.js:386
+msgid "Import the legacy GNOME profile"
+msgstr "Importar o perfil antigo do GNOME"
+
+#: lib/prefs/configuration.js:387
+msgid "Migrate the legacy profile?"
+msgstr "Migrar o perfil antigo?"
+
+#: lib/prefs/configuration.js:388
+msgid ""
+"Confirm that the legacy extension is disabled in all sessions before "
+"importing its settings."
+msgstr ""
+"Confirme que a extensão antiga está desativada em todas as sessões antes de "
+"importar as configurações."
+
+#: lib/prefs/configuration.js:388 lib/prefs/configuration.js:390
+msgid "Migrate"
+msgstr "Migrar"
+
+#: lib/prefs/configuration.js:393
+msgid "Profile ready"
+msgstr "Perfil pronto"
+
+#: lib/prefs/configuration.js:397
+msgid "Switch to Demo"
+msgstr "Mudar para a demonstração"
+
+#: lib/prefs/configuration.js:397
+msgid "Switch to Live"
+msgstr "Mudar para contas reais"
+
+#: lib/prefs/configuration.js:400
+msgid "Start Live monitor"
+msgstr "Iniciar monitor de contas reais"
+
+#: lib/prefs/configuration.js:405
+msgid "Accounts to manage"
+msgstr "Contas a gerenciar"
+
+#: lib/prefs/configuration.js:419
+msgid "Demo scenario"
+msgstr "Cenário de demonstração"
+
+#: lib/prefs/configuration.js:427
+msgid "New account"
+msgstr "Nova conta"
+
+#: lib/prefs/configuration.js:428
+msgid "Add"
+msgstr "Adicionar"
+
+#: lib/prefs/configuration.js:428
+msgid "Add an account"
+msgstr "Adicionar uma conta"
+
+#: lib/prefs/configuration.js:428
+msgid "Choose a provider."
+msgstr "Escolha um provedor."
+
+#: lib/prefs/configuration.js:431
+msgid "Add account"
+msgstr "Adicionar conta"
+
+#: lib/prefs/configuration.js:434
+msgid "No accounts"
+msgstr "Nenhuma conta"
+
+#: lib/prefs/configuration.js:440 lib/prefs/configuration.js:459
+msgid "Remove all accounts"
+msgstr "Remover todas as contas"
+
+#: lib/prefs/configuration.js:441
+msgid "Remove all Demo accounts?"
+msgstr "Remover todas as contas da demonstração?"
+
+#: lib/prefs/configuration.js:442 lib/prefs/configuration.js:444
+#: lib/prefs/configuration.js:461 lib/prefs/configuration.js:463
+msgid "Remove all"
+msgstr "Remover todas"
+
+#: lib/prefs/configuration.js:442
+msgid "This removes the simulated accounts from the Demo list."
+msgstr "Remove as contas simuladas da lista da demonstração."
+
+#: lib/prefs/configuration.js:447
+msgid "Vaults"
+msgstr "Cofres"
+
+#: lib/prefs/configuration.js:448
+msgid "Available vaults"
+msgstr "Cofres disponíveis"
+
+#: lib/prefs/configuration.js:453
+msgid "List vaults"
+msgstr "Listar cofres"
+
+#: lib/prefs/configuration.js:454
+msgid "Recover accounts"
+msgstr "Recuperar contas"
+
+#: lib/prefs/configuration.js:455
+msgid "Recover accounts from the vault?"
+msgstr "Recuperar contas do cofre?"
+
+#: lib/prefs/configuration.js:456
+msgid ""
+"Elfvision looks for its saved credentials and restores the corresponding "
+"accounts to this profile."
+msgstr ""
+"O Elfvision procura as credenciais que salvou e restaura as contas "
+"correspondentes neste perfil."
+
+#: lib/prefs/configuration.js:456 lib/prefs/configuration.js:458
+msgid "Recover"
+msgstr "Recuperar"
+
+#: lib/prefs/configuration.js:460
+msgid "Remove all Live accounts?"
+msgstr "Remover todas as contas reais?"
+
+#: lib/prefs/configuration.js:461
+msgid ""
+"This removes the Live accounts and their Elfvision-managed credentials from "
+"this profile."
+msgstr ""
+"Remove deste perfil as contas reais e as credenciais gerenciadas pelo "
+"Elfvision."
+
+#: lib/prefs/configuration.js:472
+msgid "Shared alert rules"
+msgstr "Regras de alerta compartilhadas"
+
+#: lib/prefs/configuration.js:535
+msgid "Use Configure in Account setup to change this setting."
+msgstr "Use Configurar em Configuração de contas para alterar esta opção."
+
+#: lib/prefs/configurationAlerts.js:14
+msgid "Configure a profile to edit shared alerts."
+msgstr "Configure um perfil para editar os alertas compartilhados."
+
+#: lib/prefs/configurationAlerts.js:18
+msgid "Publish monitor alerts"
+msgstr "Publicar alertas do monitor"
+
+#: lib/prefs/configurationAlerts.js:19
+msgid "Applies to terminal alerts and desktop notifications."
+msgstr ""
+"Aplica-se aos alertas do terminal e às notificações da área de trabalho."
+
+#: lib/prefs/configurationAlerts.js:20
+msgid "Connection alerts"
+msgstr "Alertas de conexão"
+
+#: lib/prefs/configurationAlerts.js:21
+msgid "Rearm margin (%)"
+msgstr "Margem para reativar o alerta (%)"
+
+#: lib/prefs/configurationAlerts.js:25 prefs.js:207 prefs.js:302
+msgid "Session"
+msgstr "Sessão"
+
+#: lib/prefs/configurationAlerts.js:28
+msgid "Critical alerts"
+msgstr "Alertas críticos"
+
+#: lib/prefs/configurationAlerts.js:29
+msgid "Critical threshold (%)"
+msgstr "Limite crítico (%)"
+
+#: lib/prefs/configurationAlerts.js:30
+msgid "Warning alerts"
+msgstr "Avisos"
+
+#: lib/prefs/configurationAlerts.js:31
+msgid "Warning threshold (%)"
+msgstr "Limite de aviso (%)"
+
+#: lib/prefs/configurationAlerts.js:47
+msgid "Alert rules"
+msgstr "Regras de alerta"
+
+#: lib/prefs/configurationAlerts.js:51
+msgid "The warning threshold must be lower than the critical threshold."
+msgstr "O limite de aviso deve ser menor que o limite crítico."
+
+#: lib/prefs/configurationAlerts.js:56
+msgid "Save alert rules"
+msgstr "Salvar regras de alerta"
+
+#: lib/prefs/configurationAlerts.js:57
+msgid "Discard unsaved alert edits"
+msgstr "Descartar edições de alerta não salvas"
+
+#: lib/prefs/configurationAlerts.js:57
+msgid "Reload alert rules"
+msgstr "Recarregar regras de alerta"
 
 #: lib/prefs/credentialModeControl.js:14 lib/prefs/credentialModeControl.js:21
 msgid "Use credentials from a local tool"
@@ -1560,10 +2310,6 @@ msgstr "Pular esta etapa"
 msgid "Back"
 msgstr "Voltar"
 
-#: lib/prefs/firstUse.js:36 lib/prefs/firstUse.js:94
-msgid "Continue"
-msgstr "Continuar"
-
 #: lib/prefs/firstUse.js:90
 #, javascript-format
 msgid "Setup · %d of 5"
@@ -1683,7 +2429,7 @@ msgstr "Direita"
 msgid "Providers on the bar"
 msgstr "Provedores na barra"
 
-#: lib/prefs/firstUse.js:154 lib/prefs/notifications.js:36
+#: lib/prefs/firstUse.js:154 lib/prefs/notifications.js:36 prefs.js:328
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -1738,11 +2484,6 @@ msgstr "Precisa de atenção"
 msgid "Skipped"
 msgstr "Pulado"
 
-#: lib/prefs/firstUse.js:208
-#, javascript-format
-msgid "%s · %s"
-msgstr "%s · %s"
-
 #: lib/prefs/notifications.js:20
 msgid "5-hour window"
 msgstr "Janela de 5 horas"
@@ -1763,7 +2504,7 @@ msgstr ""
 "Desligado: nada é enviado, nem os avisos de conexão. A barra e o popup não "
 "mudam."
 
-#: lib/prefs/notifications.js:49
+#: lib/prefs/notifications.js:49 prefs.js:332
 msgid "Send a test notification"
 msgstr "Enviar uma notificação de teste"
 
@@ -2038,11 +2779,11 @@ msgid ""
 msgstr ""
 "Pixels lógicos. A tela limita o tamanho exibido sem alterar este valor."
 
-#: lib/prefs/popup.js:40 lib/prefs/popup.js:173
+#: lib/prefs/popup.js:47 lib/prefs/popup.js:182
 msgid "Connector order and visibility"
 msgstr "Ordem e visibilidade dos conectores"
 
-#: lib/prefs/popup.js:41
+#: lib/prefs/popup.js:48
 msgid ""
 "Hidden connectors keep updating, sending alerts and appearing on the top "
 "bar. Use the arrow buttons to change popup order."
@@ -2050,54 +2791,50 @@ msgstr ""
 "Conectores ocultos continuam atualizando, enviando alertas e aparecendo na "
 "barra superior. Use as setas para mudar a ordem no popup."
 
-#: lib/prefs/popup.js:95
+#: lib/prefs/popup.js:87
+msgid "Connector configuration is unavailable."
+msgstr "A configuração dos conectores está indisponível."
+
+#: lib/prefs/popup.js:104
 msgid "Show in popup"
 msgstr "Mostrar no popup"
 
-#: lib/prefs/popup.js:98
-msgid "Move up"
-msgstr "Mover para cima"
-
-#: lib/prefs/popup.js:99
-msgid "Move down"
-msgstr "Mover para baixo"
-
-#: lib/prefs/popup.js:130
+#: lib/prefs/popup.js:139
 #, javascript-format
 msgid "%s: Show in popup"
 msgstr "%s: Mostrar no popup"
 
-#: lib/prefs/popup.js:131
+#: lib/prefs/popup.js:140
 #, javascript-format
 msgid "%s: Move up"
 msgstr "%s: Mover para cima"
 
-#: lib/prefs/popup.js:132
+#: lib/prefs/popup.js:141
 #, javascript-format
 msgid "%s: Move down"
 msgstr "%s: Mover para baixo"
 
-#: lib/prefs/popup.js:163
+#: lib/prefs/popup.js:172
 msgid "Popup connectors"
 msgstr "Conectores do popup"
 
-#: lib/prefs/popup.js:171
+#: lib/prefs/popup.js:180
 msgid "Automatic width"
 msgstr "Largura automática"
 
-#: lib/prefs/popup.js:171
+#: lib/prefs/popup.js:180
 msgid "Popup width"
 msgstr "Largura do popup"
 
-#: lib/prefs/popup.js:172
+#: lib/prefs/popup.js:181
 msgid "Automatic height"
 msgstr "Altura automática"
 
-#: lib/prefs/popup.js:172
+#: lib/prefs/popup.js:181
 msgid "Maximum popup height"
 msgstr "Altura máxima do popup"
 
-#: lib/prefs/popup.js:174
+#: lib/prefs/popup.js:183
 msgid "Choose which connectors appear in the popup and their order."
 msgstr "Escolha quais conectores aparecem no popup e sua ordem."
 
@@ -2517,7 +3254,7 @@ msgstr "Entendi, conectar"
 msgid "Follows the GNOME accent color and the light or dark setting."
 msgstr "Segue a cor de destaque do GNOME e a configuração de claro ou escuro."
 
-#: lib/prefs/themeCatalog.js:12 prefs.js:118
+#: lib/prefs/themeCatalog.js:12 prefs.js:116
 msgid "System"
 msgstr "Sistema"
 
@@ -2525,7 +3262,7 @@ msgstr "Sistema"
 msgid "System (GNOME)"
 msgstr "Sistema (GNOME)"
 
-#: lib/prefs/themeCatalog.js:14 prefs.js:118 prefs.js:260
+#: lib/prefs/themeCatalog.js:14 prefs.js:116 prefs.js:260
 msgid "Your themes"
 msgstr "Seus temas"
 
@@ -2729,78 +3466,114 @@ msgstr "Uma interface de terminal em texto."
 msgid "Raw HTML and dense tables."
 msgstr "HTML cru e tabelas densas."
 
-#: lib/ui/indicator.js:199
+#: lib/ui/indicator.js:197
 msgid "Choose connectors"
 msgstr "Escolher conectores"
 
-#: lib/ui/indicator.js:248
+#: lib/ui/indicator.js:234
 msgid "Refresh"
 msgstr "Atualizar"
 
-#: lib/ui/indicator.js:249
+#: lib/ui/indicator.js:235
 msgid "Preferences"
 msgstr "Preferências"
 
-#: lib/ui/indicator.js:273 lib/ui/indicator.js:274
+#: lib/ui/indicator.js:259 lib/ui/indicator.js:260
 msgid "What the marks on the bar mean"
 msgstr "O que significam as marcas da barra"
 
-#: lib/ui/indicator.js:369
+#: lib/ui/indicator.js:355
 msgid "Refreshing…"
 msgstr "Atualizando…"
 
-#: lib/ui/indicator.js:475 prefs.js:322
+#: lib/ui/indicator.js:460
+msgid "Connecting to Elfvision…"
+msgstr "Conectando ao Elfvision…"
+
+#: lib/ui/indicator.js:461
+msgid "No Live profile. Open Account setup to get started."
+msgstr "Nenhum perfil Live. Abra Configuração de contas para começar."
+
+#: lib/ui/indicator.js:462
+msgid "Service stopped. Open Account setup to start it."
+msgstr "Serviço parado. Abra Configuração de contas para iniciá-lo."
+
+#: lib/ui/indicator.js:463
+msgid "The local service connection is unavailable."
+msgstr "A conexão com o serviço local está indisponível."
+
+#: lib/ui/indicator.js:464
+msgid "The local service disconnected."
+msgstr "O serviço local se desconectou."
+
+#: lib/ui/indicator.js:465
+msgid "The local service version is incompatible."
+msgstr "A versão do serviço local é incompatível."
+
+#: lib/ui/indicator.js:466
+msgid "The service response is too large."
+msgstr "A resposta do serviço é grande demais."
+
+#: lib/ui/indicator.js:469
+msgid "Refresh requested."
+msgstr "Atualização solicitada."
+
+#: lib/ui/indicator.js:470
+msgid "Refresh already requested."
+msgstr "Já há uma solicitação de atualização."
+
+#: lib/ui/indicator.js:471
+msgid "Refresh limited. Try again shortly."
+msgstr "Limite de atualizações atingido. Tente novamente em instantes."
+
+#: lib/ui/indicator.js:472
+msgid "Could not request a refresh."
+msgstr "Não foi possível solicitar uma atualização."
+
+#: lib/ui/indicator.js:478 prefs.js:322
 msgid "Demo data (made up)"
 msgstr "Dados de demonstração (fictícios)"
 
-#: lib/ui/indicator.js:543
+#: lib/ui/indicator.js:546
 msgid "Waiting for the first update…"
 msgstr "Aguardando a primeira atualização…"
 
-#: lib/ui/indicator.js:548
+#: lib/ui/indicator.js:550
 msgid "Nothing connected yet."
 msgstr "Nada conectado ainda."
 
-#: lib/ui/indicator.js:548
+#: lib/ui/indicator.js:550
 msgid "Nothing is being tracked."
 msgstr "Nada está sendo acompanhado."
 
-#: lib/ui/indicator.js:550
-msgid "Resume a provider below to see its quota."
-msgstr "Retome um provedor abaixo para ver a cota."
+#: lib/ui/indicator.js:552
+msgid "Open Account setup to resume a connector."
+msgstr "Abra Configuração de contas para retomar um conector."
 
-#: lib/ui/indicator.js:551
-msgid "Add or configure a connector in Accounts to see your quotas here."
-msgstr "Adicione ou configure um conector em Contas para ver suas cotas aqui."
+#: lib/ui/indicator.js:553
+msgid "Open Account setup to add a connector."
+msgstr "Abra Configuração de contas para adicionar um conector."
 
-#: lib/ui/indicator.js:556
-msgid ""
-"Open Preferences to recover the connector list. Saved credentials have not "
-"been changed."
-msgstr ""
-"Abra as Preferências para recuperar a lista de conectores. As credenciais "
-"salvas não foram alteradas."
-
-#: lib/ui/indicator.js:690
+#: lib/ui/indicator.js:682
 msgid "Nothing connected yet"
 msgstr "Nada conectado ainda"
 
-#: lib/ui/indicator.js:696
+#: lib/ui/indicator.js:688
 msgid "Waiting for the first update"
 msgstr "Aguardando a primeira atualização"
 
-#: lib/ui/indicator.js:725
+#: lib/ui/indicator.js:717
 #, javascript-format
 msgid "%d more provider"
 msgid_plural "%d more providers"
 msgstr[0] "mais %d provedor (abra para ver)"
 msgstr[1] "mais %d provedores (abra para ver)"
 
-#: lib/ui/indicator.js:747
+#: lib/ui/indicator.js:739
 msgid "No connectors shown"
 msgstr "Nenhum conector visível"
 
-#: lib/ui/indicator.js:748
+#: lib/ui/indicator.js:740
 msgid ""
 "Choose which connectors appear in the popup. Collection and alert settings "
 "have not changed."
@@ -2808,11 +3581,15 @@ msgstr ""
 "Escolha quais conectores aparecem no popup. As configurações de coleta e "
 "alertas continuam iguais."
 
-#: lib/ui/notifier.js:71
+#: lib/ui/notifier.js:45
+msgid "Provider connection needs attention"
+msgstr "A conexão com o provedor precisa de atenção"
+
+#: lib/ui/notifier.js:75
 msgid "Open"
 msgstr "Abrir"
 
-#: lib/ui/notifier.js:95
+#: lib/ui/notifier.js:104
 msgid "AI quota"
 msgstr "Cota de IA"
 
@@ -2826,10 +3603,6 @@ msgid "Not tracked (%d)"
 msgid_plural "Not tracked (%d)"
 msgstr[0] "Não acompanhado (%d)"
 msgstr[1] "Não acompanhados (%d)"
-
-#: lib/ui/popupExtras.js:106
-msgid "Resume"
-msgstr "Retomar"
 
 #: lib/ui/popupExtras.js:107
 #, javascript-format
@@ -2850,11 +3623,11 @@ msgstr "Expandir %s"
 msgid "Try again"
 msgstr "Tentar de novo"
 
-#: prefs.js:94
+#: prefs.js:92
 msgid "Some themes could not be loaded"
 msgstr "Alguns temas não puderam ser carregados"
 
-#: prefs.js:159 prefs.js:224
+#: prefs.js:157 prefs.js:224
 msgid "Theme"
 msgstr "Tema"
 
@@ -2898,10 +3671,6 @@ msgstr "Modo compacto"
 msgid "Most used"
 msgstr "Mais usado"
 
-#: prefs.js:207 prefs.js:302
-msgid "Session"
-msgstr "Sessão"
-
 #: prefs.js:209 prefs.js:304
 msgid "Main metric"
 msgstr "Métrica principal"
@@ -2931,12 +3700,14 @@ msgid "Dark"
 msgstr "Escuro"
 
 #: prefs.js:219
-msgid "Applies to the popup. The top bar always stays dark."
-msgstr "Vale para o popup. A barra superior continua escura."
-
-#: prefs.js:219
 msgid "Light or dark"
 msgstr "Claro ou escuro"
+
+#: prefs.js:219
+msgid "Shared with Elfvision. The GNOME top bar stays dark."
+msgstr ""
+"Compartilhado com o Elfvision. A barra superior do GNOME mantém o fundo "
+"escuro."
 
 #: prefs.js:225
 msgid "Each theme has a light and a dark variant."
@@ -3040,8 +3811,8 @@ msgid "Clock"
 msgstr "Relógio"
 
 #: prefs.js:293
-msgid "How reset times are written."
-msgstr "Como os horários de reinício são escritos."
+msgid "How reset times are written across Elfvision."
+msgstr "Como o Elfvision exibe os horários de renovação."
 
 #: prefs.js:296
 msgid "1h 20min"
@@ -3095,22 +3866,25 @@ msgstr "Fonte dos dados"
 msgid "Demo data queries no account."
 msgstr "Os dados de demonstração não consultam nenhuma conta."
 
-#: prefs.js:325
-msgid "Steady"
-msgstr "Estável"
-
-#: prefs.js:326
-msgid "Flaky"
-msgstr "Instável"
-
-#: prefs.js:327
-msgid "Drifting"
-msgstr "Subindo"
-
 #: prefs.js:329
-msgid "Demo scenario"
-msgstr "Cenário de demonstração"
+msgid "Show desktop notifications"
+msgstr "Mostrar notificações na área de trabalho"
 
-#: prefs.js:329
-msgid "Steady: all fine. Flaky: errors come and go. Drifting: usage climbs."
-msgstr "Estável: tudo certo. Instável: erros vão e vêm. Subindo: o uso sobe."
+#~ msgid ""
+#~ "Use a Team Admin API key. A personal subscription sign-in cannot read "
+#~ "team spending."
+#~ msgstr ""
+#~ "Use uma chave de API de administrador da equipe. O acesso de uma "
+#~ "assinatura pessoal não permite consultar os gastos da equipe."
+
+#~ msgid "Can't read the keyring. Unlock it, then try again."
+#~ msgstr "Não foi possível ler o chaveiro. Desbloqueie-o e tente de novo."
+
+#~ msgid "Service stopped. Start it from a terminal."
+#~ msgstr "Serviço parado. Inicie-o em um terminal."
+
+#~ msgid "Resume a connector in the terminal."
+#~ msgstr "Retome um conector no terminal."
+
+#~ msgid "Show terminal alerts"
+#~ msgstr "Mostrar alertas no terminal"

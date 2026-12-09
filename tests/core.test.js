@@ -155,7 +155,9 @@ test('bar view: pool provider names the pool and the window', () => {
 });
 
 test('bar view: money provider shows the balance', () => {
-    const view = barView(byId(demoSnapshots(NOW, {includeApi: true}), 'openrouter'), {locale: 'en'});
+    const snapshot = {...byId(demo(), 'command-code'),
+        metrics: [{kind: 'money', id: 'balance', balance: 7.8, currency: 'USD'}]};
+    const view = barView(snapshot, {locale: 'en'});
     assertEqual([view.number, view.showPercent, view.suffix], ['$7.80', false, '']);
 });
 
@@ -180,10 +182,19 @@ test('card view: pools are grouped in order', () => {
     assertEqual(view.groups.map(g => [g.title, g.topText]), [['Gemini', '35'], ['Claude and GPT', '74']]);
 });
 
+test('card view: a single-window pool puts its name on the detail row', () => {
+    const snapshot = byId(demo(), 'antigravity');
+    const view = cardView({...snapshot, metrics: [snapshot.metrics[0]]}, {nowMs: NOW});
+    const [group] = view.groups;
+    assertEqual([group.heading, group.rows[0].label, group.rows[0].valueText], [false, 'Gemini · 5 hours', '35% used']);
+    assertEqual(cardView(snapshot, {nowMs: NOW}).groups[0].heading, true);
+});
+
 test('card view: money card', () => {
-    const view = cardView(byId(demoSnapshots(NOW, {includeApi: true}), 'openrouter'), {nowMs: NOW, locale: 'en'});
-    assertEqual([view.heroText, view.heroSmall, view.money.spentText, view.money.ofText],
-        ['$7.80', 'Key allowance left', '$7.80', '']);
+    const snapshot = {...byId(demo(), 'command-code'),
+        metrics: [{kind: 'money', id: 'balance', balance: 7.8, currency: 'USD'}]};
+    const view = cardView(snapshot, {nowMs: NOW, locale: 'en'});
+    assertEqual([view.heroText, view.money.spentText, view.money.ofText], ['$7.80', '$7.80', '']);
 });
 
 test('summary and updated text', () => {
@@ -299,6 +310,11 @@ test('view model: hero names the window, labels read as used, severity is spoken
 test('view model: a stale provider without a timestamp says so', () => {
     const snapshot = {...byId(demo(), 'codex'), source: {kind: 'stale'}};
     assertEqual(cardView(snapshot, {nowMs: NOW}).pill.text, 'Out of date');
+});
+
+test('view model: a stale card reports the age of its last update', () => {
+    const snapshot = {...byId(demo(), 'codex'), source: {kind: 'stale', fetchedAt: NOW - 12_000}};
+    assertEqual(cardView(snapshot, {nowMs: NOW}).pill.text, '12s ago');
 });
 
 test('view model: the weekday appears when the reset is on another calendar day', () => {
@@ -469,7 +485,7 @@ test('credential failures keep their reason through the scheduler and say the ri
     assertEqual([view('rejected').pill.text, view('rejected').configureText], ['⊘ Key rejected', 'Replace key']);
     assertEqual([view(null).pill.text, view(null).configureText], ['⊘ Not connected', 'Open Preferences']);
     const locked = cardView({id: 'p', name: 'P', plan: '', state: 'network', reason: 'keyring', source: {kind: 'stale'}, metrics: []}, {nowMs: 0});
-    assertEqual([locked.pill.text, locked.canRetry], ['⚠ Keyring locked', true]);
+    assertEqual([locked.pill.text, locked.canRetry], ['⚠ Keyring unavailable', true]);
     assertEqual(normalizeSnapshot({id: 'p', state: 'ok', reason: 'bogus'}).snapshot.reason, undefined);
     assertEqual(normalizeSnapshot({id: 'p', state: 'auth_required', reason: 'rejected'}).snapshot.reason, 'rejected');
 });

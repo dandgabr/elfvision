@@ -26,9 +26,15 @@ import './fontInstall.test.js';
 import './fontInstaller.test.js';
 import './log.test.js';
 import './disconnect.test.js';
-import './extensionCredentials.test.js';
+import './profileLock.test.js';
+import './portableProfile.test.js';
+import './configuration.test.js';
+import './panelClient.test.js';
+import './panelGuard.test.js';
+import './rotationJournal.test.js';
 import './providerConfig.test.js';
 import './harnessCredentials.test.js';
+import './kdePresentation.test.js';
 import './clientConfigDiscovery.test.js';
 import './themeCatalog.test.js';
 

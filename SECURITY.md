@@ -1,12 +1,11 @@
 # Security policy
 
-Security maintenance targets the latest released Elfvision build (the 0.2.x line) and its
-shared provider code. Consent and terms-of-service risks of the OAuth providers are described
-in the README under "Provider access and consent". The currently released integration supports **GNOME Shell 50**;
-KDE Plasma and other integrations are planned. Reports affecting development
-code are welcome: include the commit, build or integration, desktop environment
-or window manager, and version so the affected code can be identified. Planned
-integrations are not yet declared supported releases.
+Security maintenance targets the latest released Elfvision build and its shared
+Linux service, including the GNOME Shell extension and KDE Plasma widget.
+See [installation requirements](docs/install.md#requirements) for the supported
+desktop sessions and [provider access and consent](README.md#provider-access-and-consent)
+for OAuth provider terms. Reports affecting development code are welcome.
+Include the affected version or commit and the desktop session you used.
 
 Report vulnerabilities through [GitHub's private vulnerability reporting channel](https://github.com/dandgabr/elfvision/security/advisories/new). The repository's private report form requests a summary, tested versions, technical details, preconditions, reproduction steps or a proof of concept, and impact. Source locations, suggested fixes, and CWE identifiers are optional.
 

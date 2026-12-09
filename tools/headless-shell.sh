@@ -11,7 +11,7 @@
 # extension. The optional scripts are evaluated, in order, one second apart, inside the shell through
 # org.gnome.Shell.Eval (enabled by --unsafe-mode); their results are printed.
 # Set SKIP_ENABLE=1 to boot without enabling the extension (a baseline for the log).
-# The shell log is written to $LOG (default: a temporary file, shown at exit).
+# Set LOG to export the private shell log after the session exits.
 set -euo pipefail
 
 if [[ ${DATA_SOURCE:-demo} != demo ]]; then
@@ -23,7 +23,6 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 "$root/tools/build.sh" >/dev/null
 uuid="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["uuid"])' "$root/metadata.json")"
 work="$(mktemp -d)"
-log="$work/shell.log"
 external_log="${LOG:-}"
 export_dir="${GAQ_EXPORT_DIR:-}"
 mkdir -p "$work/captures/.superpowers/sdd/2026-10-07-open-items" "$work/captures/.superpowers/sdd/2026-10-07-post-mvp-execution" "$work/captures/.superpowers/sdd/2026-10-08-manual-regressions/captures" "$work/captures/build/popup-evolution" "$work/captures/docs/temp/reviews/assets/provider-expansion"
@@ -110,14 +109,22 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
         done
         gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.SetAlias default /org/freedesktop/secrets/collection/session >/dev/null || { cat "$XDG_RUNTIME_DIR/oo7.log" >&2; exit 1; }
     fi
-    ibus-daemon --single --panel=disable --emoji-extension=disable >"$XDG_RUNTIME_DIR/ibus.log" 2>&1 &
+    # In a headless session the daemon and CLI cannot infer the same display address.
+    ibus_socket="$XDG_RUNTIME_DIR/ibus"
+    export IBUS_ADDRESS="unix:path=$ibus_socket"
+    ibus-daemon --address="$IBUS_ADDRESS" --single --panel=disable --emoji-extension=disable >"$XDG_RUNTIME_DIR/ibus.log" 2>&1 &
     ibus_pid=$!
-    for _ in $(seq 1 100); do
-        ibus list-engine >/dev/null 2>&1 && break
-        kill -0 "$ibus_pid" 2>/dev/null || { cat "$XDG_RUNTIME_DIR/ibus.log" >&2; exit 1; }
-        sleep 0.02
+    # The empty private cache forces IBus to load its component registry at startup.
+    ibus_deadline=$((SECONDS + 15))
+    : >"$XDG_RUNTIME_DIR/ibus-probe.log"
+    while [ ! -S "$ibus_socket" ] || ! timeout --kill-after=1s 1s ibus list-engine >/dev/null 2>"$XDG_RUNTIME_DIR/ibus-probe.log"; do
+        if ! kill -0 "$ibus_pid" 2>/dev/null || (( SECONDS >= ibus_deadline )); then
+            cat "$XDG_RUNTIME_DIR/ibus.log" "$XDG_RUNTIME_DIR/ibus-probe.log" >&2
+            echo "private IBus unavailable" >&2
+            exit 1
+        fi
+        sleep 0.1
     done
-    ibus list-engine >/dev/null 2>&1 || { cat "$XDG_RUNTIME_DIR/ibus.log" >&2; echo "private IBus unavailable" >&2; exit 1; }
     export WAYLAND_DISPLAY="gaq-headless-$$"
     IFS=, read -r -a monitor_sizes <<< "$GAQ_TEST_MONITORS"
     monitor_args=()
@@ -192,6 +199,4 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
 ' || status=$?
 # Copy outside the sandbox only after all sandboxed processes have exited.
 python3 -I "$root/tools/export-private-artifacts.py" "$work" "$external_log" "$export_dir" || exit 1
-[[ $status == 0 ]] || exit "$status"
-echo "--- shell log ($log)"
-grep -i -E "gnome-ai-quota|gaq|error|exception|critical|JS ERROR|warning.*(St|Clutter)" "$log" | head -40 || true
+exit "$status"

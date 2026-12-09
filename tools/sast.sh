@@ -10,6 +10,34 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
+
+run_semgrep() {
+    # The JSON includes source excerpts. Keep it in the pipe and print only
+    # finding locations and rule identifiers so a secret cannot reach CI logs.
+    semgrep scan --config p/javascript --config p/security-audit --config p/secrets \
+        --metrics=off --error --quiet --exclude tests --json . 2>/dev/null |
+        python3 -I -c '
+import json
+import sys
+
+try:
+    report = json.load(sys.stdin)
+except ValueError:
+    sys.exit("Semgrep did not produce a report")
+
+for finding in report.get("results", []):
+    print(json.dumps({key: finding[key] for key in ("path", "start", "check_id")}))
+print("Semgrep: {} findings, {} diagnostics".format(
+    len(report.get("results", [])), len(report.get("errors", []))))
+'
+}
+
+if [[ ${1:-} == --semgrep ]]; then
+    command -v semgrep >/dev/null 2>&1 || { echo 'Semgrep is not installed' >&2; exit 1; }
+    run_semgrep
+    exit $?
+fi
+
 failed=0
 ran=0
 
@@ -29,8 +57,7 @@ scan() {
 }
 
 scan bandit bandit --recursive --quiet tools
-scan semgrep semgrep scan --config p/javascript --config p/security-audit --config p/secrets \
-    --metrics=off --error --quiet --exclude tests .
+scan semgrep run_semgrep
 scan shellcheck shellcheck --severity=warning tools/*.sh tests/*.sh .githooks/pre-commit
 scan zizmor zizmor --format=plain --quiet .github
 scan gitleaks gitleaks git . --config .gitleaks.toml --redact --no-banner --log-level warn

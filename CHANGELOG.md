@@ -1,8 +1,30 @@
 # Changelog
 
-All notable changes to the Elfvision GNOME build. The full release notes are kept in
-[docs/temp/](docs/temp/) as `release-v<version>.md`. Versions follow `version-name` in
-[metadata.json](metadata.json).
+Notable changes to Elfvision. Historical GNOME release notes are kept under
+[docs/temp/](docs/temp/). The current version is declared in the
+[GNOME metadata](metadata.json) and [Plasma metadata](desktop/kde/metadata.json).
+
+## 0.4.0
+
+The first unified release for GNOME Shell and KDE Plasma.
+
+- Added a native Plasma 6 widget with account selection in the panel, a quota
+  window with session-before-week ordering, Linux desktop notifications,
+  and settings for appearance, alerts and accounts.
+- Both panels use the same local service, profile and credential vault
+  workflows. Demo uses fictional data, and existing GNOME accounts can migrate.
+- Plasma account setup includes manual OAuth client configuration, import from
+  supported installed tools, read-only tool credentials and separate linking
+  or recovery of Elfvision vault entries.
+- Plasma supports shared built-in themes, light and dark previews, material
+  and transparency controls, and compatible motion such as falling leaves.
+- Added user-level desktop installer archives, desktop prerequisites and
+  information for upgrades and removal. The standard GNOME ZIP remains available.
+- Updated the first-run tutorials, native screenshots, development instructions
+  and diagnostic references. Hardened credential and OAuth handling.
+- Updated OpenAI and Anthropic organization cost reporting and clarified API key
+  permission errors in both desktop panels. OpenRouter and Cursor are no longer
+  offered as providers.
 
 ## 0.3.2 — 2026-10-22
 

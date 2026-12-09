@@ -65,7 +65,7 @@ for (const type of ['api-key', 'oauth']) {
     });
 }
 
-test('restore defaults: real memory settings reset appearance tracking and setup while keeping connector metadata and consent', () => {
+test('restore defaults: real memory settings reset appearance while keeping legacy tracking, setup and consent', () => {
     const root = GLib.path_get_dirname(GLib.path_get_dirname(import.meta.url.replace('file://', '')));
     const source = Gio.SettingsSchemaSource.new_from_directory(`${root}/schemas`, null, false);
     const settings = Gio.Settings.new_full(source.lookup('org.gnome.shell.extensions.gnome-ai-quota', false), Gio.memory_settings_backend_new(), null);
@@ -80,7 +80,7 @@ test('restore defaults: real memory settings reset appearance tracking and setup
     for (const key of ['popup-connector-order', 'popup-hidden-connectors', 'demo-popup-connector-order', 'demo-popup-hidden-connectors'])
         assertEqual(settings.get_strv(key), []);
     assertEqual([settings.get_string('theme'), settings.get_string('color-scheme'), settings.get_int('bar-count')], ['sistema-gnome', 'system', 3]);
-    assertEqual([settings.get_strv('untracked-providers'), settings.get_boolean('first-use-done')], [[], false]);
+    assertEqual([settings.get_strv('untracked-providers'), settings.get_boolean('first-use-done')], [['codex'], true]);
     assertEqual([settings.get_string('data-source'), settings.get_strv('terms-acknowledged'), settings.get_string('command-code-username')], ['demo', ['codex'], 'synthetic-user']);
     settings.set_string('theme', 'cyberpunk');
     assertEqual(settings.get_string('theme'), 'cyberpunk', 'later edits remain immediately observable');
