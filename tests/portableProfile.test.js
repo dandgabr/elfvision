@@ -58,6 +58,21 @@ test('portable profile: absent appearance stays local until explicitly shared', 
     assertEqual((await profile.load()).appearance, {clockFormat: 'system'});
 });
 
+test('portable profile: automatic startup can be disabled while a legacy collector is active', async () => {
+    const profile = openPortableProfile(tmpDir());
+    const lease = await profile.acquire();
+    let revision;
+    try {
+        ({revision} = await profile.initialize());
+    } finally {
+        lease.close();
+    }
+    const edited = await applyConfiguration(profile, {revision, action: 'auto-start-live', value: false},
+        {ensureLegacyInactive: async () => { throw new Error('legacy collector is active'); }});
+    assertEqual(edited.autoStartLive, false);
+    assertEqual((await profile.load()).autoStartLive, false);
+});
+
 test('portable profile: legacy panel discovery returns only identity and display labels', async () => {
     const directory = tmpDir();
     const id = '00000000-0000-4000-8000-000000000000';

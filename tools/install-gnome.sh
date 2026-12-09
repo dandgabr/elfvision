@@ -16,6 +16,11 @@ command -v gnome-extensions >/dev/null ||
     { echo 'Missing the gnome-extensions utility from GNOME Shell.' >&2; exit 1; }
 if [[ "$mode" == --uninstall ]]; then
     gnome-extensions uninstall "$uuid"
+    if command -v systemctl >/dev/null &&
+        [[ $(systemctl --user show -p Transient --value elfvision.service 2>/dev/null) == yes ]] &&
+        [[ $(systemctl --user show -p Description --value elfvision.service 2>/dev/null) == 'Elfvision GNOME session monitor' ]]; then
+        systemctl --user stop elfvision.service
+    fi
     echo 'Removed the GNOME extension. Account settings and vault entries were kept.'
     exit 0
 fi

@@ -314,6 +314,14 @@ app.connect('activate', () => {
             button(accountPage, 'Configure').emit('clicked');
             const create = await waitFor(() => button(accountPage, 'Create profile'), 'Configure did not start the local service');
             create.emit('clicked');
+            const startup = await waitFor(() => walk(accountPage).find(w => w instanceof Adw.SwitchRow &&
+                w.title === 'Start Live monitoring at login'), 'the Live startup preference did not appear');
+            check(startup.active, 'automatic Live defaults to on');
+            startup.active = false;
+            await waitFor(() => latest().autoStartLive === false, 'disabling automatic Live was not saved');
+            await waitFor(() => walk(accountPage).some(w => w instanceof Adw.SwitchRow && w !== startup &&
+                w.title === 'Start Live monitoring at login' && !w.active),
+            'the saved startup preference did not reach the Accounts page');
             const modeSelector = await waitFor(() => walk(accountPage).find(w => w instanceof Adw.ComboRow &&
                 w.title === 'Accounts to manage'), 'the new profile did not reach the Accounts page');
             check(latest().profile, 'the account page initialized a real isolated profile');

@@ -57,7 +57,8 @@ gnome-extensions prefs gnome-ai-quota@dandgabr.github.io
 ```
 
 The original extension ID is retained so upgrades reuse your GNOME settings.
-Open **Account setup** in Preferences to start a monitor.
+Once a Live profile exists, the enabled extension starts the monitor at login.
+The standard extension ZIP includes the same startup behavior.
 
 ### Standard GNOME extension ZIP
 
@@ -84,10 +85,14 @@ cd elfvision-kde-v0.4.0
 
 The installer uses the user data directory `~/.local/share/elfvision/plasma`
 and creates `plasma-workspace/env/elfvision.sh` under your configuration
-directory to load the native plugin. Sign out and back in to apply it. Right-click
-your panel, enter edit mode, choose **Add Widgets** and add **Elfvision**. Then
-right-click the widget, open **Configure Elfvision → Accounts** and start the
-configuration service.
+directory to load the native plugin. It also enables the `elfvision.service`
+user unit for the graphical session. Sign out and back in to apply these
+changes. Right-click your panel, enter edit mode, choose **Add Widgets** and add
+**Elfvision**. Open **Configure Elfvision → Accounts** to set up your profile.
+
+If you previously created your own `elfvision.service`, the installer preserves
+it. To switch to the packaged unit, disable the custom unit, move its file
+outside the systemd user directory, then rerun the installer.
 
 If you previously installed a Plasma source build, remove that build using its
 original installation method before switching. Remove any startup entry you
@@ -102,8 +107,9 @@ added for its plugin path so Plasma loads the packaged widget.
   after installation.
 - For a regular update, stop the Elfvision monitor, close its configuration
   window and run the new installer from its freshly extracted directory. Sign
-  out and back in to load the updated code, then start the monitor again. The
-  existing profile and vault bindings are reused.
+  out and back in to load the updated code. Live resumes with the existing
+  profile and vault bindings when **Start Live monitoring at login** is enabled.
+  If the vault starts locked, the monitor retries after it becomes available.
 
 OpenRouter and Cursor are unavailable in this version. Existing records and vault
 bindings stay in the profile and do not count against the active connector

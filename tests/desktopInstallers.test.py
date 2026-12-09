@@ -16,8 +16,12 @@ class PlasmaDeploymentTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name)
         self.config = self.home / 'config'
+        self.data = self.home / 'data'
         self.install = self.home / '.local/share/elfvision/plasma'
-        self.environment = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.config))
+        self.unit = self.config / 'systemd/user/elfvision.service'
+        self.enabled = self.unit.parent / 'graphical-session.target.wants/elfvision.service'
+        self.environment = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.config),
+                                XDG_DATA_HOME=str(self.data))
 
     def package(self, name, files):
         prefix = self.home / name
@@ -52,10 +56,32 @@ class PlasmaDeploymentTest(unittest.TestCase):
         self.assertEqual((self.install / 'current' / PLUGIN).read_text(), 'second')
         hook = self.config / 'plasma-workspace/env/elfvision.sh'
         self.assertTrue(hook.is_file())
+        self.assertIn('ExecStart=%h/.local/share/elfvision/plasma/current/libexec/elfvision/elfvision session-service',
+                      self.unit.read_text())
+        self.assertEqual(self.enabled.resolve(), self.unit)
         self.invoke('uninstall')
         self.assertFalse((self.install / 'current').exists())
         self.assertFalse(hook.exists())
+        self.assertFalse(self.unit.exists())
+        self.assertFalse(self.enabled.is_symlink())
         self.assertEqual(profile.read_text(), 'shared profile')
+
+    def test_preserves_custom_startup_unit(self):
+        self.unit.parent.mkdir(parents=True)
+        self.unit.write_text('custom unit')
+        installed = self.invoke('install', self.package('build', {PLUGIN: 'plugin', 'libexec/elfvision/elfvision': 'launch'}))
+        self.assertIn('existing Elfvision systemd unit', installed.stderr)
+        self.assertFalse(self.enabled.is_symlink())
+        self.invoke('uninstall')
+        self.assertEqual(self.unit.read_text(), 'custom unit')
+
+    def test_does_not_shadow_custom_unit_under_xdg_data_home(self):
+        custom = self.data / 'systemd/user/elfvision.service'
+        custom.parent.mkdir(parents=True)
+        custom.write_text('custom unit')
+        self.invoke('install', self.package('build', {PLUGIN: 'plugin', 'libexec/elfvision/elfvision': 'launch'}))
+        self.assertFalse(self.unit.exists())
+        self.assertEqual(custom.read_text(), 'custom unit')
 
 
 if __name__ == '__main__':

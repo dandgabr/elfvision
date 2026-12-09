@@ -101,7 +101,10 @@ in Plasma. You can also open GNOME Preferences using
 5. Select **Start Live monitor**. If Demo is running, choose the option to
    switch to Live. Open Elfvision from the panel and request a refresh.
 
-The service remains available for configuration after the monitor stops. Use
+Live monitoring starts at graphical login for an existing profile by default.
+Change **Start Live monitoring at login** in **Accounts** to control future
+logins. **Stop monitor** stops the current monitor and leaves the service
+available for configuration. Start Demo manually from **Accounts**. Use
 `elfvision configure-service` to start an idle service from a terminal, or
 `elfvision serve` and `elfvision --demo serve` to start a monitor. If the
 configuration service is already running, start collection from its settings.

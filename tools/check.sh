@@ -99,7 +99,7 @@ shell_loads() {
         return 0
     fi
     local out
-    if ! out="$(timeout 120 tools/headless-shell.sh 2>&1)"; then
+    if ! out="$(GAQ_TEST_LIVE_STARTUP=1 timeout 120 tools/headless-shell.sh 2>&1)"; then
         printf '%s\n' "$out" >&2
         return 1
     fi
@@ -115,7 +115,7 @@ synthetic_oauth() {
         skip "synthetic OAuth (oo7 backend unavailable)"
         return 0
     fi
-    GAQ_TEST_OO7=1 timeout 120 tools/headless-shell.sh \
+    GAQ_TEST_OO7=1 GAQ_TEST_MANUAL_SERVICE=1 timeout 120 tools/headless-shell.sh \
         tools/synthetic-oauth-probe.js 'wait-for:global.gaqSyntheticOAuth?.finished' \
         tools/synthetic-oauth-verify.js
 }

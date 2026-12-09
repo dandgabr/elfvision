@@ -58,6 +58,7 @@ before retrying an edit whose outcome is uncertain.
 | `profile` | Portable profile UUID, or null before creation or migration. |
 | `revision` | Nonnegative JSON safe integer scoped to this service owner. Initially zero for an idle service with no profile. |
 | `mode` | `"live"`, `"demo"`, or null when collection is stopped. |
+| `autoStartLive` | Boolean preference for the next graphical login. Older profiles default to true. Without a profile the service reports false. Older brokers omit this field. |
 | `connectors` | Ordered Live connectors. Each has `id`, `providerId` and `label` strings, a `paused` boolean, `credentialMode` (`extension` or `harness`), and `credentialState` (`credential_unbound`, `bound`, `borrowed`, or `transfer_pending`). |
 | `providers` | Available providers with string `id` and `name`, `auth` (`api-key` or `oauth-pkce`), and boolean `terms` indicating whether the provider has terms that require consent. |
 | `alertRules`, `terminalAlerts` | Alert rules and the boolean that controls publication of monitor alerts to terminal and desktop clients. See the `alerts` action for field types. |
@@ -101,6 +102,7 @@ connector edits. `monitor` has its own mode rules.
 | `appearance` | `value.colorScheme` is `system`, `light`, or `dark`. `value.clockFormat` is `system`, `12h`, or `24h`. |
 | `demo` | `value.scenario` is `steady`, `flaky`, or `drift`. Optional `value.connectors` replaces the connector list using `id`, `providerId` and `label` per entry. Optional `value.connected` and `value.order` replace their ID lists. Each list must contain distinct IDs in the resulting connector list. Omitted ID lists are filtered against that list. |
 | `monitor` | Explicit `mode` of `"live"`, `"demo"`, or null. Live requires a profile. Demo can start before one exists. |
+| `auto-start-live` | `value` must be a boolean and `mode` must be omitted. Requires a profile. The current monitor mode is preserved. |
 
 The Live and Demo lists each allow up to 32 connectors. Labels are limited to 64
 UTF-16 code units and exclude control and bidirectional formatting characters.

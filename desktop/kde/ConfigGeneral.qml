@@ -388,6 +388,17 @@ ConfigPresentation {
                 }
             }
 
+            Controls.CheckBox {
+                visible: page.profileAvailable && typeof page.config.autoStartLive === "boolean"
+                enabled: !page.client?.busy
+                checked: page.config.autoStartLive === true
+                text: i18n("Start Live monitoring at login")
+                nextCheckState: function() {
+                    page.client.apply({action: "auto-start-live", value: !checked})
+                    return checkState
+                }
+            }
+
             Controls.ToolButton {
                 id: demoSettings
                 checkable: true

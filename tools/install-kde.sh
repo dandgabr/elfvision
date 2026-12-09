@@ -13,7 +13,15 @@ esac
 (( EUID != 0 )) || { echo 'Run this installer as your desktop user.' >&2; exit 1; }
 command -v python3 >/dev/null || { echo 'Python 3 is required.' >&2; exit 1; }
 if [[ "$mode" == --uninstall ]]; then
+    owned_unit=$(python3 -I "$base/deploy-kde-install.py" owned-unit)
+    if [[ -n "$owned_unit" ]] && command -v systemctl >/dev/null &&
+        [[ $(systemctl --user show -p FragmentPath --value elfvision.service 2>/dev/null) == "$owned_unit" ]]; then
+        systemctl --user stop elfvision.service
+    fi
     python3 -I "$base/deploy-kde-install.py" uninstall
+    if command -v systemctl >/dev/null; then
+        systemctl --user daemon-reload 2>/dev/null || true
+    fi
     echo 'Removed the Plasma widget. Account settings and vault entries were kept. Log out and back in to unload the widget.'
     exit 0
 fi
@@ -62,4 +70,7 @@ fi
 cmake --build "$scratch/build" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 DESTDIR="$scratch/staged" cmake --install "$scratch/build"
 python3 -I "$base/deploy-kde-install.py" install "$scratch/staged$prefix"
+if command -v systemctl >/dev/null; then
+    systemctl --user daemon-reload 2>/dev/null || true
+fi
 echo 'Elfvision is installed. Log out and back in, then open Add Widgets and add Elfvision to your panel.'

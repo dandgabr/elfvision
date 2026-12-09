@@ -72,6 +72,8 @@ hold no account data.
 | `scheduler.unexpected` | error | `provider`, `errorName` | The scheduler hit an unexpected error |
 | `scheduler.listener_failed` | error | `errorName` | A snapshot listener threw |
 | `keyring.failed` | warn | `op`, `cause` | A keyring operation failed |
+| `monitor.retry_failed` | warn | – | A Live monitor recovery attempt failed |
+| `monitor.start_failed` | warn | – | The desktop monitor service could not start |
 | `oauth.refresh_failed` | warn | `provider`, `cause` | A token renewal failed |
 | `oauth.loopback_failed` | warn | `cause` | The local sign-in listener failed |
 | `oauth.browser_failed` | warn | `provider` | The browser could not be opened |

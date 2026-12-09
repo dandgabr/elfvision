@@ -244,11 +244,16 @@ tools/headless-shell.sh
 # --unsafe-mode). Scripts run in order, 1.5 seconds apart; sleep:20 waits that
 # many seconds, useful for the polling scenarios.
 tools/headless-shell.sh tools/demo-connectors-fixture.js open-popup.js sleep:20 screenshot.js
+
+# Seed a private profile and verify Live starts when the extension is enabled.
+GAQ_TEST_LIVE_STARTUP=1 tools/headless-shell.sh
 ```
 
 For an asynchronous private probe, `wait-for:EXPRESSION` polls its completion
 flag up to 60 times, with a one-second D-Bus call deadline and a half-second
 pause between attempts. Failure stops the owned shell and fails the check.
+Set `GAQ_TEST_MANUAL_SERVICE=1` for probes that start and stop their own
+configuration process, such as the provider-reporting probe.
 The resource matrix and multi-theme focus probe use this bounded completion wait
 after their initial delays. Strict result verifiers still check the resource
 combinations, keyboard-focus criteria and cleanup.
