@@ -7,7 +7,7 @@ import {exportViewOnlyPanel} from './lib/services/panelGuard.js';
 import {refreshPortableIdentity} from './lib/services/portableBus.js';
 import {watchPanelTelemetry} from './lib/services/panelTelemetry.js';
 import {sharedAppearanceChoice} from './lib/services/portableProfile.js';
-import {watchConfiguration} from './lib/prefs/configurationClient.js';
+import {startSessionService, watchConfiguration} from './lib/prefs/configurationClient.js';
 import {ThemeManager} from './lib/services/themeManager.js';
 import {ThemeTemplateSnapshot} from './lib/services/themeFiles.js';
 import GaqIndicator from './lib/ui/indicator.js';
@@ -32,7 +32,16 @@ export default class ElfvisionGnomeExtension extends Extension {
             this._notifier = new AlertNotifier({extension: this, settings: this._settings,
                 openPopup: () => this._indicator?.menu.open()});
             this._connectClient();
-            this._configuration = watchConfiguration(config => this._syncConfiguration(config));
+            this._serviceStartup = new Gio.Cancellable();
+            let attempted = false;
+            this._configuration = watchConfiguration(config => this._syncConfiguration(config), {
+                onAbsent: () => {
+                    if (attempted)
+                        return;
+                    attempted = true;
+                    void startSessionService(this.path, this._serviceStartup);
+                },
+            });
         } catch (error) {
             this.disable();
             throw error;
@@ -114,6 +123,8 @@ export default class ElfvisionGnomeExtension extends Extension {
     }
 
     disable() {
+        this._serviceStartup?.cancel();
+        this._serviceStartup = null;
         this._configuration?.close();
         this._configuration = null;
         this._configurationState = null;

@@ -1716,6 +1716,9 @@ msgstr ""
 msgid "Profile ready"
 msgstr ""
 
+msgid "Start Live monitoring at login"
+msgstr ""
+
 #: lib/prefs/configuration.js:397
 msgid "Switch to Demo"
 msgstr ""

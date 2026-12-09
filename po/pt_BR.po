@@ -1841,6 +1841,9 @@ msgstr "Migrar"
 msgid "Profile ready"
 msgstr "Perfil pronto"
 
+msgid "Start Live monitoring at login"
+msgstr "Iniciar monitoração Live ao entrar"
+
 #: lib/prefs/configuration.js:397
 msgid "Switch to Demo"
 msgstr "Mudar para a demonstração"

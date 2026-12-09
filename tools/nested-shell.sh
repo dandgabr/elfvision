@@ -116,6 +116,13 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     done
     [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] || { cat "$WORK/pipewire.log" >&2; exit 1; }
     wireplumber --profile=policy >"$WORK/wireplumber.log" 2>&1 &
+    # These Demo fixtures explicitly manage the isolated broker.
+    if [ "$OPEN_PREFS" = --demo-service ] || [ "$OPEN_PREFS" = --check-demo ]; then
+        mkdir -p "$WORK/bin"
+        printf "%s\n" "#!/bin/sh" "if [ \"\$2\" = show ]; then echo loaded; exit 0; fi" "exit 1" >"$WORK/bin/systemctl"
+        chmod +x "$WORK/bin/systemctl"
+        export PATH="$WORK/bin:$PATH"
+    fi
     gnome-shell --devkit --devkit-args="--monitor-size=$GAQ_DEVKIT_SIZE" --wayland --unsafe-mode >"$WORK/shell.log" 2>&1 &
     shell=$!
     for _ in $(seq 1 60); do

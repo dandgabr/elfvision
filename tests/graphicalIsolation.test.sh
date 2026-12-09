@@ -60,7 +60,7 @@ assert 'if [ -z "${SKIP_ENABLE:-}" ] &&' in headless
 assert 'verdict="$(gdbus call' in headless
 assert 'info="$(gdbus call' in headless and ')" || exit 1' in headless
 assert '--dest org.gnome.Shell --object-path /org/gnome/Shell' in headless
-assert 'if ! out="$(timeout 120 tools/headless-shell.sh 2>&1)"' in Path('tools/check.sh').read_text()
+assert 'if ! out="$(GAQ_TEST_LIVE_STARTUP=1 timeout 120 tools/headless-shell.sh 2>&1)"' in Path('tools/check.sh').read_text()
 for path in ['tools/demo-connectors-fixture.js', 'tools/connector-refresh-probe.js', 'tools/popup-evolution-probe.js', 'tools/popup-presentation-probe.js']:
     assert "'keyfile'" in Path(path).read_text(), path
 probe = Path('tools/synthetic-oauth-probe.js').read_text()

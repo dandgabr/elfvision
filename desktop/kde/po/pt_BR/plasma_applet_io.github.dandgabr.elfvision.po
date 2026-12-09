@@ -1123,3 +1123,6 @@ msgstr[1] "▲ %1 contas precisam de atenção"
 
 msgid "▲ Near the limit. ! Critical quota or connection problem. +N counts active accounts outside the indicator. Percentages show quota used."
 msgstr "▲ Perto do limite. ! Cota crítica ou problema de conexão. +N conta as contas ativas fora do indicador. As porcentagens mostram a cota usada."
+
+msgid "Start Live monitoring at login"
+msgstr "Iniciar monitoração Live ao entrar"

@@ -11,6 +11,9 @@
 # extension. The optional scripts are evaluated, in order, one second apart, inside the shell through
 # org.gnome.Shell.Eval (enabled by --unsafe-mode); their results are printed.
 # Set SKIP_ENABLE=1 to boot without enabling the extension (a baseline for the log).
+# Set GAQ_TEST_MANUAL_SERVICE=1 for probes that manage their own service lifecycle.
+# Set GAQ_TEST_LIVE_STARTUP=1 to seed a Live profile and verify automatic startup.
+# Set GAQ_TEST_EXTENSION_ZIP to verify a built ZIP instead of the source tree.
 # Set LOG to export the private shell log after the session exits.
 set -euo pipefail
 
@@ -34,7 +37,26 @@ trap 'cleanup_private_session "$work"' EXIT
 mkdir -p "$work/data/gnome-shell/extensions" "$work/config" "$work/cache" "$work/state"
 mkdir -m 700 "$work/runtime"
 dbus-uuidgen > "$work/machine-id"
-ln -s "$root" "$work/data/gnome-shell/extensions/$uuid"
+if [[ -n ${GAQ_TEST_EXTENSION_ZIP:-} ]]; then
+    unzip -q "$GAQ_TEST_EXTENSION_ZIP" -d "$work/data/gnome-shell/extensions/$uuid"
+else
+    ln -s "$root" "$work/data/gnome-shell/extensions/$uuid"
+fi
+test_path=/usr/bin:/bin
+if [[ ${GAQ_TEST_MANUAL_SERVICE:-0} == 1 ]]; then
+    mkdir -p "$work/bin"
+    cat >"$work/bin/systemctl" <<'SH'
+#!/bin/sh
+# The test owns the configuration service lifecycle.
+if [ "$2" = show ]; then
+    printf '%s\n' loaded
+    exit 0
+fi
+exit 1
+SH
+    chmod +x "$work/bin/systemctl"
+    test_path="$work/bin:$test_path"
+fi
 
 # Keep data, config, cache and runtime away from the real session.
 mkdir -m 700 "$work/home"
@@ -70,7 +92,7 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     --ro-bind "$work/machine-id" /etc/machine-id --ro-bind "$work/machine-id" /var/lib/dbus/machine-id \
     --ro-bind "$root" "$root" --bind "$work" "$work" \
     --chdir "$root" \
-    env -i PATH=/usr/bin:/bin HOME="$HOME" XDG_DATA_HOME="$XDG_DATA_HOME" \
+    env -i PATH="$test_path" HOME="$HOME" XDG_DATA_HOME="$XDG_DATA_HOME" \
     XDG_CONFIG_HOME="$XDG_CONFIG_HOME" XDG_CACHE_HOME="$XDG_CACHE_HOME" \
     XDG_STATE_HOME="$XDG_STATE_HOME" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
     GIO_USE_VFS=local GSETTINGS_BACKEND=keyfile GTK_A11Y=none \
@@ -79,6 +101,7 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     GAQ_RESOURCE_MATRIX_ONLY="${GAQ_RESOURCE_MATRIX_ONLY:-0}" GAQ_CAPTURE_SCHEME="${GAQ_CAPTURE_SCHEME:-}" \
     GAQ_CAPTURE_THEME="${GAQ_CAPTURE_THEME:-}" GAQ_CAPTURE_OFFSET="${GAQ_CAPTURE_OFFSET:-}" GAQ_EFFECTS_SCHEME="${GAQ_EFFECTS_SCHEME:-}" \
     ROOT_FOR_BUS="$ROOT_FOR_BUS" SKIP_ENABLE="$SKIP_ENABLE" GAQ_TEST_OO7="${GAQ_TEST_OO7:-0}" \
+    GAQ_TEST_LIVE_STARTUP="${GAQ_TEST_LIVE_STARTUP:-0}" \
     __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json \
     dbus-run-session --config-file="$root/tools/$([[ ${GAQ_TEST_OO7:-0} == 1 ]] && echo synthetic-secrets-session.conf || echo no-secrets-session.conf)" -- bash -c '
     set -euo pipefail
@@ -139,9 +162,39 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
             --method org.gnome.Shell.Extensions.ListExtensions >/dev/null 2>&1 && break
     done
     if [ -z "${SKIP_ENABLE:-}" ]; then
+        if [ "$GAQ_TEST_LIVE_STARTUP" = 1 ]; then
+            connector=$("$ROOT/elfvision" add command-code)
+            if [ "$GAQ_TEST_OO7" = 1 ]; then
+                printf "%s\n" synthetic-session-key | "$ROOT/elfvision" key "$connector" --stdin >/dev/null
+            fi
+        fi
         enabled="$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
             --method org.gnome.Shell.Extensions.EnableExtension "$UUID")"
         [ "$enabled" = "(true,)" ] || { echo "EnableExtension failed: $enabled" >&2; exit 1; }
+        if [ "$GAQ_TEST_LIVE_STARTUP" = 1 ]; then
+            active=false
+            for _ in $(seq 1 60); do
+                if gdbus call --session --timeout 2 --dest io.github.dandgabr.Elfvision.Config1 \
+                    --object-path /io/github/dandgabr/Elfvision/Config1 \
+                    --method io.github.dandgabr.Elfvision.Config1.GetConfiguration 2>/dev/null |
+                    grep -q "\"mode\":\"live\""; then
+                    active=true
+                    break
+                fi
+                sleep .25
+            done
+            [ "$active" = true ] || { cat "$LOGFILE" >&2; exit 1; }
+            echo "PASS GNOME started Live from a saved profile without opening Preferences"
+            if [ "$GAQ_TEST_OO7" = 1 ]; then
+                "$ROOT/elfvision" watch --once | python3 -c "
+import json, sys
+snapshot = json.load(sys.stdin)
+assert snapshot[\"mode\"] == \"live\"
+assert len(snapshot[\"connectors\"]) == 1 and \"credentialState\" not in snapshot[\"connectors\"][0]
+"
+                echo "PASS Live reused the isolated vault binding automatically"
+            fi
+        fi
     fi
     sleep 2
     # Keep demo selected after enable as well.

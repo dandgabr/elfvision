@@ -4,21 +4,43 @@ import json
 import select
 import subprocess
 import time
+from contextlib import contextmanager
 
 NAME = "io.github.dandgabr.Elfvision.Config1"
 PATH = "/io/github/dandgabr/Elfvision/Config1"
 
 
-def config(method, *args):
+def config(method, *args, quiet=False):
     output = subprocess.check_output(
         ["gdbus", "call", "--session", "--dest", NAME, "--object-path", PATH,
          "--method", f"{NAME}.{method}", *args], text=True, timeout=8,
+        stderr=subprocess.DEVNULL if quiet else None,
     )
     return json.loads(ast.literal_eval(output.strip())[0])
 
 
 def apply(revision, action, **request):
     return config("ApplyChanges", json.dumps(dict(request, revision=revision, action=action)))
+
+
+@contextmanager
+def session_service():
+    with subprocess.Popen(["./elfvision", "session-service"], stdout=subprocess.DEVNULL) as host:
+        try:
+            deadline = time.monotonic() + 6
+            while True:
+                try:
+                    yield_config = config("GetConfiguration", quiet=True)
+                    break
+                except subprocess.CalledProcessError:
+                    if host.poll() is not None or time.monotonic() >= deadline:
+                        raise AssertionError("session-service failed to start") from None
+                    time.sleep(.03)
+            yield yield_config
+        finally:
+            if host.poll() is None:
+                host.terminate()
+            assert host.wait(timeout=8) == 0
 
 
 def wait_line(stream, pattern):
@@ -32,6 +54,9 @@ def wait_line(stream, pattern):
                 return line
     raise AssertionError(f"Missing D-Bus notification: {pattern!r}")
 
+
+with session_service() as empty:
+    assert empty["profile"] is None and empty["mode"] is None
 
 with subprocess.Popen(["./elfvision", "configure-service"], stdout=subprocess.DEVNULL,
                       stderr=subprocess.PIPE, text=True) as host:
@@ -111,4 +136,18 @@ with subprocess.Popen(["./elfvision", "configure-service"], stdout=subprocess.DE
     finally:
         host.terminate()
         host.wait(timeout=8)
-print("PASS Configuration v1 and monitoring lifecycle on an isolated bus")
+with session_service() as live:
+    assert live["mode"] == "live" and live["autoStartLive"] is True
+    rival = subprocess.run(["./elfvision", "session-service"], capture_output=True, timeout=6)
+    assert rival.returncode == 0
+    changed = apply(live["revision"], "auto-start-live", value=False)
+    assert changed["autoStartLive"] is False and changed["mode"] == "live"
+    assert apply(changed["revision"], "auto-start-live", value="false")["error"] == "invalid_input"
+    assert apply(changed["revision"], "monitor", mode=None)["mode"] is None
+    time.sleep(1.2)
+    assert config("GetConfiguration")["mode"] is None
+
+with session_service() as disabled:
+    assert disabled["mode"] is None and disabled["autoStartLive"] is False
+
+print("PASS Configuration v1, monitor lifecycle and Live session startup on an isolated bus")

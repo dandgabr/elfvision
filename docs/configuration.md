@@ -65,6 +65,10 @@ with configuration by connector ID so account renames do not change identities.
 
 Live bindings point to specific Secret Service items. The profile contains
 references and transfer state. The vault contains account keys and tokens.
+If the vault changes an item path after reconnecting, Live can resolve the
+stored binding marker again when it identifies a single item in the original
+collection. A locked or unavailable vault is retried without prompting for a
+new binding.
 Key replacement and deletion use the existing disconnect coordination and
 rotation journal. Bulk removal iterates the configured connectors and can
 partially succeed. Recovery enumerates Elfvision identity metadata and restores

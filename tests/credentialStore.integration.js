@@ -25,9 +25,19 @@ for (const reference of [{...initial.reference, bindingId: undefined, owner: ':1
         assertEqual(error.code, 'binding_changed');
     }
 }
-assertEqual((await store.read(address, {...initial.reference, owner: ':1.9999', busId: 'unrelated'})).value, initial.value);
+const previousSession = {...initial.reference, owner: ':1.9999', busId: 'unrelated'};
+assertEqual((await store.read(address, previousSession)).value, initial.value);
+const renumbered = {...previousSession, item: `${initial.reference.collection}/old_item_path`};
+assertEqual(await store.read(address, renumbered), initial);
+assertEqual(await store.read(address, {...initial.reference, item: renumbered.item}), null);
+try {
+    await store.read(address, {...renumbered, collection: `${initial.reference.collection}_other`});
+    throw new Error('binding unexpectedly resolved in another collection');
+} catch (error) {
+    assertEqual(error.code, 'binding_changed');
+}
 assertEqual(await store.replace(address, initial.reference, 'wrong', 'should-not-write'), false);
-assertEqual(await store.replace(address, initial.reference, initial.value, 'synthetic-key-next'), true);
+assertEqual(await store.replace(address, renumbered, initial.value, 'synthetic-key-next'), true);
 assertEqual((await store.read(address, initial.reference)).value, 'synthetic-key-next');
 
 const contents = Secret.Value.new('synthetic-conflict', -1, 'text/plain');
