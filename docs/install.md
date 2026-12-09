@@ -105,6 +105,11 @@ added for its plugin path so Plasma loads the packaged widget.
   out and back in to load the updated code, then start the monitor again. The
   existing profile and vault bindings are reused.
 
+OpenRouter and Cursor are unavailable in this version. Existing records and vault
+bindings stay in the profile and do not count against the active connector
+limit. If you may downgrade, keep a copy of the profile from before upgrading.
+Older builds cannot load a profile with more than 32 total connectors per mode.
+
 ## Uninstall
 
 Stop collection from account settings first. Remove the Plasma widget from

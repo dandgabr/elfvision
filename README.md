@@ -124,15 +124,12 @@ Missing limits never become a made-up percentage or balance.
 | **Codex** | OAuth 2 with PKCE | Subscription rate-limit windows, reset times and plan |
 | **Claude** | OAuth 2 with PKCE | Subscription five-hour and seven-day usage |
 | **Antigravity** | Google OAuth 2 with PKCE | Gemini and shared Claude/GPT subscription pools |
-| **OpenAI API** | Organization Admin API key | Current UTC-month organization costs; configured monthly spending limit when available |
-| **Anthropic API** | Organization Admin API key | Current UTC-month organization costs; no assumed balance or limit |
-| **Cursor** | Team Admin API key | Team aggregate spending; hourly polling, no personal subscription quota |
-| **OpenRouter** | API key | Remaining key allowance, or account credits with a management key; unlimited keys show spending |
+| **OpenAI API** | Organization Admin API key | Current UTC-month organization costs and the amount left within a configured monthly spending limit, when available |
+| **Anthropic API** | Claude Console Admin API key or Claude Enterprise Analytics API key | Current UTC-month organization costs through the Usage and Cost Analytics API |
 
 The provider selector identifies API keys and OAuth 2 with icons and text.
 Gemini and Z.ai are deferred to future versions.
-OpenAI and Anthropic administrative keys require organization permissions; ordinary
-inference keys cannot access these reports. Cursor requires a team administrator.
+OpenAI and Anthropic require organization-level reporting credentials.
 See [provider endpoints and limitations](docs/providers.md) for exact APIs and
 primary sources. Synthetic tests cover all supported reporting contracts; no
 successful real-account round trip has been recorded for these additions.

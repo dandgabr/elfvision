@@ -33,7 +33,7 @@ plasma_add_applet(io.github.dandgabr.elfvision
 target_link_libraries(io.github.dandgabr.elfvision PRIVATE elfvision-panel-client Qt6::Quick
     KF6::CoreAddons KF6::ConfigCore KF6::I18n KF6::Notifications KF6::WindowSystem Plasma::Plasma)
 set(elfvision_provider_icons)
-foreach(provider IN ITEMS antigravity anthropic-api claude codex command-code cursor openai-api openrouter)
+foreach(provider IN ITEMS antigravity anthropic-api claude codex command-code openai-api)
     list(APPEND elfvision_provider_icons "${CMAKE_CURRENT_SOURCE_DIR}/../../icons/${provider}-symbolic.svg")
 endforeach()
 ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES ${elfvision_provider_icons} PATH icons)

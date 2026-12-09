@@ -73,6 +73,55 @@ test('portable profile: legacy panel discovery returns only identity and display
     assertEqual(await profile.loadPanelMetadata(), {id, connectors: [{id: 'codex', label: 'Work'}]});
 });
 
+test('portable profile: retired providers stay hidden while edits preserve their saved rows and bindings', async () => {
+    const directory = tmpDir();
+    const id = '00000000-0000-4000-8000-000000000000';
+    const file = Gio.File.new_for_path(`${directory}/profile.json`);
+    const connectors = ['codex', 'cursor', 'openrouter'].map(providerId => ({id: providerId, providerId, label: '', username: ''}));
+    const binding = {backend: 'secret-service', collection: '/vault', item: '/vault/key',
+        busId: '0123456789abcdef0123456789abcdef', owner: ':1.4'};
+    file.replace_contents(JSON.stringify({version: 1, id, revision: 3, migration: 'gnome',
+        connectors, paused: ['cursor'], terms: [], order: ['openrouter', 'codex'],
+        bindings: {cursor: binding},
+        demo: {connectors, connected: ['openrouter', 'codex'], order: ['cursor'], scenario: 'steady'}}),
+    null, false, Gio.FileCreateFlags.PRIVATE, null);
+
+    const profile = openPortableProfile(directory);
+    const config = await profile.load();
+    assertEqual(config.connectors.map(entry => entry.id), ['codex']);
+    assertEqual(config.demo.connectors.map(entry => entry.id), ['codex']);
+    assertEqual(config.demo.connected, ['codex']);
+    assertEqual((await profile.loadPanelMetadata()).connectors, [{id: 'codex', label: ''}]);
+    assertTrue(!Object.hasOwn(config.bindings, 'cursor'));
+    await applyConfiguration(profile, {revision: 3, action: 'rename', connector: 'codex', label: 'Work'},
+        {ensureLegacyInactive: async () => {}});
+    const raw = JSON.parse(new TextDecoder().decode(file.load_contents(null)[1]));
+    assertEqual(raw.connectors.filter(entry => entry.id !== 'codex'), connectors.slice(1));
+    assertEqual(raw.bindings.cursor, binding);
+    assertTrue(raw.paused.includes('cursor') && raw.order.includes('openrouter'));
+    assertTrue(raw.demo.connected.includes('openrouter') && raw.demo.order.includes('cursor'));
+});
+
+test('portable profile: 32 retired accounts do not consume active connector capacity', async () => {
+    const directory = tmpDir();
+    const file = Gio.File.new_for_path(`${directory}/profile.json`);
+    const retired = Array.from({length: 32}, (_, index) => ({
+        id: `cursor--12345678-1234-4234-8234-${index.toString().padStart(12, '0')}`,
+        providerId: 'cursor', label: '', username: '',
+    }));
+    file.replace_contents(JSON.stringify({version: 1, id: '00000000-0000-4000-8000-000000000000',
+        revision: 3, migration: 'new', connectors: retired, paused: [], terms: [], order: [],
+        demo: {configured: true, connectors: [], connected: [], order: [], scenario: 'steady'}}),
+    null, false, Gio.FileCreateFlags.PRIVATE, null);
+    const profile = openPortableProfile(directory);
+    assertEqual((await profile.load()).connectors, []);
+    const configuration = await applyConfiguration(profile, {revision: 3, action: 'add', provider: 'codex'},
+        {ensureLegacyInactive: async () => {}});
+    assertEqual(configuration.connectors.map(entry => entry.providerId), ['codex']);
+    const saved = JSON.parse(new TextDecoder().decode(file.load_contents(null)[1]));
+    assertEqual(saved.connectors.slice(1), retired);
+});
+
 test('portable alert settings use the profile lock and preserve unrelated rules', async () => {
     const directory = tmpDir();
     const profile = openPortableProfile(directory);

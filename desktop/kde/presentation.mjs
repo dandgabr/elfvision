@@ -23,6 +23,7 @@ export function accountRows(config, demo, readings, online, now = Date.now()) {
             label: account.label || providers.get(account.providerId) || account.providerId || account.id,
             state: paused ? 'paused' : reading?.state || (credentialState ? 'auth_required' : 'pending'),
             credentialState: paused ? '' : credentialState,
+            reason: paused ? '' : reading?.reason ?? '',
             freshness: expired ? 'expired' : reading?.freshness === 'fresh' && !online ? 'stale' : reading?.freshness || '',
             fetchedAt: reading?.fetchedAt ?? '',
             metrics: expired ? [] : Array.from(reading?.metrics ?? []),

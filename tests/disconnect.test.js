@@ -1,4 +1,7 @@
-import {assertTrue, test} from './harness.js';
+import Gio from 'gi://Gio';
+import {assertTrue, test, tmpDir} from './harness.js';
+import {RETIRED_PROVIDER_IDS, LIVE_PROVIDER_IDS} from '../lib/core/providerRegistry.js';
+import {createFileOnlyDisconnectFacade} from '../lib/services/disconnectGate.js';
 
 test('disconnect: durable cross-process gate is available', async () => {
     let module;
@@ -10,6 +13,28 @@ import GLib from 'gi://GLib';
 import {assertEqual, flush} from './harness.js';
 import {createDisconnectGate} from '../lib/core/disconnect.js';
 import {decodeSecret, encodeSecret} from '../lib/oauth/secret.js';
+
+test('disconnect: a previous retired-provider transaction does not block supported credentials at boot', async () => {
+    const directory = tmpDir();
+    const target = {id: 'cursor--12345678-1234-4234-8234-123456789abc', provider: 'cursor', kind: 'api-key'};
+    const credentials = Object.fromEntries([...LIVE_PROVIDER_IDS, ...RETIRED_PROVIDER_IDS]
+        .map(id => [id, {'api-key': id === target.provider ? 'absent' : 'preserved', 'oauth-token': 'preserved'}]));
+    const file = Gio.File.new_for_path(`${directory}/disconnect.json`);
+    file.replace_contents(JSON.stringify({version: 1, epoch: 'previous-epoch', participants: {}, leases: {},
+        blockedProviders: [], legacyBoot: null,
+        transaction: {id: 'previous', epoch: 'previous-epoch', phase: 'complete', target, credentials,
+            coordinator: {id: 'previous-owner', boot: 'previous-boot'}, files: {snapshots: 'pruned', alerts: 'pruned'},
+            status: 'cleared', problem: null}}), null, false, Gio.FileCreateFlags.PRIVATE, null);
+    const gate = createFileOnlyDisconnectFacade(directory);
+    try {
+        await gate.ready();
+        const ticket = await gate.capture('codex');
+        await gate.assertCurrent(ticket);
+        assertEqual(gate.snapshot().transaction.target, target);
+    } finally {
+        await gate.close();
+    }
+});
 
 const delay = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { resolve(); return GLib.SOURCE_REMOVE; }));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return {promise, resolve}; };

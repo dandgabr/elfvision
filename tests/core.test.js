@@ -155,7 +155,9 @@ test('bar view: pool provider names the pool and the window', () => {
 });
 
 test('bar view: money provider shows the balance', () => {
-    const view = barView(byId(demoSnapshots(NOW, {includeApi: true}), 'openrouter'), {locale: 'en'});
+    const snapshot = {...byId(demo(), 'command-code'),
+        metrics: [{kind: 'money', id: 'balance', balance: 7.8, currency: 'USD'}]};
+    const view = barView(snapshot, {locale: 'en'});
     assertEqual([view.number, view.showPercent, view.suffix], ['$7.80', false, '']);
 });
 
@@ -189,9 +191,10 @@ test('card view: a single-window pool puts its name on the detail row', () => {
 });
 
 test('card view: money card', () => {
-    const view = cardView(byId(demoSnapshots(NOW, {includeApi: true}), 'openrouter'), {nowMs: NOW, locale: 'en'});
-    assertEqual([view.heroText, view.heroSmall, view.money.spentText, view.money.ofText],
-        ['$7.80', 'Key allowance left', '$7.80', '']);
+    const snapshot = {...byId(demo(), 'command-code'),
+        metrics: [{kind: 'money', id: 'balance', balance: 7.8, currency: 'USD'}]};
+    const view = cardView(snapshot, {nowMs: NOW, locale: 'en'});
+    assertEqual([view.heroText, view.money.spentText, view.money.ofText], ['$7.80', '$7.80', '']);
 });
 
 test('summary and updated text', () => {

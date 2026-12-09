@@ -32,6 +32,9 @@
           "id": { "type": "string", "minLength": 1 },
           "providerId": { "type": "string", "minLength": 1 },
           "state": { "type": "string", "minLength": 1 },
+          "reason": {
+            "enum": ["no_key", "rejected", "keyring", "expired", "refused", "no_config", "reporting_permission"]
+          },
           "credentialState": {
             "enum": ["locked", "credential_missing", "credential_unbound", "unreadable", "unavailable", "ambiguous", "transfer_pending"]
           },
