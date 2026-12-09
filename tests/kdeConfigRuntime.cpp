@@ -10,7 +10,10 @@
 #include <QAction>
 #include <QColor>
 #include <QDir>
+#include <QFile>
 #include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QJSValue>
 #include <QQmlProperty>
 #include <QQuickItem>
@@ -425,6 +428,44 @@ private Q_SLOTS:
         QTRY_VERIFY((row = accountRow(page, liveId)));
         QVERIFY(textItem(row, u"Connect"_s));
         QVERIFY(textItem(row, u"Credential needed"_s));
+
+        press(namedItem(row, u"Account actions"_s));
+        QTRY_VERIFY(textItem(overlayRoot, u"Enter OAuth client details…"_s));
+        press(textItem(overlayRoot, u"Enter OAuth client details…"_s), Qt::Key_Return);
+        QQuickItem *oauthId = nullptr;
+        QTRY_VERIFY((oauthId = objectItem(page, u"elfvisionOAuthClientId"_s)));
+        auto *oauthSecret = objectItem(page, u"elfvisionOAuthClientSecret"_s);
+        QVERIFY(oauthSecret);
+        QVERIFY(oauthId->setProperty("text", u"synthetic-client"_s));
+        QVERIFY(oauthSecret->setProperty("text", u"synthetic-secret"_s));
+        QQuickItem *submit = nullptr;
+        QTRY_VERIFY((submit = objectItem(page, u"elfvisionSubmitCredential"_s)) && submit->isEnabled());
+        press(submit);
+        const auto clientSaved = u"OAuth client saved. Connect the account in your browser to sign in."_s;
+        QTRY_VERIFY(textItem(page, clientSaved));
+        const auto savedCodexClient = [] {
+            QFile config(qEnvironmentVariable("XDG_CONFIG_HOME") + u"/gnome-ai-quota/providers.local.json"_s);
+            if (!config.open(QIODevice::ReadOnly))
+                return QJsonObject{};
+            return QJsonDocument::fromJson(config.readAll()).object().value(u"providers"_s).toObject()
+                .value(u"codex"_s).toObject();
+        };
+        QVERIFY(savedCodexClient().value(u"clientId"_s).toString() == u"synthetic-client");
+        QVERIFY(savedCodexClient().contains(u"clientSecret"_s));
+
+        QTRY_VERIFY((row = accountRow(page, liveId)));
+        press(namedItem(row, u"Account actions"_s));
+        QTRY_VERIFY(textItem(overlayRoot, u"Import OAuth client from local tool…"_s));
+        press(textItem(overlayRoot, u"Import OAuth client from local tool…"_s), Qt::Key_Return);
+        QQuickItem *oauthImport = nullptr;
+        QTRY_VERIFY((oauthImport = findItem(overlayRoot, [](auto *item) {
+            return item->property("text").toString().startsWith(u"Import the OAuth client ID and any available client secret"_s);
+        })));
+        click(textItem(oauthImport->parentItem(), u"OK"_s));
+        QTRY_VERIFY(textItem(page, clientSaved));
+        QTRY_VERIFY(savedCodexClient().value(u"clientId"_s).toString() == u"app_Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8");
+        QVERIFY(!savedCodexClient().contains(u"clientSecret"_s));
+
         press(namedItem(row, u"Account actions"_s));
         QTRY_VERIFY(textItem(overlayRoot, u"Use read-only tool credential"_s));
         press(textItem(overlayRoot, u"Use read-only tool credential"_s), Qt::Key_Return);

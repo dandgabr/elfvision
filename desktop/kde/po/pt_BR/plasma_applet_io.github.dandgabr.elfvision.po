@@ -207,6 +207,9 @@ msgstr "Escolher cartões"
 msgid "Choose cards…"
 msgstr "Escolher cartões…"
 
+msgid "Choose the vault containing the credential Elfvision previously saved for this account. To use the local tool’s sign-in, choose the read-only option in the account menu."
+msgstr "Escolha o cofre onde o Elfvision salvou a credencial desta conta. Para aproveitar a sessão da ferramenta local, escolha a opção somente leitura no menu da conta."
+
 msgid "Choose vault"
 msgstr "Escolher cofre"
 
@@ -254,6 +257,9 @@ msgstr "Conectando ao serviço de configuração…"
 
 msgid "Connection alerts"
 msgstr "Alertas de conexão"
+
+msgid "Could not import the OAuth client from the local tool. Enter the client details manually or use the tool’s existing sign-in."
+msgstr "Não foi possível importar o cliente OAuth da ferramenta local. Informe os dados manualmente ou aproveite a sessão da ferramenta."
 
 msgid "Could not open the provider sign-in page."
 msgstr "Não foi possível abrir a página de login do provedor."
@@ -393,6 +399,12 @@ msgstr "Ativar"
 msgid "Enabled"
 msgstr "Ativado"
 
+msgid "Enter OAuth client details…"
+msgstr "Configurar cliente OAuth…"
+
+msgid "Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field."
+msgstr "Informe os dados do aplicativo OAuth deste provedor. Para opções avançadas, cole o JSON do cliente OAuth no campo de ID."
+
 msgid "Enter the requested credential."
 msgstr "Informe a credencial solicitada."
 
@@ -435,11 +447,20 @@ msgstr "Ajuda e restauração"
 msgid "Hide quota details"
 msgstr "Ocultar detalhes de cota"
 
+msgid "If required by the provider"
+msgstr "Se exigido pelo provedor"
+
 msgid "Import GNOME profile"
 msgstr "Importar perfil do GNOME"
 
+msgid "Import OAuth client from local tool…"
+msgstr "Importar cliente OAuth da ferramenta local…"
+
 msgid "Import settings from the existing GNOME profile into a new local profile?"
 msgstr "Importar as configurações do GNOME para um novo perfil local?"
+
+msgid "Import the OAuth client ID and any available client secret from the installed %1 tool? This replaces the client settings for this provider. Existing Elfvision accounts from this provider may need to sign in again."
+msgstr "Importar o ID e o segredo do cliente OAuth, quando disponível, da ferramenta %1 instalada? Isso substitui as configurações do cliente deste provedor. Talvez seja preciso entrar novamente nas contas deste provedor que já usam o Elfvision."
 
 msgid "Imported %1 Live account."
 msgid_plural "Imported %1 Live accounts."
@@ -517,9 +538,6 @@ msgstr "Tema local"
 
 msgid "Long"
 msgstr "Longo"
-
-msgid "Look for Elfvision account records in available vaults and recover missing accounts?"
-msgstr "Procurar registros do Elfvision nos cofres disponíveis e recuperar contas ausentes?"
 
 msgid "Manage account"
 msgstr "Gerenciar conta"
@@ -608,14 +626,23 @@ msgstr "Nenhuma conta para monitorar"
 msgid "No demo accounts"
 msgstr "Nenhuma conta de demonstração"
 
+msgid "No matching OAuth client was found in the installed tool. Enter the client details manually or use the tool’s existing sign-in."
+msgstr "Nenhum cliente OAuth compatível foi encontrado na ferramenta instalada. Informe os dados manualmente ou aproveite a sessão da ferramenta."
+
 msgid "No vaults are available."
 msgstr "Nenhum cofre disponível."
 
 msgid "None"
 msgstr "Nenhum"
 
-msgid "OAuth client ID or JSON"
-msgstr "ID ou JSON do cliente OAuth"
+msgid "OAuth client ID"
+msgstr "ID do cliente OAuth"
+
+msgid "OAuth client saved. Connect the account in your browser to sign in."
+msgstr "Cliente OAuth salvo. Conecte a conta pelo navegador para entrar."
+
+msgid "OAuth client secret"
+msgstr "Segredo do cliente OAuth"
 
 msgid "Off"
 msgstr "Desligado"
@@ -780,6 +807,9 @@ msgid_plural "Resets in %1 minutes"
 msgstr[0] "Renova em %1 minuto"
 msgstr[1] "Renova em %1 minutos"
 
+msgid "Restore missing accounts from saved Elfvision records? After restoring an account, use Link existing vault credential to reconnect it."
+msgstr "Restaurar contas ausentes a partir dos registros salvos pelo Elfvision? Após restaurar uma conta, use Vincular credencial existente do cofre para reconectá-la."
+
 msgid "Restore presentation"
 msgstr "Restaurar apresentação"
 
@@ -810,14 +840,14 @@ msgstr "Sessão"
 msgid "Set API key"
 msgstr "Definir chave de API"
 
-msgid "Set OAuth client"
-msgstr "Configurar cliente OAuth"
-
 msgid "Set the OAuth client for this provider before connecting."
 msgstr "Configure o cliente OAuth deste provedor antes de conectar."
 
 msgid "Set up accounts"
 msgstr "Configurar contas"
+
+msgid "Several saved entries match this account. Select the vault that contains the correct Elfvision entry."
+msgstr "Há várias credenciais salvas para esta conta. Selecione o cofre que contém a entrada correta do Elfvision."
 
 msgid "Shared preferences"
 msgstr "Preferências compartilhadas"
@@ -888,8 +918,14 @@ msgstr "O formato da chave de API é inválido."
 msgid "The GNOME configuration schema is unavailable. Install the Elfvision GNOME extension or create a local profile."
 msgstr "A configuração do GNOME está indisponível. Instale a extensão Elfvision para GNOME ou crie um perfil local."
 
+msgid "The OAuth client configuration file could not be read securely."
+msgstr "Não foi possível ler com segurança o arquivo de configuração do cliente OAuth."
+
 msgid "The configuration changed. Review the latest settings and try again."
 msgstr "A configuração mudou. Confira os ajustes atuais e tente novamente."
+
+msgid "The credential vault is unavailable. Open your password manager and try again."
+msgstr "O cofre de credenciais está indisponível. Abra o gerenciador de senhas e tente novamente."
 
 msgid "The local configuration service is incompatible."
 msgstr "O serviço de configuração local é incompatível."
@@ -899,6 +935,9 @@ msgstr "O serviço de configuração local está parado."
 
 msgid "The selected theme is unavailable. Plasma’s system theme is in use."
 msgstr "O tema selecionado está indisponível. O tema do sistema do Plasma está em uso."
+
+msgid "The selected vault has no saved Elfvision credential for this account. Try another vault or reconnect the account."
+msgstr "O cofre selecionado não tem uma credencial do Elfvision para esta conta. Tente outro cofre ou conecte a conta novamente."
 
 msgid "The service could not complete the request (%1)."
 msgstr "O serviço não concluiu a solicitação (%1)."
@@ -950,6 +989,9 @@ msgstr "Indisponível"
 
 msgid "Unknown"
 msgstr "Desconhecido"
+
+msgid "Unlock the selected vault and try again."
+msgstr "Desbloqueie o cofre selecionado e tente novamente."
 
 msgid "Unlock the wallet, then refresh."
 msgstr "Desbloqueie o cofre e atualize os dados."

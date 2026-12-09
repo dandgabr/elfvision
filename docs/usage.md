@@ -77,6 +77,14 @@ Plasma widget menu. On GNOME, you can also open Preferences with
 5. Start the Live monitor. The service can also start Demo with built-in
    fictional accounts. Stop the monitor when you want collection to end.
 
+In Plasma, the account menu includes **Enter OAuth client details…** and
+**Import OAuth client from local tool…** for supported OAuth providers.
+Both set up the OAuth application details for a separate Elfvision sign-in.
+**Use read-only tool credential** uses the current tool session and leaves its
+renewal to the tool. **Link existing vault credential** reconnects an Elfvision
+entry already saved for the same account. **Recover accounts** restores missing
+account entries from vault metadata so you can link their credentials afterward.
+
 The service remains available for configuration when the monitor is stopped.
 You can also start an idle service with `elfvision configure-service`, or start
 it with a running monitor using `elfvision serve` or `elfvision --demo serve`.

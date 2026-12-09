@@ -348,6 +348,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('providers', nargs='*', default=list(PROVIDERS))
     parser.add_argument('--force', action='store_true', help='replace an id that is already set')
+    parser.add_argument('--local-only', action='store_true', help='use the installed tool as the source')
+    parser.add_argument('--output', type=pathlib.Path, default=CONFIG, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     unknown = [name for name in args.providers if name not in PROVIDERS]
@@ -355,9 +357,9 @@ def main():
         sys.exit(f'unknown provider: {", ".join(unknown)}')
 
     try:
-        data = read_configuration(CONFIG)
+        data = read_configuration(args.output)
     except (OSError, ValueError):
-        sys.exit(f'{CONFIG} exists but cannot be read securely; fix it first')
+        sys.exit('OAuth client configuration cannot be read securely')
 
     discoveries = {}
     sources = {}
@@ -378,23 +380,23 @@ def main():
                 discovered['clientSecret'] = found['clientSecret']
         else:
             client_id, source = from_binary(spec)
-            if not client_id:
+            if not client_id and not args.local_only:
                 client_id, source = from_public_source(spec)
         if not client_id:
-            print(f'{name}: not found; add its clientId to {CONFIG} by hand')
+            print(f'{name}: OAuth client configuration not found')
             continue
         discoveries[name] = {**discovered, 'clientId': client_id}
         sources[name] = source
 
     if discoveries:
         try:
-            saved = save_discoveries(CONFIG, discoveries, force=args.force)
+            saved = save_discoveries(args.output, discoveries, force=args.force)
         except (OSError, ValueError):
-            sys.exit(f'{CONFIG} could not be updated securely')
+            sys.exit('OAuth client configuration could not be updated securely')
         for name in discoveries:
             print(f'{name}: set from {sources[name]}' if name in saved else f'{name}: already set, kept')
         if saved:
-            print(f'written to {CONFIG}')
+            print(f'written to {args.output}')
 
 
 if __name__ == '__main__':

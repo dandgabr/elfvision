@@ -1,5 +1,5 @@
 import {test, assertEqual, assertTrue} from './harness.js';
-import {createClientConfigDiscovery} from '../lib/prefs/clientConfigDiscovery.js';
+import {createClientConfigDiscovery} from '../lib/services/clientConfigDiscovery.js';
 
 test('OAuth client discovery: the UI runner starts only the selected provider helper and suppresses output', async () => {
     let argv, forced = 0;

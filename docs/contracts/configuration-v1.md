@@ -141,6 +141,7 @@ apply to Live and require an existing profile.
 | `key` | Existing `connector` for an API key provider. Prompts for private `key` input. |
 | `connect` | Existing `connector` for an OAuth provider with local OAuth client configuration. Requires `acceptTerms: true` if the provider requires consent and the profile has yet to record it. Starts browser authorization with optional private `oauth-code` input. |
 | `oauth-client` | OAuth `provider` or a `connector` from which to resolve it. Prompts for private `oauth-client` input. Updates that provider's local OAuth client configuration. |
+| `oauth-client-import` | OAuth `provider` or a `connector` from which to resolve it. Discovers the client configuration from the installed tool and updates the same private configuration. The response contains no client values. |
 | `bind` | Existing `connector` and optional vault `collection`. Looks up and binds an existing credential. Supply a collection to narrow the search when the match is ambiguous. |
 | `move` | Bound `connector` and target vault `collection`. Copies the credential and publishes the target binding. Repeat a pending move with the same target, or explicitly cancel it. |
 | `cancel-move` | `connector` and `confirm: true`. Cancels an unpublished transfer. |
@@ -196,7 +197,7 @@ the prompt available if the operation is still waiting.
 | Input `kind` | Pipe contents |
 | --- | --- |
 | `key` | Raw key, 8 to 512 printable ASCII characters excluding whitespace. |
-| `oauth-client` | A client ID or a JSON object with required `clientId` and optional `clientSecret`, `redirectHost`, `redirectPort`, and `userAgent`. Redirect hosts are `localhost` and `127.0.0.1`, and an explicit port must be an integer from 1024 to 65535. Client ID and secret are 1 to 300 printable ASCII characters excluding spaces. User agent is 1 to 200 printable ASCII characters including spaces. |
+| `oauth-client` | A client ID or a JSON object with required `clientId` and optional `clientSecret`, `redirectHost`, `redirectPort`, and `userAgent`. Use `"clientSecret": null` to clear a previous secret. Redirect hosts are `localhost` and `127.0.0.1`, and an explicit port must be an integer from 1024 to 65535. Client ID and secret are 1 to 300 printable ASCII characters excluding spaces. User agent is 1 to 200 printable ASCII characters including spaces. |
 | `oauth-code` | The browser callback URL, `code#state`, or a bare authorization code. Submit it only when the same authorization operation offers this prompt. |
 
 Open the service-provided authorization URL in the user's browser. Require

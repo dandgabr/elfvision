@@ -110,7 +110,7 @@ add_custom_target(elfvision-runtime-schemas ALL DEPENDS "${elfvision_schema_dir}
 
 install(PROGRAMS ../../elfvision DESTINATION "${elfvision_runtime}")
 install(FILES ../../tools/elfvision.js ../../tools/elfvision-accounts.js ../../tools/elfvision-tui.js
-    DESTINATION "${elfvision_runtime}/tools")
+    ../../tools/import-client-ids.py DESTINATION "${elfvision_runtime}/tools")
 install(DIRECTORY ../../lib/core ../../lib/oauth ../../lib/providers ../../lib/services
     DESTINATION "${elfvision_runtime}/lib" FILES_MATCHING PATTERN "*.js")
 install(FILES ../../docs/contracts/elfvision1.xml ../../docs/contracts/snapshot-v1.schema.json

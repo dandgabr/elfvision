@@ -201,9 +201,16 @@ ColumnLayout {
                         onTriggered: accounts.connectAccount(row.modelData, row.provider)
                     }
                     Controls.MenuItem {
-                        visible: !accounts.demo && row.provider.auth === "oauth-pkce"
-                        text: i18n("Set OAuth client")
+                        visible: !accounts.demo && !row.borrowed && row.provider.auth === "oauth-pkce"
+                        text: i18n("Enter OAuth client details…")
                         onTriggered: accounts.client.begin({action: "oauth-client", connector: row.modelData.id})
+                    }
+                    Controls.MenuItem {
+                        visible: !accounts.demo && !row.borrowed && row.canBorrow && row.provider.auth === "oauth-pkce"
+                        text: i18n("Import OAuth client from local tool…")
+                        onTriggered: accounts.settingsPage.confirm(
+                            i18n("Import the OAuth client ID and any available client secret from the installed %1 tool? This replaces the client settings for this provider. Existing Elfvision accounts from this provider may need to sign in again.", row.provider.name),
+                            {action: "oauth-client-import", connector: row.modelData.id})
                     }
                     Controls.MenuItem {
                         visible: !accounts.demo && row.canBorrow && !row.transfer
@@ -281,7 +288,7 @@ ColumnLayout {
         Controls.Button {
             text: i18n("Recover accounts")
             visible: !accounts.demo
-            onClicked: accounts.settingsPage.confirm(i18n("Look for Elfvision account records in available vaults and recover missing accounts?"),
+            onClicked: accounts.settingsPage.confirm(i18n("Restore missing accounts from saved Elfvision records? After restoring an account, use Link existing vault credential to reconnect it."),
                 {action: "recover", confirm: true})
         }
         Controls.Button {

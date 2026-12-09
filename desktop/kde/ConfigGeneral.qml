@@ -15,6 +15,8 @@ ConfigPresentation {
     readonly property bool profileAvailable: Boolean(config.profile)
     readonly property string monitorMode: config.mode || ""
     readonly property bool accountOperationActive: ["pending", "input", "authorize"].includes(op.state)
+    readonly property bool enteringOAuthClient: op.state === "input" && op.kind === "oauth-client"
+    readonly property bool advancedOAuthClient: enteringOAuthClient && oauthClientId.text.trim().startsWith("{")
     property bool importPending
     property int importedAccounts: -1
     property var confirmedRequest
@@ -50,6 +52,12 @@ ConfigPresentation {
         client.begin({action: "vaults"})
     }
 
+    function clearInput() {
+        secretInput.clear()
+        oauthClientId.clear()
+        oauthClientSecret.clear()
+    }
+
     function monitor(mode) {
         // The service reports its active monitor before the widget mode changes.
         client.apply({action: "monitor", mode})
@@ -75,6 +83,13 @@ ConfigPresentation {
         case "stale_revision": return i18n("The configuration changed. Review the latest settings and try again.")
         case "invalid_input": return i18n("Review the values you entered and try again.")
         case "oauth_config_missing": return i18n("Set the OAuth client for this provider before connecting.")
+        case "oauth_client_not_found": return i18n("No matching OAuth client was found in the installed tool. Enter the client details manually or use the tool’s existing sign-in.")
+        case "oauth_client_import_failed": return i18n("Could not import the OAuth client from the local tool. Enter the client details manually or use the tool’s existing sign-in.")
+        case "oauth_config_unsafe": return i18n("The OAuth client configuration file could not be read securely.")
+        case "credential_missing": return i18n("The selected vault has no saved Elfvision credential for this account. Try another vault or reconnect the account.")
+        case "locked": return i18n("Unlock the selected vault and try again.")
+        case "ambiguous": return i18n("Several saved entries match this account. Select the vault that contains the correct Elfvision entry.")
+        case "unavailable": return i18n("The credential vault is unavailable. Open your password manager and try again.")
         case "browser_failed": return i18n("Could not open the provider sign-in page.")
         case "invalid_key": return i18n("The API key has an invalid format.")
         case "terms_required": return i18n("Acknowledge the provider’s terms to continue.")
@@ -97,7 +112,7 @@ ConfigPresentation {
         if (visible) {
             client.open()
         } else {
-            secretInput.clear()
+            clearInput()
             confirmation.close()
             renameDialog.close()
             vaultDialog.close()
@@ -149,7 +164,7 @@ ConfigPresentation {
                     vaultDialog.open()
             }
             if (operation.state !== "input" && operation.state !== "authorize")
-                secretInput.clear()
+                page.clearInput()
         }
     }
 
@@ -185,6 +200,7 @@ ConfigPresentation {
                 Layout.fillWidth: true
                 Kirigami.FormData.label: i18n("Account operation")
                 text: page.op.state === "authorize" ? i18n("Sign in using your browser. Paste the authorization response here if prompted.")
+                    : page.enteringOAuthClient ? i18n("Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field.")
                     : page.op.state === "input" ? i18n("Enter the requested credential.") : i18n("Working…")
                 wrapMode: Text.Wrap
             }
@@ -196,11 +212,38 @@ ConfigPresentation {
             }
 
             Controls.TextField {
+                id: oauthClientId
+                objectName: "elfvisionOAuthClientId"
+                Layout.fillWidth: true
+                visible: page.enteringOAuthClient
+                Kirigami.FormData.label: i18n("OAuth client ID")
+                Accessible.name: i18n("OAuth client ID")
+                maximumLength: 8192
+                echoMode: page.advancedOAuthClient ? TextInput.Password : TextInput.Normal
+                inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                onAccepted: if (submitButton.enabled) submitButton.clicked()
+            }
+
+            Controls.TextField {
+                id: oauthClientSecret
+                objectName: "elfvisionOAuthClientSecret"
+                Layout.fillWidth: true
+                visible: page.enteringOAuthClient && !page.advancedOAuthClient
+                Kirigami.FormData.label: i18n("OAuth client secret")
+                Accessible.name: i18n("OAuth client secret")
+                placeholderText: i18n("If required by the provider")
+                echoMode: TextInput.Password
+                inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                maximumLength: 300
+                onAccepted: if (submitButton.enabled) submitButton.clicked()
+            }
+
+            Controls.TextField {
                 id: secretInput
                 Layout.fillWidth: true
-                visible: page.op.state === "input" || page.op.state === "authorize"
+                visible: !page.enteringOAuthClient && (page.op.state === "input" || page.op.state === "authorize")
                 Kirigami.FormData.label: page.op.kind === "key" ? i18n("API key")
-                    : page.op.kind === "oauth-client" ? i18n("OAuth client ID or JSON") : i18n("Authorization response")
+                    : i18n("Authorization response")
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
                 maximumLength: 8192
@@ -210,22 +253,38 @@ ConfigPresentation {
             RowLayout {
                 Controls.Button {
                     id: submitButton
-                    visible: secretInput.visible
-                    enabled: secretInput.length > 0
+                    objectName: "elfvisionSubmitCredential"
+                    visible: secretInput.visible || page.enteringOAuthClient
+                    enabled: page.enteringOAuthClient ? oauthClientId.length > 0 : secretInput.length > 0
                     text: i18n("Submit")
                     onClicked: {
-                        page.client.submit(secretInput.text)
-                        secretInput.clear()
+                        if (page.advancedOAuthClient) {
+                            page.client.submit(oauthClientId.text)
+                        } else if (page.enteringOAuthClient) {
+                            const details = {clientId: oauthClientId.text.trim(),
+                                clientSecret: oauthClientSecret.text.trim() || null}
+                            page.client.submit(JSON.stringify(details))
+                        } else {
+                            page.client.submit(secretInput.text)
+                        }
+                        page.clearInput()
                     }
                 }
                 Controls.Button {
                     text: i18n("Cancel operation")
                     onClicked: {
-                        secretInput.clear()
+                        page.clearInput()
                         page.client.cancel()
                     }
                 }
             }
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.op.state === "succeeded" && ["oauth-client", "oauth-client-import"].includes(page.op.result?.result)
+            type: Kirigami.MessageType.Positive
+            text: i18n("OAuth client saved. Connect the account in your browser to sign in.")
         }
 
         Controls.Label {
@@ -451,6 +510,13 @@ ConfigPresentation {
         onRejected: page.vaultRequest = null
 
         contentItem: ColumnLayout {
+            implicitWidth: Kirigami.Units.gridUnit * 22
+            Controls.Label {
+                Layout.fillWidth: true
+                visible: page.vaultRequest?.action === "bind"
+                text: i18n("Choose the vault containing the credential Elfvision previously saved for this account. To use the local tool’s sign-in, choose the read-only option in the account menu.")
+                wrapMode: Text.Wrap
+            }
             Controls.Label {
                 visible: !collectionPicker.count
                 text: i18n("No vaults are available.")

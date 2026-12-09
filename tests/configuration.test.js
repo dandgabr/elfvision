@@ -74,6 +74,57 @@ test('configuration OAuth client input stays in the private local file', async (
     assertEqual(await runConfigurationOperation(profile, {revision: 2, action: 'oauth-client', provider: 'codex'},
         {...context, localPath, readInput: async () => '{"clientId":"broken","redirectPort":5}'})
         .catch(error => error.code), 'invalid_input');
+    await runConfigurationOperation(profile, {revision: 2, action: 'oauth-client', provider: 'codex'},
+        {...context, localPath, readInput: async () => JSON.stringify({clientId: 'fixture-client', clientSecret: null})});
+    assertEqual(readLocalConfig(localPath).providers.codex, {clientId: 'fixture-client'});
+});
+
+test('configuration imports a tool OAuth client without returning its values', async () => {
+    const {runConfigurationOperation, applyConfiguration} = await import('../lib/services/configuration.js');
+    const directory = tmpDir();
+    const profile = openPortableProfile(directory);
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'antigravity'}, context);
+    const request = {revision: 2, action: 'oauth-client-import', connector: added.connectors[0].id};
+    const synthetic = {clientId: 'fixture-harness-client', clientSecret: 'fixture-harness-secret'};
+    const imported = await runConfigurationOperation(profile, request, {
+        ...context, async discoverOAuthClient(provider) {
+            assertEqual(provider, 'antigravity');
+            return synthetic;
+        },
+        async writeOAuthClient(provider, input) {
+            assertEqual(provider, 'antigravity');
+            assertEqual(JSON.parse(input), synthetic);
+        },
+    });
+    assertEqual(imported.revision, 3);
+    assertTrue(!JSON.stringify(imported).includes('fixture-harness'));
+    assertEqual(imported.configuration.connectors[0].credentialMode, 'extension');
+    assertEqual(await runConfigurationOperation(profile, {...request, revision: 3},
+        {...context, discoverOAuthClient: async () => null}).catch(error => error.code), 'oauth_client_not_found');
+    assertEqual((await profile.load()).revision, 3);
+});
+
+test('configuration vault binding reports a missing Elfvision credential without changing the account', async () => {
+    const {runConfigurationOperation, applyConfiguration} = await import('../lib/services/configuration.js');
+    const profile = openPortableProfile(tmpDir());
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'codex'}, context);
+    const connector = added.connectors[0].id;
+    const collection = '/org/freedesktop/secrets/collection/fixture';
+    const gateFactory = () => ({ready: async () => {}, capture: async () => ({}),
+        withCredentialWrite: (_provider, _ticket, work) => work(), close: async () => {}});
+    const openStore = async () => ({
+        async bind(_address, selected) {
+            assertEqual(selected, collection);
+            throw Object.assign(new Error('missing test entry'), {code: 'credential_missing'});
+        },
+    });
+    const request = {revision: 2, action: 'bind', connector, collection};
+    assertEqual(await runConfigurationOperation(profile, request, {...context, openStore, gateFactory})
+        .catch(error => error.code), 'credential_missing');
+    assertEqual((await profile.load()).bindings, {});
+    assertEqual((await profile.load()).revision, 2);
 });
 
 test('configuration OAuth can finish by manual code and disposes sign-in resources', async () => {
