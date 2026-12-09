@@ -135,15 +135,15 @@ export function readingOpacity(theme) {
     return contrastFloor(theme, [[0, 0, 0], [1, 1, 1]], Math.min(1, Math.max(0.72, preferred)));
 }
 
-export function decorationVeil(theme, tint, optics, texture) {
+export function decorationVeil(theme, optics, texture) {
     if (!optics && !texture)
         return 0;
-    // Bound overlapping optical highlights and ink marks over either desktop endpoint.
+    // Bound overlapping optical highlights and ink marks over the opaque theme color.
     const opticalCoverage = optics === 'mesh' ? 0.58 : optics === 'pearlescent' ? 0.36 : optics ? 0.31 : 0;
     const coverage = 1 - (1 - opticalCoverage) * (texture ? 0.65 : 1);
     const base = channels(theme.bg);
     const endpoints = [0, 1].map(extreme => base.map(channel =>
-        (channel * tint + extreme * (1 - tint)) * (1 - coverage) + extreme * coverage));
+        channel * (1 - coverage) + extreme * coverage));
     return contrastFloor(theme, endpoints, 0);
 }
 

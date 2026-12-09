@@ -199,7 +199,6 @@ ConfigPresentation {
                     material: page.cfg_material
                     effects: page.cfg_effects
                     transparency: page.cfg_transparency
-                    readingInset: previewFrame.gutter
                     // A soft example background illustrates the native material in settings.
                     nativeSurface: page.illustrateFrost || (page.themeCatalog?.frostedSupported ?? false)
                     active: page.visible && (page.Window.window?.visible ?? false)

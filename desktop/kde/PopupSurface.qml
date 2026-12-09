@@ -13,7 +13,6 @@ Item {
     property bool nativeSurface: false
     property bool active: visible
     property int animationDuration: Kirigami.Units.shortDuration
-    property real readingInset: 0
     // Source checkouts can use the same artwork as the QML resource in a packaged applet.
     readonly property url leafSource: Qt.resolvedUrl(Qt.resolvedUrl(".").toString().startsWith("qrc:")
         ? "leaves.svg" : "../../icons/theme-effects/leaves.svg")
@@ -48,14 +47,10 @@ Item {
     Component.onCompleted: startInteraction()
 
     Rectangle {
+        visible: root.appliedMaterial === "opaque"
         anchors.fill: parent
         radius: root.theme.radius
-        color: {
-            const base = Qt.color(root.theme.bg)
-            return Qt.rgba(base.r, base.g, base.b, root.tintOpacity)
-        }
-        border.color: root.theme.border
-        border.width: root.theme.borderWidth
+        color: root.theme.bg
     }
 
     Item {
@@ -111,6 +106,26 @@ Item {
             }
         }
 
+    }
+
+    // One rounded tint across the whole popup. In glass modes the desktop and
+    // decoration are both below this tint, so text contrast holds at the edges too.
+    Rectangle {
+        anchors.fill: parent
+        radius: root.theme.radius
+        color: {
+            const base = Qt.color(root.theme.bg)
+            const alpha = root.appliedMaterial !== "opaque" ? root.tintOpacity
+                : root.decorated ? Appearance.decorationVeil(root.theme, root.optics, root.theme.texture !== "none") : 0
+            return Qt.rgba(base.r, base.g, base.b, alpha)
+        }
+        border.color: root.theme.border
+        border.width: root.theme.borderWidth
+    }
+
+    Item {
+        anchors.fill: parent
+
         Repeater {
             model: root.particles
 
@@ -145,16 +160,6 @@ Item {
                 }
             }
         }
-    }
-
-    Rectangle {
-        x: root.readingInset
-        width: Math.max(0, root.width - 2 * x)
-        height: root.height
-        color: root.theme.bg
-        visible: root.decorated && root.readingInset > 0
-        opacity: visible ? Appearance.decorationVeil(root.theme, root.tintOpacity, root.optics,
-            root.theme.texture !== "none") : 0
     }
 
     Rectangle {

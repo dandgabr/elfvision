@@ -570,7 +570,6 @@ PlasmoidItem {
             material: Plasmoid.configuration.material
             effects: Plasmoid.configuration.effects
             transparency: Plasmoid.configuration.transparency
-            readingInset: popup.leftPadding - popup.leftInset
             nativeSurface: (Plasmoid.themeCatalog?.frostedSupported ?? false)
                 && Plasmoid.themeCatalog.nativeFrosted(popup.materialWindow)
             active: panel.expanded || !panel.inPanel

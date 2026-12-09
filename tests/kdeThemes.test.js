@@ -83,7 +83,7 @@ test('all Plasma built-ins keep their GNOME effect profiles in both color scheme
                     assertEqual(Appearance.appliedMaterial(theme, material, false, true), 'opaque');
                 }
                 const optics = Appearance.optics(theme, theme.preferredMaterial, true, true);
-                const veil = Appearance.decorationVeil(theme, Appearance.readingOpacity(theme), optics, theme.texture !== 'none');
+                const veil = Appearance.decorationVeil(theme, optics, theme.texture !== 'none');
                 assertEqual(veil >= 0 && veil <= 1, true);
                 if (theme.id === 'holographic-foil-iridescent' && variant === 'dark')
                     assertEqual(veil > 0, true);

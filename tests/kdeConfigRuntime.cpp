@@ -14,10 +14,12 @@
 #include <QJSValue>
 #include <QQmlProperty>
 #include <QQuickItem>
+#include <QQuickItemGrabResult>
 #include <QQuickWindow>
 #include <QTest>
 
 #include <functional>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -176,6 +178,8 @@ private Q_SLOTS:
             QCOMPARE(entries.size(), 22);
             auto *surface = objectItem(appearance, u"elfvisionAppearancePreviewSurface"_s);
             QVERIFY(surface);
+            auto *sampleCard = objectItem(appearance, u"elfvisionAppearancePreview"_s);
+            QVERIFY(sampleCard);
             QVERIFY(appearance->setProperty("cfg_effects", u"full"_s));
             QVERIFY(surface->setProperty("animationDuration", 120));
             for (const auto &entry : entries) {
@@ -194,6 +198,38 @@ private Q_SLOTS:
                         QTRY_COMPARE(leaf->property("status").toInt(), 1); // Image.Ready
                     }
                     captureSettings(view, id + u"-" + scheme);
+
+                    // A contrast layer must never introduce straight seams at the reading gutters.
+                    // Subtle keeps static decoration active while the sample is measured.
+                    QVERIFY(appearance->setProperty("cfg_effects", u"subtle"_s));
+                    QVERIFY(surface->setProperty("animationDuration", 0));
+                    for (const auto &material : {u"opaque"_s, u"translucent"_s, u"decorative-glass"_s, u"frosted-glass"_s}) {
+                        QVERIFY(appearance->setProperty("cfg_material", material == u"opaque" ? u"system"_s : material));
+                        QVERIFY(appearance->setProperty("cfg_transparency", material != u"opaque"));
+                        QTRY_COMPARE(surface->property("appliedMaterial").toString(), material);
+                        const auto grab = surface->grabToImage();
+                        QVERIFY(grab);
+                        QTRY_VERIFY(!grab->image().isNull());
+                        const auto image = grab->image();
+                        const int gutter = qRound(sampleCard->x() * image.width() / surface->width());
+                        QVERIFY(gutter > 0 && image.width() > gutter * 2);
+                        for (const int edge : {gutter, image.width() - gutter}) {
+                            QList<int> steps;
+                            for (int y = image.height() / 4; y < image.height() * 3 / 4; ++y) {
+                                const QColor left = image.pixelColor(edge - 1, y);
+                                const QColor right = image.pixelColor(edge, y);
+                                steps.append(std::max({qAbs(left.red() - right.red()), qAbs(left.green() - right.green()),
+                                    qAbs(left.blue() - right.blue()), qAbs(left.alpha() - right.alpha())}));
+                            }
+                            std::sort(steps.begin(), steps.end());
+                            const auto context = u"%1 %2 %3 gutter %4"_s.arg(id, scheme, material).arg(edge);
+                            QVERIFY2(steps[steps.size() / 2] < 8, qPrintable(context));
+                        }
+                    }
+                    QVERIFY(appearance->setProperty("cfg_material", u"system"_s));
+                    QVERIFY(appearance->setProperty("cfg_transparency", true));
+                    QVERIFY(appearance->setProperty("cfg_effects", u"full"_s));
+                    QVERIFY(surface->setProperty("animationDuration", 120));
                 }
             }
             return;

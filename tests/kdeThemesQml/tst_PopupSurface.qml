@@ -32,6 +32,30 @@ TestCase {
         surface.active = true
         surface.effects = "subtle"
         surface.animationDuration = 120
+        wallpaper.color = "black"
+    }
+
+    function test_frostedAuroraKeepsOneTranslucentSurface() {
+        sample = Object.assign({}, Appearance.theme([], "system-plasma", "dark"), {
+            bg: "#18152f", fg: "#f8f1ff", muted: "#c5b6de",
+            accent: "#c2a4ff", border: "#8e78b1", optical: "mesh",
+            preferredMaterial: "decorative-glass", opacity: 0.74
+        })
+        surface.nativeSurface = true
+        surface.material = "frosted-glass"
+        surface.effects = "subtle"
+        compare(surface.appliedMaterial, "frosted-glass")
+        compare(surface.optics, "mesh")
+        wait(surface.motionDuration + 20)
+        const dark = grabImage(wallpaper)
+        wallpaper.color = "white"
+        tryCompare(wallpaper, "color", "#ffffff")
+        wait(50)
+        const light = grabImage(wallpaper)
+        for (const y of [35, 60, 95]) {
+            verify(Math.abs(light.red(15, y) - light.red(16, y)) < 4, "the side gutter has no rectangular seam")
+            verify(light.red(70, y) - dark.red(70, y) >= 35, "the backdrop remains visible through the center")
+        }
     }
 
     function selectEffect(texture, motion, count, optical) {
