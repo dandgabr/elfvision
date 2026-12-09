@@ -20,7 +20,7 @@ concurrency:
 jobs:
   eslint:
     name: ESLint (GJS and Shell probes)
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.runner || vars.CI_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read

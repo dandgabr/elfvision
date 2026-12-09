@@ -22,7 +22,8 @@ import select
 import shutil
 import signal
 import stat
-import subprocess
+# Only used to start the isolated login probe.
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -142,6 +143,8 @@ AUTHORIZATION = {
 
 
 def harness_client_from_url(provider, value):
+    if len(value) > 8192:
+        return None
     host, paths, pattern, _ = AUTHORIZATION[provider]
     try:
         parsed = urllib.parse.urlsplit(value)
@@ -153,6 +156,22 @@ def harness_client_from_url(provider, value):
     except ValueError:
         pass
     return None
+
+
+def write_probe_client(provider, argv, target):
+    """Persist the matched application identifier alone, without the URL or its state."""
+    for value in argv:
+        client = harness_client_from_url(provider, value)
+        if client is None:
+            continue
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        try:
+            descriptor = os.open(target, flags, 0o600)
+        except FileExistsError:
+            return
+        with os.fdopen(descriptor, 'w', encoding='ascii') as output:
+            output.write(client)
+        return
 
 
 def select_google_clients(identities, observed):
@@ -167,44 +186,49 @@ def observe_harness_client(binary, provider):
     if not bwrap:
         return None
     executable = '/' + PROVIDERS[provider]['command']
+    # This path is inside bubblewrap and is backed by a fresh tmpfs.
+    sandbox_tmp = '/tmp'  # nosec B108
     with tempfile.TemporaryDirectory(prefix='elfvision-oauth-discovery-') as directory:
         root = pathlib.Path(directory)
-        (root / 'runtime').mkdir(mode=0o700)
+        result = root / 'result'
+        result.mkdir(mode=0o700)
         (root / 'passwd').write_text(f'elfvision:x:{os.getuid()}:{os.getgid()}:Elfvision:/work:/bin/sh\n')
         helper = root / 'browser-probe'
-        helper.write_text('#!/usr/bin/python3 -I\nimport pathlib,sys\n'
-                          'for value in sys.argv[1:]:\n'
-                          ' if not value.startswith("https://") or len(value) > 8192: continue\n'
-                          ' pathlib.Path("/work/authorization-url").write_text(value)\n'
-                          ' break\n')
+        helper.write_text('#!/usr/bin/python3 -I\nimport runpy,sys\n'
+                          'probe = runpy.run_path("/elfvision-import-client.py")\n'
+                          f'probe["write_probe_client"]({provider!r}, sys.argv[1:], "/probe-result/client-id")\n')
         helper.chmod(0o700)
-        (root / 'xdg-open').symlink_to(helper.name)
         command = [bwrap, '--die-with-parent', '--unshare-all', '--ro-bind', '/usr', '/usr',
                    '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/lib', '/lib',
                    '--symlink', 'usr/bin', '/bin', '--dev', '/dev', '--proc', '/proc',
-                   '--tmpfs', '/tmp', '--ro-bind', str(root / 'passwd'), '/etc/passwd',
-                   '--bind', directory, '/work', '--ro-bind', str(binary), executable, '--chdir', '/work',
+                   '--tmpfs', sandbox_tmp, '--ro-bind', str(root / 'passwd'), '/etc/passwd',
+                   '--tmpfs', '/work', '--perms', '0700', '--dir', '/work/runtime',
+                   '--ro-bind', str(helper), '/work/browser-probe',
+                   '--symlink', 'browser-probe', '/work/xdg-open',
+                   '--bind', str(result), '/probe-result', '--ro-bind', str(binary), executable, '--chdir', '/work',
+                   '--ro-bind', str(pathlib.Path(__file__).resolve()), '/elfvision-import-client.py',
                    '--clearenv', '--setenv', 'HOME', '/work', '--setenv', 'XDG_RUNTIME_DIR', '/work/runtime',
                    '--setenv', 'PATH', '/work:/usr/bin', '--setenv', 'BROWSER', '/work/browser-probe',
                    '--setenv', 'TERM', 'xterm-256color', executable, *AUTHORIZATION[provider][3]]
         master, slave = pty.openpty()
         child = None
         try:
-            child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)
+            # Fixed sandbox argv, with the installed executable mounted read-only.
+            child = subprocess.Popen(command, stdin=slave, stdout=slave, stderr=slave, start_new_session=True)  # nosec B603
             deadline = time.monotonic() + 10
             output = b''
             selected = False
             while time.monotonic() < deadline:
                 try:
-                    fd = os.open(root / 'authorization-url', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    fd = os.open(result / 'client-id', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
                 except FileNotFoundError:
                     pass
                 else:
                     with os.fdopen(fd, 'rb') as source:
                         if not stat.S_ISREG(os.fstat(fd).st_mode):
                             return None
-                        observed = harness_client_from_url(provider, source.read(8193).decode('ascii', errors='ignore'))
-                    if observed:
+                        observed = source.read(129).decode('ascii', errors='replace')
+                    if re.fullmatch(AUTHORIZATION[provider][2], observed):
                         return observed
                 if select.select([master], [], [], 0.1)[0]:
                     output = (output + os.read(master, 65536))[-65536:]

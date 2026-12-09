@@ -11,7 +11,7 @@
 # extension. The optional scripts are evaluated, in order, one second apart, inside the shell through
 # org.gnome.Shell.Eval (enabled by --unsafe-mode); their results are printed.
 # Set SKIP_ENABLE=1 to boot without enabling the extension (a baseline for the log).
-# The shell log is written to $LOG (default: a temporary file, shown at exit).
+# Set LOG to export the private shell log after the session exits.
 set -euo pipefail
 
 if [[ ${DATA_SOURCE:-demo} != demo ]]; then
@@ -23,7 +23,6 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 "$root/tools/build.sh" >/dev/null
 uuid="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["uuid"])' "$root/metadata.json")"
 work="$(mktemp -d)"
-log="$work/shell.log"
 external_log="${LOG:-}"
 export_dir="${GAQ_EXPORT_DIR:-}"
 mkdir -p "$work/captures/.superpowers/sdd/2026-10-07-open-items" "$work/captures/.superpowers/sdd/2026-10-07-post-mvp-execution" "$work/captures/.superpowers/sdd/2026-10-08-manual-regressions/captures" "$work/captures/build/popup-evolution" "$work/captures/docs/temp/reviews/assets/provider-expansion"
@@ -200,6 +199,4 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
 ' || status=$?
 # Copy outside the sandbox only after all sandboxed processes have exited.
 python3 -I "$root/tools/export-private-artifacts.py" "$work" "$external_log" "$export_dir" || exit 1
-[[ $status == 0 ]] || exit "$status"
-echo "--- shell log ($log)"
-grep -i -E "gnome-ai-quota|gaq|error|exception|critical|JS ERROR|warning.*(St|Clutter)" "$log" | head -40 || true
+exit "$status"

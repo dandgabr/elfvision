@@ -25,7 +25,7 @@ concurrency:
 jobs:
   bandit:
     name: bandit (Python)
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.runner || vars.CI_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -43,7 +43,7 @@ jobs:
 
   semgrep:
     name: semgrep (JavaScript, secrets, security audit)
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.runner || vars.CI_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -57,10 +57,7 @@ jobs:
       - name: Install semgrep
         run: python -m pip install "$(grep '^semgrep==' .github/requirements-sast.txt)"
       - name: Run semgrep
-        run: >
-          semgrep scan
-          --config p/javascript --config p/security-audit --config p/secrets
-          --metrics=off --error --exclude tests .
+        run: bash tools/sast.sh --semgrep
 
   shellcheck:
     name: shellcheck (shell)
@@ -77,7 +74,7 @@ jobs:
 
   zizmor:
     name: zizmor (workflows)
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.runner || vars.CI_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read

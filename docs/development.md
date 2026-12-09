@@ -586,7 +586,7 @@ and `errorName(error)`. `console.*`, `print` and `logError` are rejected by ESLi
 | `tools/check.sh` | The checks to run before a commit (see [Tests](#tests)). |
 | `tools/sast.sh` | The static analysis that CI runs, locally (see [Static analysis](#static-analysis)). |
 | `tools/pack.sh` | Builds the installable zip, including the client-id helper, and fails when a runtime file is missing or a development file ships. |
-| `tools/release-assets.sh` | Writes `dist/build-manifest.json` and `dist/SHA256SUMS` for a release (run after `pack.sh`, on a clean checkout). |
+| `tools/release-assets.sh` | Builds the release ZIP from the current commit and writes `dist/build-manifest.json` and `dist/SHA256SUMS`. Run on a clean checkout. |
 | `tools/prefs-smoke.sh`, `tools/layout-check.sh` | Fake-controller state checks, sandboxed synthetic-service startup, and narrow/RTL/long-text checks. |
 | `tools/headless-shell.sh`, `tools/nested-shell.sh` | Throwaway GNOME Shells (see [Running and checking](#running-and-checking-the-extension)). |
 | `tools/i18n.sh`, `tools/po-fill.py`, `tools/check-po.py` | Translation workflow and its checks (see [Translations](#translations)). |

@@ -12,12 +12,24 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+root="$PWD"
+output="${ELFVISION_PACKAGE_OUTPUT:-$root/dist}"
+mkdir -p -- "$output"
+output="$(realpath -- "$output")"
+stage="$(mktemp -d "$output/.gnome.XXXXXXXX")"
+trap 'python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$stage"' EXIT
+mkdir -p "$stage/source" "$stage/output"
+python3 -I tools/stage-package-source.py "$stage/source" "${ELFVISION_PACKAGE_COMMIT:-}" \
+    extension.js prefs.js metadata.json schemas po lib icons themes licenses LICENSE \
+    tools/{build.sh,i18n.sh,import-client-ids.py,elfvision.js,elfvision-accounts.js,elfvision-tui.js} \
+    docs/contracts/{elfvision1.xml,snapshot-v1.schema.json,configuration-v1.xml}
+cd "$stage/source"
+
 uuid="$(python3 -I -c 'import json;print(json.load(open("metadata.json"))["uuid"])')"
 domain="$(python3 -I -c 'import json;print(json.load(open("metadata.json"))["gettext-domain"])')"
 schema="$(python3 -I -c 'import json;print(json.load(open("metadata.json"))["settings-schema"])')"
 
 tools/build.sh >/dev/null
-mkdir -p dist
 gnome-extensions pack --force --quiet \
     --gettext-domain="$domain" \
     --podir=po \
@@ -27,13 +39,14 @@ gnome-extensions pack --force --quiet \
     --extra-source=themes \
     --extra-source=licenses \
     --extra-source=LICENSE \
-    --out-dir=dist \
+    --out-dir="$stage/output" \
     .
 
 # GNOME names its intermediate archive after the persistent installation UUID.
 # The public artifact uses the product name without changing account identity.
-zip="dist/elfvision-gnome.shell-extension.zip"
-mv -- "dist/$uuid.shell-extension.zip" "$zip"
+archive="elfvision-gnome.shell-extension.zip"
+zip="$stage/output/$archive"
+mv -- "$stage/output/$uuid.shell-extension.zip" "$zip"
 # The preferences service launcher and its public wire contracts keep their relative paths.
 zip -q "$zip" tools/{import-client-ids.py,elfvision.js,elfvision-accounts.js,elfvision-tui.js} \
     docs/contracts/{elfvision1.xml,snapshot-v1.schema.json,configuration-v1.xml} schemas/gschemas.compiled
@@ -53,6 +66,7 @@ if grep -vE '^docs/contracts/(elfvision1\.xml|snapshot-v1\.schema\.json|configur
     missing=1
 fi
 [ "$missing" -eq 0 ] || exit 1
-echo "built $zip"
 # What is inside, in one line per folder, so a missing piece is easy to see.
 unzip -Z1 "$zip" | sed 's#/[^/]*$##' | sort | uniq -c
+mv -- "$zip" "$output/$archive"
+printf 'built %s\n' "$output/$archive"

@@ -7,7 +7,7 @@ import GLib from 'gi://GLib';
 import {assertEqual, assertTrue, test, tmpDir} from './harness.js';
 import {MAX_CACHE_BYTES} from '../lib/core/cache.js';
 import {normalizeSnapshot} from '../lib/core/contract.js';
-import {startLoopback} from '../lib/oauth/loopback.js';
+import {bodylessCallback, startLoopback} from '../lib/oauth/loopback.js';
 import {MAX_ALERT_STATE_BYTES, emptyAlertState} from '../lib/core/alerts.js';
 import {AlertStore} from '../lib/services/alertStore.js';
 import {CacheStore} from '../lib/services/cacheStore.js';
@@ -75,6 +75,16 @@ test('loopback: it listens on the loopback addresses only, never on the network'
     assertTrue(loopback.addresses.every(host => host === '127.0.0.1' || host === '::1'), JSON.stringify(loopback.addresses));
     loopback.cancel();
     loopback.result.catch(() => {});
+});
+
+test('loopback: only bodyless request framing is accepted for an OAuth callback', () => {
+    const headers = (length, encoding = null) => ({
+        get_content_length: () => length,
+        get_list: name => name === 'Transfer-Encoding' ? encoding : null,
+    });
+    assertTrue(bodylessCallback(headers(0)));
+    assertTrue(!bodylessCallback(headers(1)));
+    assertTrue(!bodylessCallback(headers(0, 'chunked')));
 });
 
 test('loopback: a foreign Host, another method and another path are turned away, and the sign-in goes on', async () => {

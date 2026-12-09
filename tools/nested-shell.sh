@@ -10,6 +10,7 @@
 #
 # GAQ_DEVKIT_SIZE sets the nested monitor dimensions (default 1280x800).
 # GAQ_EXPORT_DIR optionally exports captures after an automated Demo check.
+# Set LOG to export the private shell log after the session exits.
 #
 # The window is a throwaway session with private settings. The extension is
 # enabled for you; with "prefs" the preferences window opens too. Close the
@@ -163,13 +164,10 @@ export_dir=
 if [[ -n ${GAQ_EXPORT_DIR:-} ]]; then
     mkdir -p -- "$GAQ_EXPORT_DIR"
     export_dir=$(mktemp -d "$GAQ_EXPORT_DIR/run.XXXXXXXX")
-    printf 'exit_status=%d\n' "$status" >"$work/captures/run-status.txt"
     printf 'DevKit artifacts: %s\n' "$export_dir"
 fi
-python3 -I "$root/tools/export-private-artifacts.py" "$work" "${LOG:-}" "$export_dir" || exit 1
+python3 -I "$root/tools/export-private-artifacts.py" "$work" "${LOG:-}" "$export_dir" --status "$status" || exit 1
 if ((status)); then
-    for log in "$work/shell.log" "$work/pipewire.log" "$work/wireplumber.log" "$work/demo-service.log"; do
-        if [[ -f "$log" ]]; then tail -25 "$log" >&2; fi
-    done
+    printf 'Nested GNOME Shell exited with status %d\n' "$status" >&2
 fi
 exit "$status"

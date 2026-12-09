@@ -9,6 +9,15 @@ helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)
 
 class GoogleClientTest(unittest.TestCase):
+    def test_browser_probe_writes_only_the_validated_client_identifier(self):
+        client_id = "app_Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8"
+        url = "https://auth.openai.com/oauth/authorize?state=fixture-state&client_id=" + client_id
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "client-id"
+            helper.write_probe_client("codex", [url], target)
+            self.assertEqual(target.read_text(), client_id)
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
     def test_harness_login_urls_are_scoped_to_the_exact_provider(self):
         codex = "app_Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8"
         claude = "12345678-abcd-1234-abcd-123456789012"

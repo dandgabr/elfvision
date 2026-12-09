@@ -111,8 +111,44 @@ add_custom_target(elfvision-runtime-schemas ALL DEPENDS "${elfvision_schema_dir}
 install(PROGRAMS ../../elfvision DESTINATION "${elfvision_runtime}")
 install(FILES ../../tools/elfvision.js ../../tools/elfvision-accounts.js ../../tools/elfvision-tui.js
     ../../tools/import-client-ids.py DESTINATION "${elfvision_runtime}/tools")
-install(DIRECTORY ../../lib/core ../../lib/oauth ../../lib/providers ../../lib/services
-    DESTINATION "${elfvision_runtime}/lib" FILES_MATCHING PATTERN "*.js")
+
+# Install only shipped runtime types, preserving their relative paths. In a Git
+# checkout the index is the inventory. Source archives carry the inventory itself.
+file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../.." elfvision_source)
+set(runtime_directories lib/core lib/oauth lib/providers lib/services themes/builtin licenses/fonts)
+if(EXISTS "${elfvision_source}/.git")
+    find_package(Git REQUIRED)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" ls-files --cached -- ${runtime_directories}
+        WORKING_DIRECTORY "${elfvision_source}"
+        OUTPUT_VARIABLE runtime_inventory COMMAND_ERROR_IS_FATAL ANY)
+    if(runtime_inventory MATCHES ";")
+        message(FATAL_ERROR "Semicolons are unsupported in Elfvision runtime paths")
+    endif()
+    string(REPLACE "\n" ";" runtime_files "${runtime_inventory}")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-path index
+        WORKING_DIRECTORY "${elfvision_source}"
+        OUTPUT_VARIABLE runtime_index OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${runtime_index}")
+else()
+    set(runtime_files)
+    foreach(directory IN LISTS runtime_directories)
+        file(GLOB_RECURSE directory_files LIST_DIRECTORIES FALSE RELATIVE "${elfvision_source}"
+            "${elfvision_source}/${directory}/*")
+        list(APPEND runtime_files ${directory_files})
+    endforeach()
+endif()
+list(REMOVE_DUPLICATES runtime_files)
+foreach(relative_file IN LISTS runtime_files)
+    if(relative_file MATCHES "^lib/[A-Za-z0-9_./-]+\\.js$|^themes/builtin/[A-Za-z0-9_-]+/theme\\.json$|^licenses/fonts/[A-Za-z0-9_-]+-OFL\\.txt$")
+        set(source_file "${elfvision_source}/${relative_file}")
+        file(REAL_PATH "${source_file}" resolved_file)
+        if(NOT resolved_file STREQUAL source_file OR NOT EXISTS "${source_file}" OR IS_DIRECTORY "${source_file}")
+            message(FATAL_ERROR "Invalid Elfvision runtime file: ${relative_file}")
+        endif()
+        get_filename_component(runtime_subdir "${relative_file}" DIRECTORY)
+        install(FILES "${source_file}" DESTINATION "${elfvision_runtime}/${runtime_subdir}")
+    endif()
+endforeach()
 install(FILES ../../docs/contracts/elfvision1.xml ../../docs/contracts/snapshot-v1.schema.json
     ../../docs/contracts/configuration-v1.xml DESTINATION "${elfvision_runtime}/docs/contracts")
 install(FILES "../../schemas/${elfvision_schema}" "${elfvision_schema_dir}/gschemas.compiled"
@@ -120,8 +156,6 @@ install(FILES "../../schemas/${elfvision_schema}" "${elfvision_schema_dir}/gsche
 
 install(FILES ../../LICENSE DESTINATION "${KDE_INSTALL_DATAROOTDIR}/licenses/elfvision-plasmoid")
 install(FILES themeCatalog.js fontInstall.js DESTINATION "${elfvision_runtime}/desktop/kde")
-install(DIRECTORY ../../themes/builtin DESTINATION "${elfvision_runtime}/themes")
-install(DIRECTORY ../../licenses/fonts DESTINATION "${elfvision_runtime}/licenses")
 install(FILES elfvision.notifyrc DESTINATION "${KDE_INSTALL_DATAROOTDIR}/knotifications6")
 gettext_process_po_files(pt_BR ALL INSTALL_DESTINATION "${KDE_INSTALL_LOCALEDIR}"
     PO_FILES "${CMAKE_CURRENT_SOURCE_DIR}/po/pt_BR/plasma_applet_io.github.dandgabr.elfvision.po")
