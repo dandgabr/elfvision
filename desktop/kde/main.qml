@@ -518,6 +518,16 @@ PlasmoidItem {
         id: popup
         objectName: "elfvisionOverview"
         padding: Kirigami.Units.largeSpacing
+        readonly property bool particleGutter: ["leaves", "motes"].includes(visualTheme.motion)
+            && width >= Kirigami.Units.gridUnit * 14
+        leftPadding: particleGutter ? Math.max(padding, Kirigami.Units.gridUnit * 1.3) : padding
+        rightPadding: leftPadding
+        readonly property var materialWindow: panel.inPanel ? popup.Window.window : null
+        readonly property bool ownsPopupFrame: Plasmoid.themeCatalog?.ownsPopupFrame(materialWindow) ?? false
+        leftInset: ownsPopupFrame ? -(materialWindow.leftPadding ?? materialWindow.margins?.left ?? 0) : 0
+        rightInset: ownsPopupFrame ? -(materialWindow.rightPadding ?? materialWindow.margins?.right ?? 0) : 0
+        topInset: ownsPopupFrame ? -(materialWindow.topPadding ?? materialWindow.margins?.top ?? 0) : 0
+        bottomInset: ownsPopupFrame ? -(materialWindow.bottomPadding ?? materialWindow.margins?.bottom ?? 0) : 0
         Layout.preferredWidth: Math.min(panel.workWidth,
             Plasmoid.configuration.popupWidth || Kirigami.Units.gridUnit * 22)
         Layout.maximumWidth: panel.workWidth
@@ -539,6 +549,11 @@ PlasmoidItem {
                 settings.forceActiveFocus()
         }
 
+        function updatePopupMaterial() {
+            Plasmoid.themeCatalog?.setPopupMaterial(materialWindow, surface.appliedMaterial)
+        }
+        onMaterialWindowChanged: Qt.callLater(updatePopupMaterial)
+
         palette.window: visualTheme.bg
         palette.windowText: visualTheme.fg
         palette.base: visualTheme.surface
@@ -550,13 +565,16 @@ PlasmoidItem {
         font.family: visualTheme.bodyFamily || Kirigami.Theme.defaultFont.family
 
         background: PopupSurface {
+            id: surface
             theme: popup.visualTheme
             material: Plasmoid.configuration.material
             effects: Plasmoid.configuration.effects
             transparency: Plasmoid.configuration.transparency
+            readingInset: popup.leftPadding - popup.leftInset
             nativeSurface: (Plasmoid.themeCatalog?.frostedSupported ?? false)
-                && Plasmoid.themeCatalog.nativeFrosted(popup.Window.window)
+                && Plasmoid.themeCatalog.nativeFrosted(popup.materialWindow)
             active: panel.expanded || !panel.inPanel
+            onAppliedMaterialChanged: Qt.callLater(popup.updatePopupMaterial)
         }
 
         contentItem: Controls.ScrollView {

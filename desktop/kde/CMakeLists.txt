@@ -28,7 +28,7 @@ plasma_add_applet(io.github.dandgabr.elfvision
     CPP_SOURCES applet.cpp notifications.cpp notificationhistory.cpp themeCatalog.cpp
     QML_SOURCES main.qml QuotaCard.qml presentation.mjs config.qml ConfigGeneral.qml ConfigAccounts.qml ConfigAlerts.qml
         ConfigIndicator.qml ConfigPopup.qml ConfigAppearance.qml ConfigAbout.qml ConfigPresentation.qml
-        PopupSurface.qml ThemePicker.qml themePresentation.mjs
+        PopupSurface.qml ThemePicker.qml themePresentation.mjs decorationPainting.mjs
     RESOURCES main.xml)
 target_link_libraries(io.github.dandgabr.elfvision PRIVATE elfvision-panel-client Qt6::Quick
     KF6::CoreAddons KF6::ConfigCore KF6::I18n KF6::Notifications KF6::WindowSystem Plasma::Plasma)
@@ -37,6 +37,7 @@ foreach(provider IN ITEMS antigravity anthropic-api claude codex command-code cu
     list(APPEND elfvision_provider_icons "${CMAKE_CURRENT_SOURCE_DIR}/../../icons/${provider}-symbolic.svg")
 endforeach()
 ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES ${elfvision_provider_icons} PATH icons)
+ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../../icons/theme-effects/leaves.svg")
 
 include(CTest)
 if(BUILD_TESTING)
@@ -75,6 +76,10 @@ if(BUILD_TESTING)
         add_test(NAME kde-config-runtime COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/kdeConfigRuntime.sh"
             "$<TARGET_FILE:elfvision-kde-config-runtime-test>" "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
         set_tests_properties(kde-config-runtime PROPERTIES TIMEOUT 45
+            SKIP_REGULAR_EXPRESSION "Elfvision test requires the Plasma desktop shell and containment")
+        add_test(NAME kde-theme-inventory COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/kdeConfigRuntime.sh"
+            "$<TARGET_FILE:elfvision-kde-config-runtime-test>" "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+        set_tests_properties(kde-theme-inventory PROPERTIES TIMEOUT 45 ENVIRONMENT "ELFVISION_KDE_THEME_INVENTORY=1"
             SKIP_REGULAR_EXPRESSION "Elfvision test requires the Plasma desktop shell and containment")
     endif()
     find_program(PLASMAWINDOWED_EXECUTABLE plasmawindowed)

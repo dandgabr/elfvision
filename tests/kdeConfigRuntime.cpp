@@ -163,6 +163,41 @@ private Q_SLOTS:
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
         QTRY_VERIFY(view.title().contains(u"Elfvision"_s));
+        if (qEnvironmentVariableIsSet("ELFVISION_KDE_THEME_INVENTORY")) {
+            QQuickItem *category = nullptr;
+            QTRY_VERIFY((category = textItem(view.rootObject(), u"Appearance"_s)));
+            click(category);
+            QQuickItem *appearance = nullptr;
+            QTRY_VERIFY((appearance = objectItem(view.rootObject(), u"elfvisionAppearanceSettings"_s)));
+            auto *catalog = appearance->property("themeCatalog").value<QObject *>();
+            QVERIFY(catalog);
+            QTRY_VERIFY(!catalog->property("entries").toList().isEmpty());
+            const auto entries = catalog->property("entries").toList();
+            QCOMPARE(entries.size(), 22);
+            auto *surface = objectItem(appearance, u"elfvisionAppearancePreviewSurface"_s);
+            QVERIFY(surface);
+            QVERIFY(appearance->setProperty("cfg_effects", u"full"_s));
+            QVERIFY(surface->setProperty("animationDuration", 120));
+            for (const auto &entry : entries) {
+                const auto data = entry.toMap();
+                const auto id = data.value(u"id"_s).toString();
+                const auto effects = data.value(u"effects"_s).toMap();
+                QVERIFY(appearance->setProperty("cfg_themeId", id));
+                for (const auto &scheme : {u"light"_s, u"dark"_s}) {
+                    QVERIFY(appearance->setProperty("previewScheme", scheme));
+                    QTRY_COMPARE(surface->property("theme").value<QJSValue>().toVariant().toMap().value(u"id"_s).toString(), id);
+                    QCOMPARE(surface->property("theme").value<QJSValue>().toVariant().toMap().value(u"variant"_s).toString(), scheme);
+                    QTRY_COMPARE(surface->property("particles").toInt(), effects.value(u"particleCount"_s).toInt());
+                    if (effects.value(u"motion"_s).toString() == u"leaves") {
+                        QQuickItem *leaf = nullptr;
+                        QTRY_VERIFY((leaf = objectItem(surface, u"elfvisionLeafSprite"_s)));
+                        QTRY_COMPARE(leaf->property("status").toInt(), 1); // Image.Ready
+                    }
+                    captureSettings(view, id + u"-" + scheme);
+                }
+            }
+            return;
+        }
         const auto expectedIndicator = qEnvironmentVariable("ELFVISION_KDE_LOCALE_EXPECTED");
         if (!expectedIndicator.isEmpty()) {
             QQuickItem *indicator = nullptr;
@@ -447,14 +482,72 @@ private Q_SLOTS:
         QTRY_VERIFY(page->property("editable").toBool());
         captureSettings(view, u"appearance"_s);
         captureSettings(view, u"appearance-narrow"_s, true);
+        // Sampling both schemes never changes the shared setting or marks a draft dirty.
+        QQuickItem *previewScheme = nullptr;
+        QTRY_VERIFY((previewScheme = objectItem(page, u"elfvisionAppearancePreviewScheme"_s)));
+        press(previewScheme, Qt::Key_End);
+        auto *sample = objectItem(page, u"elfvisionAppearancePreview"_s);
+        QVERIFY(sample);
+        QTRY_VERIFY(QQmlProperty::read(sample, u"palette.base"_s).value<QColor>().lightness() < 128);
+        QCOMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"system"_s);
+        QVERIFY(!textItem(view.rootObject(), u"Apply"_s)->isEnabled());
+        press(previewScheme, Qt::Key_Home);
+
+        // Theme, material and effects changes reach the same popup renderer while the draft is open.
+        QQuickItem *previewSurface = nullptr;
+        QTRY_VERIFY((previewSurface = objectItem(page, u"elfvisionAppearancePreviewSurface"_s)));
+        auto *themes = objectItem(page, u"elfvisionThemeChoice"_s);
+        QVERIFY(themes);
+        auto *themeCatalog = page->property("themeCatalog").value<QObject *>();
+        QVERIFY(themeCatalog);
+        const auto organicIndex = [themeCatalog] {
+            const auto entries = themeCatalog->property("entries").toList();
+            for (qsizetype index = 0; index < entries.size(); ++index) {
+                if (entries[index].toMap().value(u"id"_s).toString() == u"organic-biophilic"_s)
+                    return index + 1; // The system theme leads the menu.
+            }
+            return qsizetype{-1};
+        };
+        QTRY_VERIFY(organicIndex() >= 0);
+        press(themes, Qt::Key_Home);
+        for (qsizetype index = 0; index < organicIndex(); ++index)
+            press(themes, Qt::Key_Down);
+        QCOMPARE(page->property("cfg_themeId").toString(), u"organic-biophilic"_s);
+        QCOMPARE(previewSurface->property("theme").value<QJSValue>().toVariant().toMap().value(u"motion"_s).toString(), u"leaves"_s);
+        auto *effects = objectItem(page, u"elfvisionEffectsMode"_s);
+        QVERIFY(effects);
+        press(effects, Qt::Key_End);
+        QCOMPARE(previewSurface->property("effects").toString(), u"full"_s);
+        captureSettings(view, u"appearance-organic-full"_s);
+        auto *material = objectItem(page, u"elfvisionPreviewMaterial"_s);
+        QVERIFY(material);
+        press(material, Qt::Key_End);
+        QCOMPARE(previewSurface->property("material").toString(), u"frosted-glass"_s);
+        QCOMPARE(previewSurface->property("appliedMaterial").toString(), u"frosted-glass"_s);
+        captureSettings(view, u"appearance-frosted-preview"_s);
+        auto *transparency = textItem(page, u"Allow transparency"_s);
+        QVERIFY(transparency);
+        press(transparency);
+        QCOMPARE(previewSurface->property("appliedMaterial").toString(), u"opaque"_s);
+        press(transparency);
+        click(textItem(view.rootObject(), u"Apply"_s));
+        click(textItem(view.rootObject(), u"Quota window"_s));
+        QTRY_VERIFY(objectItem(view.rootObject(), u"elfvisionPopupSettings"_s));
+        click(textItem(view.rootObject(), u"Appearance"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionAppearanceSettings"_s)));
+        QTRY_VERIFY(page->property("editable").toBool());
+        QCOMPARE(page->property("cfg_themeId").toString(), u"organic-biophilic"_s);
+        QCOMPARE(page->property("cfg_effects").toString(), u"full"_s);
+        QCOMPARE(page->property("cfg_material").toString(), u"frosted-glass"_s);
+        sample = objectItem(page, u"elfvisionAppearancePreview"_s);
+        QVERIFY(sample);
+
         QQuickItem *scheme = nullptr;
-        QTRY_VERIFY((scheme = choiceItem(page, u"dark"_s)));
+        QTRY_VERIFY((scheme = objectItem(page, u"elfvisionSharedColorScheme"_s)));
         QCOMPARE(scheme->property("currentText").toString(), u"System"_s);
         press(scheme, Qt::Key_End);
         QTRY_COMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"dark"_s);
         QCOMPARE(scheme->property("currentText").toString(), u"Dark"_s);
-        auto *sample = objectItem(page, u"elfvisionAppearancePreview"_s);
-        QVERIFY(sample);
         const auto sampleBase = QQmlProperty::read(sample, u"palette.base"_s).value<QColor>();
         const auto sampleText = QQmlProperty::read(sample, u"palette.text"_s).value<QColor>();
         QVERIFY(sampleBase.isValid() && sampleBase.lightness() < 128);

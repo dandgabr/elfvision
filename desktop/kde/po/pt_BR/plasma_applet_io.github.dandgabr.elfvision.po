@@ -312,6 +312,9 @@ msgstr "Cota em nível crítico"
 msgid "Critical threshold"
 msgstr "Limite crítico"
 
+msgid "Current color scheme"
+msgstr "Esquema de cores atual"
+
 msgid "Dark"
 msgstr "Escuro"
 
@@ -422,6 +425,9 @@ msgstr "Vidro fosco"
 
 msgid "Full"
 msgstr "Completo"
+
+msgid "Full plays each theme’s background animation when system animations are enabled."
+msgstr "O modo Completo reproduz a animação de fundo de cada tema quando as animações do sistema estão ativadas."
 
 msgid "Help and reset"
 msgstr "Ajuda e restauração"
@@ -656,6 +662,9 @@ msgstr "Notificações do Plasma"
 msgid "Preview"
 msgstr "Prévia"
 
+msgid "Preview color scheme"
+msgstr "Esquema de cores da prévia"
+
 msgid "Project website"
 msgstr "Site do projeto"
 
@@ -810,6 +819,9 @@ msgstr "Configure o cliente OAuth deste provedor antes de conectar."
 msgid "Set up accounts"
 msgstr "Configurar contas"
 
+msgid "Shared preferences"
+msgstr "Preferências compartilhadas"
+
 msgid "Short"
 msgstr "Curto"
 
@@ -911,6 +923,15 @@ msgstr "Não foi possível ler o arquivo do tema."
 
 msgid "Theme file exceeds 64 KiB"
 msgstr "O arquivo do tema excede 64 KiB."
+
+msgid "Theme files and fonts"
+msgstr "Arquivos de tema e fontes"
+
+msgid "This preview simulates blur. The quota window uses the material shown above because Plasma’s Blur effect is unavailable."
+msgstr "Esta prévia simula o desfoque. A janela de cotas usa o material indicado acima porque o efeito Desfoque do Plasma está indisponível."
+
+msgid "This preview uses an example background. The quota window blurs your desktop."
+msgstr "Esta prévia usa um fundo de exemplo. A janela de cotas desfoca a área de trabalho."
 
 msgid "To move the indicator, enter Edit Mode from the Plasma panel menu."
 msgstr "Para mover o indicador, entre no modo de edição pelo menu do painel do Plasma."

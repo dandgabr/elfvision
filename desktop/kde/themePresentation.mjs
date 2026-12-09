@@ -65,7 +65,7 @@ export function theme(entries, id, colorScheme, system = {}, families = []) {
     const border = ensureContrast(color(scheme.border, preferDark ? '#636874' : '#828b95'), [bg, surface], 3, fg);
     const installed = entry?.fonts;
     return {
-        name: entry?.name ?? '', variant, dark: preferDark, bg, surface, surface2, fg, muted, accent, border,
+        id, origin: entry?.origin, name: entry?.name ?? '', variant, dark: preferDark, bg, surface, surface2, fg, muted, accent, border,
         accentFg: ensureContrast(color(scheme['accent-fg'], fg), [accent], 4.5),
         focus: ensureContrast(accent, backgrounds, 3, fg),
         ok: ensureContrast(color(scheme.ok, preferDark ? '#8ff0a4' : '#186845'), backgrounds, 4.5, fg),
@@ -83,6 +83,7 @@ export function theme(entries, id, colorScheme, system = {}, families = []) {
         opacity: entry?.effects.opacity?.[variant] ?? 0.88,
         texture: entry?.effects.texture ?? 'none',
         motion: entry?.effects.motion ?? 'interaction',
+        particleCount: entry?.effects.particleCount ?? 0,
         optical: entry?.optical ?? '',
     };
 }
@@ -94,28 +95,56 @@ export function appliedMaterial(theme, requested, transparency, nativeFrosted) {
     const candidate = preferred === 'system' ? (nativeFrosted ? 'frosted-glass' : 'opaque') : preferred;
     if (Array.from(theme.compatibleMaterials).includes(candidate) && (candidate !== 'frosted-glass' || nativeFrosted))
         return candidate;
+    if (candidate === 'frosted-glass' && theme.compatibleMaterials.includes('decorative-glass'))
+        return 'decorative-glass';
     return Array.from(theme.compatibleMaterials).includes('translucent') ? 'translucent' : 'opaque';
+}
+
+export function optics(theme, material, decorated, ambient) {
+    if (!decorated)
+        return '';
+    if (theme.optical === 'mesh' || theme.optical === 'pearlescent')
+        return theme.optical;
+    if (ambient && (theme.motion === 'gradient' || theme.motion === 'pulse'))
+        return 'linear';
+    return material === 'decorative-glass' || material === 'frosted-glass' ? 'glass' : '';
 }
 
 export function motionDuration(effects, active, systemDuration) {
     return !active || effects === 'off' || systemDuration <= 1 ? 0 : Math.min(systemDuration, 160);
 }
 
-export function readingOpacity(theme) {
-    // Bound contrast over any painted desktop color, including decorative tint under the reading surface.
+function contrastFloor(theme, endpoints, minimum) {
     const background = channels(theme.bg);
     const inks = [theme.fg, theme.muted].map(ink => luminance(channels(ink)));
     const sufficient = amount => {
-        const minimum = luminance(background.map(channel => channel * amount));
-        const maximum = luminance(background.map(channel => channel * amount + 1 - amount));
+        const [minimum, maximum] = endpoints.map(endpoint => luminance(
+            background.map((channel, index) => channel * amount + endpoint[index] * (1 - amount))));
         return inks.every(ink => (ink < minimum || ink > maximum) && ratio(ink, minimum) >= 4.5 && ratio(ink, maximum) >= 4.5);
     };
-    const minimum = Math.min(1, Math.max(0.72, theme.opacity));
     for (let amount = minimum; amount < 1; amount += 0.01) {
         if (sufficient(amount))
             return amount;
     }
     return 1;
+}
+
+export function readingOpacity(theme) {
+    // An opaque-by-default theme still needs visible transparency after a material override.
+    const preferred = theme.preferredMaterial === 'opaque' ? 0.84 : theme.opacity;
+    return contrastFloor(theme, [[0, 0, 0], [1, 1, 1]], Math.min(1, Math.max(0.72, preferred)));
+}
+
+export function decorationVeil(theme, tint, optics, texture) {
+    if (!optics && !texture)
+        return 0;
+    // Bound overlapping optical highlights and ink marks over either desktop endpoint.
+    const opticalCoverage = optics === 'mesh' ? 0.58 : optics === 'pearlescent' ? 0.36 : optics ? 0.31 : 0;
+    const coverage = 1 - (1 - opticalCoverage) * (texture ? 0.65 : 1);
+    const base = channels(theme.bg);
+    const endpoints = [0, 1].map(extreme => base.map(channel =>
+        (channel * tint + extreme * (1 - tint)) * (1 - coverage) + extreme * coverage));
+    return contrastFloor(theme, endpoints, 0);
 }
 
 export {resolveFont};

@@ -57,10 +57,48 @@ test('Plasma materials honor transparency, theme compatibility and native blur i
     assertEqual(Appearance.appliedMaterial(glass, 'decorative-glass', true, true), 'translucent');
     assertEqual(Appearance.appliedMaterial(glass, 'system', false, true), 'opaque');
     assertEqual(Appearance.appliedMaterial({...glass, compatibleMaterials: ['opaque']}, 'frosted-glass', true, true), 'opaque');
+    assertEqual(Appearance.appliedMaterial({...glass,
+        compatibleMaterials: [...glass.compatibleMaterials, 'decorative-glass']}, 'system', true, false), 'decorative-glass');
     assertEqual(Appearance.motionDuration('full', true, 1), 0);
     assertEqual(Appearance.motionDuration('full', false, 100), 0);
     assertEqual(Appearance.motionDuration('off', true, 100), 0);
     assertEqual(Appearance.motionDuration('subtle', true, 100), 100);
+});
+
+test('all Plasma built-ins keep their GNOME effect profiles in both color schemes', () => {
+    const data = GLib.dir_make_tmp('elfvision-effect-profiles-XXXXXX');
+    try {
+        const {entries, rejected} = runCatalog(data);
+        assertEqual(rejected, []);
+        const ambient = [];
+        for (const entry of entries) {
+            for (const variant of ['light', 'dark']) {
+                const theme = Appearance.theme(entries, entry.id, variant);
+                assertEqual([theme.texture, theme.motion, theme.particleCount],
+                    [entry.effects.texture, entry.effects.motion, entry.effects.particleCount]);
+                assertEqual(Appearance.contrast(theme.fg, theme.bg) >= 4.5, true);
+                assertEqual(Appearance.readingOpacity(theme) < 1, true, entry.id + ' ' + variant);
+                for (const material of entry.effects.compatibleMaterials) {
+                    assertEqual(Appearance.appliedMaterial(theme, material, true, true), material);
+                    assertEqual(Appearance.appliedMaterial(theme, material, false, true), 'opaque');
+                }
+                const optics = Appearance.optics(theme, theme.preferredMaterial, true, true);
+                const veil = Appearance.decorationVeil(theme, Appearance.readingOpacity(theme), optics, theme.texture !== 'none');
+                assertEqual(veil >= 0 && veil <= 1, true);
+                if (theme.id === 'holographic-foil-iridescent' && variant === 'dark')
+                    assertEqual(veil > 0, true);
+                if (variant === 'light' && (theme.particleCount || ['gradient', 'pulse'].includes(theme.motion)))
+                    ambient.push([theme.id, theme.particleCount || optics]);
+                assertEqual(Appearance.optics(theme, theme.preferredMaterial, false, true), '');
+            }
+        }
+        assertEqual(ambient.sort(), [
+            ['ai-native-generative-ui', 'linear'], ['aurora-mesh-gradient', 'mesh'], ['lunarpunk', 4],
+            ['nanopunk', 'linear'], ['organic-biophilic', 8], ['solarpunk', 8],
+        ]);
+    } finally {
+        Gio.Subprocess.new(['rm', '-rf', '--', data], Gio.SubprocessFlags.NONE).wait_check(null);
+    }
 });
 
 test('Plasma theme colors remain legible and unavailable font families use declared fallback', () => {

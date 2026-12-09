@@ -66,11 +66,12 @@ ColumnLayout {
 
     Controls.ComboBox {
         id: selection
+        objectName: "elfvisionThemeChoice"
         Layout.fillWidth: true
         model: root.choices
         textRole: "name"
         valueRole: "id"
-        currentIndex: Math.max(0, indexOfValue(root.selectedId))
+        currentIndex: Math.max(0, root.choices.findIndex(choice => choice.id === root.selectedId))
         Accessible.name: i18n("Theme")
         onActivated: root.themeSelected(currentValue)
     }
@@ -89,111 +90,82 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-
-        Repeater {
-            model: [{id: "light", name: i18n("Light")}, {id: "dark", name: i18n("Dark")}]
-            delegate: Rectangle {
-                id: sample
-                required property var modelData
-                readonly property var tokens: Appearance.theme(root.entries, root.selectedId, modelData.id, {
-                    accent: Kirigami.Theme.highlightColor,
-                }, root.families)
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                implicitHeight: caption.implicitHeight + Kirigami.Units.largeSpacing
-                color: tokens.bg
-                radius: tokens.controlRadius
-                border.color: tokens.border
-                border.width: tokens.borderWidth
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Kirigami.Units.smallSpacing
-                    anchors.rightMargin: Kirigami.Units.smallSpacing
-                    Rectangle {
-                        implicitWidth: Kirigami.Units.smallSpacing
-                        implicitHeight: implicitWidth
-                        radius: implicitWidth / 2
-                        color: sample.tokens.focus
-                    }
-                    Controls.Label {
-                        id: caption
-                        Layout.fillWidth: true
-                        text: sample.modelData.name
-                        color: sample.tokens.fg
-                        font.family: sample.tokens.displayFamily || Kirigami.Theme.defaultFont.family
-                        wrapMode: Text.Wrap
-                    }
-                }
-            }
-        }
+    Controls.ToolButton {
+        id: detailButton
+        checkable: true
+        text: i18n("Theme files and fonts")
+        icon.name: checked ? "go-down" : "go-next"
     }
 
-    Controls.Label {
+    ColumnLayout {
+        visible: detailButton.checked
         Layout.fillWidth: true
-        text: i18n("Compatible materials: %1", Array.from(root.selectedTheme?.effects?.compatibleMaterials
-            ?? ["opaque", "translucent", "decorative-glass", "frosted-glass"]).map(id => root.materialTitle(id)).join(i18nc("List separator", ", ")))
-        wrapMode: Text.Wrap
-    }
 
-    Flow {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-        Controls.Button {
-            text: i18n("Open themes folder")
-            enabled: Boolean(root.catalog)
-            onClicked: folderError.visible = !root.catalog.openFolder()
-        }
-        Controls.Button {
-            text: i18n("Reload themes")
-            enabled: Boolean(root.catalog) && !root.catalog.installing
-            onClicked: root.catalog.refresh()
-        }
-    }
-
-    Controls.Label {
-        id: folderError
-        Layout.fillWidth: true
-        visible: false
-        text: i18n("The themes folder could not be opened.")
-        wrapMode: Text.Wrap
-    }
-
-    Repeater {
-        model: root.catalog?.rejected ?? []
-        delegate: Controls.Label {
-            required property var modelData
+        Controls.Label {
             Layout.fillWidth: true
-            text: modelData.id ? i18n("%1: %2", modelData.id, root.rejectionMessage(modelData.problem)) : root.rejectionMessage(modelData.problem)
-            textFormat: Text.PlainText
-            wrapMode: Text.WrapAnywhere
-        }
-    }
-
-    Repeater {
-        model: root.roles
-        delegate: Controls.Label {
-            required property var modelData
-            readonly property var stack: root.selectedTheme?.fonts?.[modelData.id]
-            readonly property string family: Appearance.resolveFont(stack, root.families)
-            Layout.fillWidth: true
-            visible: Boolean(stack?.name)
-            text: stack?.name?.toLowerCase() === family.toLowerCase()
-                ? i18n("%1 font: %2 (installed)", modelData.title, family)
-                : i18n("%1 font: %2 → %3", modelData.title, stack?.name ?? "", family)
-            textFormat: Text.PlainText
+            text: i18n("Compatible materials: %1", Array.from(root.selectedTheme?.effects?.compatibleMaterials
+                ?? ["opaque", "translucent", "decorative-glass", "frosted-glass"]).map(id => root.materialTitle(id)).join(i18nc("List separator", ", ")))
             wrapMode: Text.Wrap
         }
-    }
 
-    Controls.Button {
-        visible: root.suggestedFiles.length > 0
-        enabled: !root.catalog?.installing
-        text: i18n("Install suggested fonts…")
-        onClicked: {
-            confirm.files = root.suggestedFiles.slice()
-            confirm.open()
+        Flow {
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+            Controls.Button {
+                text: i18n("Open themes folder")
+                enabled: Boolean(root.catalog)
+                onClicked: folderError.visible = !root.catalog.openFolder()
+            }
+            Controls.Button {
+                text: i18n("Reload themes")
+                enabled: Boolean(root.catalog) && !root.catalog.installing
+                onClicked: root.catalog.refresh()
+            }
+        }
+
+        Controls.Label {
+            id: folderError
+            Layout.fillWidth: true
+            visible: false
+            text: i18n("The themes folder could not be opened.")
+            wrapMode: Text.Wrap
+        }
+
+        Repeater {
+            model: root.catalog?.rejected ?? []
+            delegate: Controls.Label {
+                required property var modelData
+                Layout.fillWidth: true
+                text: modelData.id ? i18n("%1: %2", modelData.id, root.rejectionMessage(modelData.problem)) : root.rejectionMessage(modelData.problem)
+                textFormat: Text.PlainText
+                wrapMode: Text.WrapAnywhere
+            }
+        }
+
+        Repeater {
+            model: root.roles
+            delegate: Controls.Label {
+                required property var modelData
+                readonly property var stack: root.selectedTheme?.fonts?.[modelData.id]
+                readonly property string family: Appearance.resolveFont(stack, root.families)
+                Layout.fillWidth: true
+                visible: Boolean(stack?.name)
+                text: stack?.name?.toLowerCase() === family.toLowerCase()
+                    ? i18n("%1 font: %2 (installed)", modelData.title, family)
+                    : i18n("%1 font: %2 → %3", modelData.title, stack?.name ?? "", family)
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+        }
+
+        Controls.Button {
+            visible: root.suggestedFiles.length > 0
+            enabled: !root.catalog?.installing
+            text: i18n("Install suggested fonts…")
+            onClicked: {
+                confirm.files = root.suggestedFiles.slice()
+                confirm.open()
+            }
         }
     }
 
@@ -204,26 +176,13 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
-    Controls.Dialog {
+    Kirigami.PromptDialog {
         id: confirm
         property var files: []
-        anchors.centerIn: Controls.Overlay.overlay
-        width: Math.min(root.width, Kirigami.Units.gridUnit * 20)
-        modal: true
         title: i18n("Install suggested fonts?")
-        standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
+        subtitle: i18n("Download %1 from GitHub and install the OFL-licensed fonts for your user account?",
+            [...new Set(files.map(file => file.family))].join(i18nc("List separator", ", ")))
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         onAccepted: root.catalog?.installFonts(files.map(file => file.id))
-        contentItem: Item {
-            implicitHeight: prompt.implicitHeight
-
-            Controls.Label {
-                id: prompt
-                width: Math.max(0, confirm.width - confirm.leftPadding - confirm.rightPadding)
-                text: i18n("Download %1 from GitHub and install the OFL-licensed fonts for your user account?",
-                    [...new Set(confirm.files.map(file => file.family))].join(i18nc("List separator", ", ")))
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
-            }
-        }
     }
 }

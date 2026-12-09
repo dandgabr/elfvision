@@ -42,8 +42,14 @@ appears before Week when both are available. The window labels the last reading
 when collection is unavailable.
 
 **Appearance** offers the Plasma theme and Elfvision themes, materials,
-transparency, effects, and an optional installation of suggested fonts. The
-widget follows the Plasma session language and regional formats. **Alerts**
+transparency, effects, and an optional installation of suggested fonts. Use the
+light and dark preview to check a theme before applying it. **Subtle** shows
+static textures and optical details. **Full** also animates compatible themes,
+such as falling leaves in Organic and Solarpunk, when Plasma animations are on.
+**Off** keeps the selected material. Frosted glass uses KWin's Blur effect and
+falls back to decorative glass when blur is unavailable.
+
+The widget follows the Plasma session language and regional formats. **Alerts**
 contains a separate Plasma notification switch and a test action. **Help and reset**
 can restore presentation defaults for the current widget.
 

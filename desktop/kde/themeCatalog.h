@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QProcess>
+#include <QQuickItem>
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
@@ -28,7 +30,9 @@ public:
     QString status() const { return m_status; }
     bool installing() const { return m_operation == Operation::Fonts; }
     bool frostedSupported() const;
+    Q_INVOKABLE bool ownsPopupFrame(QWindow *window) const;
     Q_INVOKABLE bool nativeFrosted(QWindow *window) const;
+    Q_INVOKABLE void setPopupMaterial(QWindow *window, const QString &material);
     Q_INVOKABLE void refresh();
     Q_INVOKABLE bool openFolder();
     Q_INVOKABLE void installFonts(const QStringList &ids);
@@ -45,9 +49,17 @@ private:
     void finish(bool succeeded);
     void refreshFonts();
     void setStatus(const QString &status);
+    void clearPopupMaterial();
+    Q_SLOT void schedulePopupBlur();
+    bool eventFilter(QObject *object, QEvent *event) override;
 
     QProcess m_process;
     QTimer m_timeout;
+    QTimer m_popupBlurUpdate;
+    QPointer<QWindow> m_popupWindow;
+    QPointer<QQuickItem> m_popupFrame;
+    qreal m_popupFrameOpacity = 1;
+    QString m_popupMaterial;
     QByteArray m_output;
     Operation m_operation = Operation::Idle;
     QVariantList m_entries;

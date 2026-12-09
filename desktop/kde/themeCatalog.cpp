@@ -6,10 +6,13 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QEvent>
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QQuickWindow>
+#include <QRegion>
 #include <QSet>
 #include <QStandardPaths>
 #include <QUrl>
@@ -28,6 +31,22 @@ Plasma::Theme *plasmaTheme()
 {
     static auto theme = new Plasma::Theme(QCoreApplication::instance());
     return theme;
+}
+
+QQuickItem *popupFrame(QWindow *window)
+{
+    auto *quickWindow = qobject_cast<QQuickWindow *>(window);
+    if (!quickWindow || (!window->inherits("PlasmaQuick::AppletPopup") && !window->inherits("PlasmaQuick::Dialog")))
+        return nullptr;
+
+    // Plasma exposes themed and solid window frames, but no paint-free frame that keeps
+    // its margins, mask and shadows. Suppress just that item's paint on known Plasma
+    // popup implementations. Leave unfamiliar popup implementations untouched.
+    for (auto *item : quickWindow->contentItem()->childItems()) {
+        if (item->inherits("PlasmaQuick::DialogBackground"))
+            return item;
+    }
+    return nullptr;
 }
 }
 
@@ -49,12 +68,26 @@ ThemeCatalog::ThemeCatalog(QObject *parent)
             finish(false);
     });
     connect(&m_timeout, &QTimer::timeout, &m_process, &QProcess::kill);
-    connect(plasmaTheme(), &Plasma::Theme::themeChanged, this, &ThemeCatalog::frostedSupportedChanged);
+    m_popupBlurUpdate.setSingleShot(true);
+    connect(&m_popupBlurUpdate, &QTimer::timeout, this, [this] {
+        if (m_popupWindow) {
+            KWindowEffects::enableBlurBehind(m_popupWindow, m_popupMaterial == QStringLiteral("frosted-glass"),
+                                             m_popupWindow->mask());
+            // Wayland applies the blur change on the next surface commit. Request a
+            // frame even when only the compositor material changed.
+            static_cast<QQuickWindow *>(m_popupWindow.data())->update();
+        }
+    });
+    connect(plasmaTheme(), &Plasma::Theme::themeChanged, this, [this] {
+        Q_EMIT frostedSupportedChanged();
+        schedulePopupBlur();
+    });
     QTimer::singleShot(0, this, &ThemeCatalog::refresh);
 }
 
 ThemeCatalog::~ThemeCatalog()
 {
+    clearPopupMaterial();
     m_timeout.stop();
     m_process.disconnect(this);
     if (m_process.state() != QProcess::NotRunning) {
@@ -65,14 +98,67 @@ ThemeCatalog::~ThemeCatalog()
 
 bool ThemeCatalog::frostedSupported() const
 {
-    return plasmaTheme()->blurBehindEnabled() && KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
+    return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
 }
 
 bool ThemeCatalog::nativeFrosted(QWindow *window) const
 {
-    // Only the actual Plasma popup has the theme-managed background and blur region.
-    return window && (window->inherits("PlasmaQuick::AppletPopup") || window->inherits("PlasmaQuick::Dialog"))
-        && frostedSupported();
+    return ownsPopupFrame(window) && frostedSupported();
+}
+
+bool ThemeCatalog::ownsPopupFrame(QWindow *window) const
+{
+    return popupFrame(window) != nullptr;
+}
+
+void ThemeCatalog::setPopupMaterial(QWindow *window, const QString &material)
+{
+    if (window != m_popupWindow)
+        clearPopupMaterial();
+    auto *frame = popupFrame(window);
+    if (!frame)
+        return;
+
+    if (window != m_popupWindow) {
+        m_popupWindow = window;
+        m_popupFrame = frame;
+        m_popupFrameOpacity = frame->opacity();
+        frame->setOpacity(0);
+        window->installEventFilter(this);
+        connect(frame, SIGNAL(maskChanged()), this, SLOT(schedulePopupBlur()));
+    }
+    m_popupMaterial = material;
+    schedulePopupBlur();
+}
+
+void ThemeCatalog::clearPopupMaterial()
+{
+    m_popupBlurUpdate.stop();
+    if (m_popupFrame) {
+        m_popupFrame->disconnect(this);
+        m_popupFrame->setOpacity(m_popupFrameOpacity);
+        m_popupFrame.clear();
+    }
+    if (m_popupWindow) {
+        m_popupWindow->removeEventFilter(this);
+        KWindowEffects::enableBlurBehind(m_popupWindow, plasmaTheme()->blurBehindEnabled(), m_popupWindow->mask());
+        m_popupWindow.clear();
+    }
+}
+
+void ThemeCatalog::schedulePopupBlur()
+{
+    if (m_popupWindow)
+        m_popupBlurUpdate.start();
+}
+
+bool ThemeCatalog::eventFilter(QObject *object, QEvent *event)
+{
+    if (object == m_popupWindow && event->type() == QEvent::Show) {
+        Q_EMIT frostedSupportedChanged();
+        schedulePopupBlur();
+    }
+    return QObject::eventFilter(object, event);
 }
 
 void ThemeCatalog::refreshFonts()
