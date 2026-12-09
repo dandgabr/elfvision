@@ -3,8 +3,8 @@
     python3 -I tools/import-client-ids.py [--force] [codex ...]
 
 For each provider this looks first for the client id the AI tool installed on this
-computer uses (a public identifier embedded in its program; no token or credential
-file is read), then in that tool's open-source code, and writes the result to
+computer uses (from its program or an isolated login prompt), then in that tool's
+open-source code, and writes the result to
 ~/.config/gnome-ai-quota/providers.local.json (directory 0700, file 0600).
 
 The ids are never printed, never go into the repository and are not read by the
@@ -133,14 +133,22 @@ def open_https(target, timeout):
     return _https_only_opener().open(target, timeout=timeout)
 
 
-def google_client_from_url(url):
+AUTHORIZATION = {
+    'antigravity': ('accounts.google.com', ('/o/oauth2/auth', '/o/oauth2/v2/auth'),
+                    r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', []),
+    'codex': ('auth.openai.com', ('/oauth/authorize',), PROVIDERS['codex']['id_pattern'], ['login']),
+    'claude': ('claude.com', ('/cai/oauth/authorize',), PROVIDERS['claude']['id_pattern'], ['auth', 'login']),
+}
+
+
+def harness_client_from_url(provider, value):
+    host, paths, pattern, _ = AUTHORIZATION[provider]
     try:
-        parsed = urllib.parse.urlsplit(url)
-        if (parsed.scheme != 'https' or parsed.netloc != 'accounts.google.com'
-                or parsed.path not in ('/o/oauth2/auth', '/o/oauth2/v2/auth')):
+        parsed = urllib.parse.urlsplit(value)
+        if (parsed.scheme != 'https' or parsed.netloc != host or parsed.path not in paths):
             return None
         ids = urllib.parse.parse_qs(parsed.query).get('client_id', [])
-        if len(ids) == 1 and re.fullmatch(r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', ids[0]):
+        if len(ids) == 1 and re.fullmatch(pattern, ids[0]):
             return ids[0]
     except ValueError:
         pass
@@ -153,35 +161,32 @@ def select_google_clients(identities, observed):
     return [observed] if observed in identities else []
 
 
-def observe_google_client(binary):
-    """Observe the public authorization URL without opening a browser or sharing user state."""
+def observe_harness_client(binary, provider):
+    """Read the client identifier from a fresh, offline login without completing it."""
     bwrap = shutil.which('bwrap')
     if not bwrap:
         return None
+    executable = '/' + PROVIDERS[provider]['command']
     with tempfile.TemporaryDirectory(prefix='elfvision-oauth-discovery-') as directory:
         root = pathlib.Path(directory)
         (root / 'runtime').mkdir(mode=0o700)
         (root / 'passwd').write_text(f'elfvision:x:{os.getuid()}:{os.getgid()}:Elfvision:/work:/bin/sh\n')
         helper = root / 'browser-probe'
-        helper.write_text('#!/usr/bin/python3 -I\nimport pathlib,re,sys,urllib.parse\n'
+        helper.write_text('#!/usr/bin/python3 -I\nimport pathlib,sys\n'
                           'for value in sys.argv[1:]:\n'
-                          ' if not value.startswith("https://accounts.google.com/") or len(value) > 8192: continue\n'
-                          ' url = urllib.parse.urlsplit(value)\n'
-                          ' if url.path not in ("/o/oauth2/auth", "/o/oauth2/v2/auth"): continue\n'
-                          ' ids = urllib.parse.parse_qs(url.query).get("client_id", [])\n'
-                          ' if len(ids) == 1 and re.fullmatch(r"[0-9]{12,13}-[a-z0-9]{30,34}\\.apps\\.googleusercontent\\.com", ids[0]):\n'
-                          '  pathlib.Path("/work/client-id").write_text(ids[0])\n'
-                          '  break\n')
+                          ' if not value.startswith("https://") or len(value) > 8192: continue\n'
+                          ' pathlib.Path("/work/authorization-url").write_text(value)\n'
+                          ' break\n')
         helper.chmod(0o700)
         (root / 'xdg-open').symlink_to(helper.name)
         command = [bwrap, '--die-with-parent', '--unshare-all', '--ro-bind', '/usr', '/usr',
                    '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/lib', '/lib',
                    '--symlink', 'usr/bin', '/bin', '--dev', '/dev', '--proc', '/proc',
                    '--tmpfs', '/tmp', '--ro-bind', str(root / 'passwd'), '/etc/passwd',
-                   '--bind', directory, '/work', '--ro-bind', str(binary), '/agy', '--chdir', '/work',
+                   '--bind', directory, '/work', '--ro-bind', str(binary), executable, '--chdir', '/work',
                    '--clearenv', '--setenv', 'HOME', '/work', '--setenv', 'XDG_RUNTIME_DIR', '/work/runtime',
                    '--setenv', 'PATH', '/work:/usr/bin', '--setenv', 'BROWSER', '/work/browser-probe',
-                   '--setenv', 'TERM', 'xterm-256color', '/agy']
+                   '--setenv', 'TERM', 'xterm-256color', executable, *AUTHORIZATION[provider][3]]
         master, slave = pty.openpty()
         child = None
         try:
@@ -191,23 +196,23 @@ def observe_google_client(binary):
             selected = False
             while time.monotonic() < deadline:
                 try:
-                    fd = os.open(root / 'client-id', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    fd = os.open(root / 'authorization-url', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
                 except FileNotFoundError:
                     pass
                 else:
                     with os.fdopen(fd, 'rb') as source:
                         if not stat.S_ISREG(os.fstat(fd).st_mode):
                             return None
-                        observed = source.read(128).decode('ascii', errors='ignore')
-                    if re.fullmatch(r'[0-9]{12,13}-[a-z0-9]{30,34}\.apps\.googleusercontent\.com', observed):
+                        observed = harness_client_from_url(provider, source.read(8193).decode('ascii', errors='ignore'))
+                    if observed:
                         return observed
                 if select.select([master], [], [], 0.1)[0]:
                     output = (output + os.read(master, 65536))[-65536:]
-                    if not selected and b'Select login method' in output and b'Google OAuth' in output:
+                    if provider == 'antigravity' and not selected and b'Select login method' in output and b'Google OAuth' in output:
                         os.write(master, b'\r')
                         selected = True
-                    for candidate in re.findall(rb'https://accounts\.google\.com/[^\s"\x1b]+', output):
-                        observed = google_client_from_url(candidate.decode('ascii', errors='ignore'))
+                    for candidate in re.findall(rb'https://[^\s"<>\x1b]+', output):
+                        observed = harness_client_from_url(provider, candidate.decode('ascii', errors='ignore'))
                         if observed:
                             return observed
                 if child.poll() is not None:
@@ -232,7 +237,7 @@ def google_pair(spec):
 
     Every candidate id is tried with every candidate secret against Google's token address
     with a made-up code: `invalid_grant` means the id and the secret belong together,
-    `invalid_client` that they do not. No credential is involved or sent."""
+    `invalid_client` that they do not. This uses no account sign-in code or session token."""
     path = shutil.which(spec['command'])
     if not path:
         return None, None
@@ -245,7 +250,7 @@ def google_pair(spec):
     secrets = {m.decode()[:35] for m in re.findall(rb'GOCSPX-[A-Za-z0-9_-]{20,}', data)}
     if not ids or not secrets or len(ids) > 16 or len(secrets) > 16:
         return None, None
-    observed = observe_google_client(pathlib.Path(path).resolve()) if len(ids) > 1 else None
+    observed = observe_harness_client(pathlib.Path(path).resolve(), 'antigravity') if len(ids) > 1 else None
     candidates = select_google_clients(ids, observed)
     pairs = []
     for client_id in candidates:
@@ -348,7 +353,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('providers', nargs='*', default=list(PROVIDERS))
     parser.add_argument('--force', action='store_true', help='replace an id that is already set')
-    parser.add_argument('--local-only', action='store_true', help='use the installed tool as the source')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--local-only', action='store_true', help='use the installed tool as the source')
+    source.add_argument('--public-only', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--output', type=pathlib.Path, default=CONFIG, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
@@ -373,13 +380,20 @@ def main():
             continue
         spec = PROVIDERS[name]
         discovered = {}
-        if spec.get('custom') == 'google_pair':
+        if args.public_only:
+            client_id, source = from_public_source(spec)
+        elif spec.get('custom') == 'google_pair':
             found, source = google_pair(spec)
             client_id = found['clientId'] if found else None
             if found:
                 discovered['clientSecret'] = found['clientSecret']
         else:
             client_id, source = from_binary(spec)
+            if not client_id:
+                command = shutil.which(spec['command'])
+                if command:
+                    client_id = observe_harness_client(pathlib.Path(command).resolve(), name)
+                    source = 'the installed tool’s sign-in'
             if not client_id and not args.local_only:
                 client_id, source = from_public_source(spec)
         if not client_id:

@@ -141,7 +141,7 @@ apply to Live and require an existing profile.
 | `key` | Existing `connector` for an API key provider. Prompts for private `key` input. |
 | `connect` | Existing `connector` for an OAuth provider with local OAuth client configuration. Requires `acceptTerms: true` if the provider requires consent and the profile has yet to record it. Starts browser authorization with optional private `oauth-code` input. |
 | `oauth-client` | OAuth `provider` or a `connector` from which to resolve it. Prompts for private `oauth-client` input. Updates that provider's local OAuth client configuration. |
-| `oauth-client-import` | OAuth `provider` or a `connector` from which to resolve it. Discovers the client configuration from the installed tool and updates the same private configuration. The response contains no client values. |
+| `oauth-client-import` | OAuth `provider` or a `connector` from which to resolve it. Discovers the client configuration from the installed tool and updates the private configuration. If discovery finds no match, a complete saved client remains usable. Codex can use the official public source when neither a local nor saved client is available. The response contains no client values. |
 | `bind` | Existing `connector` and optional vault `collection`. Looks up and binds an existing credential. Supply a collection to narrow the search when the match is ambiguous. |
 | `move` | Bound `connector` and target vault `collection`. Copies the credential and publishes the target binding. Repeat a pending move with the same target, or explicitly cancel it. |
 | `cancel-move` | `connector` and `confirm: true`. Cancels an unpublished transfer. |

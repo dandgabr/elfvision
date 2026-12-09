@@ -447,6 +447,9 @@ msgstr "Ajuda e restauração"
 msgid "Hide quota details"
 msgstr "Ocultar detalhes de cota"
 
+msgid "If no local or saved client is available, Elfvision can use the client ID from the official Codex source code."
+msgstr "Se nenhum cliente local ou salvo estiver disponível, o Elfvision pode usar o ID do cliente publicado no código-fonte oficial do Codex."
+
 msgid "If required by the provider"
 msgstr "Se exigido pelo provedor"
 
@@ -637,6 +640,9 @@ msgstr "Nenhum"
 
 msgid "OAuth client ID"
 msgstr "ID do cliente OAuth"
+
+msgid "OAuth client saved from the official Codex source code. Connect the account in your browser to sign in."
+msgstr "Cliente OAuth salvo a partir do código-fonte oficial do Codex. Conecte a conta pelo navegador para entrar."
 
 msgid "OAuth client saved. Connect the account in your browser to sign in."
 msgstr "Cliente OAuth salvo. Conecte a conta pelo navegador para entrar."
@@ -950,6 +956,9 @@ msgstr "A pasta de temas contém itens demais."
 
 msgid "The themes folder could not be opened."
 msgstr "Não foi possível abrir a pasta de temas."
+
+msgid "The tool did not supply a new OAuth client. The saved Elfvision client is available for browser sign-in."
+msgstr "A ferramenta não forneceu um novo cliente OAuth. O cliente já salvo no Elfvision pode ser usado para entrar pelo navegador."
 
 msgid "Theme"
 msgstr "Tema"

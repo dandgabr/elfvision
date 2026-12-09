@@ -282,9 +282,14 @@ ConfigPresentation {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: page.op.state === "succeeded" && ["oauth-client", "oauth-client-import"].includes(page.op.result?.result)
+            visible: page.op.state === "succeeded"
+                && ["oauth-client", "oauth-client-import", "oauth-client-existing", "oauth-client-public"].includes(page.op.result?.result)
             type: Kirigami.MessageType.Positive
-            text: i18n("OAuth client saved. Connect the account in your browser to sign in.")
+            text: page.op.result?.result === "oauth-client-existing"
+                ? i18n("The tool did not supply a new OAuth client. The saved Elfvision client is available for browser sign-in.")
+                : page.op.result?.result === "oauth-client-public"
+                ? i18n("OAuth client saved from the official Codex source code. Connect the account in your browser to sign in.")
+                : i18n("OAuth client saved. Connect the account in your browser to sign in.")
         }
 
         Controls.Label {

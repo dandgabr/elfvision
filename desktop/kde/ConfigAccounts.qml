@@ -209,7 +209,8 @@ ColumnLayout {
                         visible: !accounts.demo && !row.borrowed && row.canBorrow && row.provider.auth === "oauth-pkce"
                         text: i18n("Import OAuth client from local tool…")
                         onTriggered: accounts.settingsPage.confirm(
-                            i18n("Import the OAuth client ID and any available client secret from the installed %1 tool? This replaces the client settings for this provider. Existing Elfvision accounts from this provider may need to sign in again.", row.provider.name),
+                            i18n("Import the OAuth client ID and any available client secret from the installed %1 tool? This replaces the client settings for this provider. Existing Elfvision accounts from this provider may need to sign in again.", row.provider.name)
+                            + (row.provider.id === "codex" ? "\n\n" + i18n("If no local or saved client is available, Elfvision can use the client ID from the official Codex source code.") : ""),
                             {action: "oauth-client-import", connector: row.modelData.id})
                     }
                     Controls.MenuItem {

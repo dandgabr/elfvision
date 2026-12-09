@@ -81,7 +81,9 @@ test('configuration OAuth client input stays in the private local file', async (
 
 test('configuration imports a tool OAuth client without returning its values', async () => {
     const {runConfigurationOperation, applyConfiguration} = await import('../lib/services/configuration.js');
+    const {writeOAuthClient} = await import('../lib/services/guiOAuth.js');
     const directory = tmpDir();
+    const localPath = `${directory}/providers.local.json`;
     const profile = openPortableProfile(directory);
     await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
     const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'antigravity'}, context);
@@ -101,7 +103,11 @@ test('configuration imports a tool OAuth client without returning its values', a
     assertTrue(!JSON.stringify(imported).includes('fixture-harness'));
     assertEqual(imported.configuration.connectors[0].credentialMode, 'extension');
     assertEqual(await runConfigurationOperation(profile, {...request, revision: 3},
-        {...context, discoverOAuthClient: async () => null}).catch(error => error.code), 'oauth_client_not_found');
+        {...context, localPath, discoverOAuthClient: async () => null}).catch(error => error.code), 'oauth_client_not_found');
+    await writeOAuthClient('antigravity', JSON.stringify(synthetic), {localPath});
+    const saved = await runConfigurationOperation(profile, {...request, revision: 3},
+        {...context, localPath, discoverOAuthClient: async () => null});
+    assertEqual(saved, {result: 'oauth-client-existing', revision: 3});
     assertEqual((await profile.load()).revision, 3);
 });
 
@@ -125,6 +131,30 @@ test('configuration vault binding reports a missing Elfvision credential without
         .catch(error => error.code), 'credential_missing');
     assertEqual((await profile.load()).bindings, {});
     assertEqual((await profile.load()).revision, 2);
+});
+
+test('configuration Codex public fallback preserves an existing client and reports the source', async () => {
+    const {runConfigurationOperation, applyConfiguration} = await import('../lib/services/configuration.js');
+    const {writeOAuthClient} = await import('../lib/services/guiOAuth.js');
+    const directory = tmpDir();
+    const localPath = `${directory}/providers.local.json`;
+    const profile = openPortableProfile(directory);
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'codex'}, context);
+    const request = {revision: 2, action: 'oauth-client-import', connector: added.connectors[0].id};
+    const searches = [];
+    const discoverOAuthClient = async (_id, {publicOnly}) => {
+        searches.push(publicOnly === true);
+        return publicOnly ? {clientId: 'public-fixture'} : null;
+    };
+    const result = await runConfigurationOperation(profile, request, {...context, localPath, discoverOAuthClient});
+    assertEqual(result.result, 'oauth-client-public');
+    assertEqual(searches.splice(0), [false, true]);
+    const reused = await runConfigurationOperation(profile, {...request, revision: result.revision},
+        {...context, localPath, discoverOAuthClient});
+    assertEqual(reused.result, 'oauth-client-existing');
+    assertEqual(searches, [false]);
+    assertEqual(await writeOAuthClient('codex', 'other-client', {localPath, preserveExisting: true}), false);
 });
 
 test('configuration OAuth can finish by manual code and disposes sign-in resources', async () => {
