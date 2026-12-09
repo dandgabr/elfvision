@@ -1,13 +1,30 @@
 # Usage and settings
 
-Elfvision's GNOME Shell extension and KDE Plasma applet share one local
-configuration service. See [Getting started](../README.md#getting-started) for
-installation. The top-bar and theme controls described below are specific to
-GNOME.
+The GNOME Shell extension and KDE Plasma widget use one local configuration
+service. Follow the [installation guide](install.md) to install or update
+either desktop integration.
+
+## Try Demo first
+
+1. In GNOME open **Preferences → Account setup** and press **Configure** in
+   **Local service**. In Plasma right-click Elfvision and choose
+   **Configure Elfvision → Accounts → Start configuration service**.
+2. Start the Demo monitor. In GNOME use the **Start Demo monitor** row. In Plasma
+   find **Start Demo monitor** under **Demo settings**.
+3. Open Elfvision from the panel. Expand a provider card to check its windows
+   and reset times. Select **Refresh** to update the fictional readings.
+4. In GNOME use **General → Top bar** and **Popup** to adjust the display.
+   In Plasma right-click and choose **Items in the panel…**, or open **Quota
+   window** in widget settings. Select the Demo account list when editing
+   mode-specific choices.
+5. Return to account settings to stop Demo. To edit the sample accounts or
+   scenario, create a profile and select the Demo account settings.
+
+Demo uses fictional data and does not require a provider account, browser or vault.
 
 ## Reading the top bar
 
-Each item represents one connector. It shows the provider icon, the highest used
+In GNOME, each top-bar item represents one connector. It shows the provider icon, the highest used
 percentage among that connector's quota windows (by default; **General → Top bar → Main metric** can pin the session or week window), a window suffix (`5h`, `W` or
 `M`) and a small progress bar. Monetary connectors show the reported amount;
 progress bars appear only when a cap is known. Hover for
@@ -34,6 +51,8 @@ connectors from the account setup page. Use **?** for the indicator legend,
 
 ## Settings
 
+### Plasma panel and quota window
+
 The Plasma panel can show several accounts at a glance. Right-click the widget
 and choose **Items in the panel…** to set the maximum, pick accounts, and reorder
 them without opening the quota window. The `+N` label counts other active
@@ -44,8 +63,8 @@ when collection is unavailable.
 **Appearance** offers the Plasma theme and Elfvision themes, materials,
 transparency, effects, and an optional installation of suggested fonts. Use the
 light and dark preview to check a theme before applying it. **Subtle** shows
-static textures and optical details. **Full** also animates compatible themes,
-such as falling leaves in Organic and Solarpunk, when Plasma animations are on.
+static textures and optical details. **Full** also animates compatible themes when Plasma animations are on.
+The Organic theme displays falling leaves.
 **Off** keeps the selected material. Frosted glass uses KWin's Blur effect and
 falls back to decorative glass when blur is unavailable.
 
@@ -58,38 +77,62 @@ Use **Reload themes** after editing a file. Local theme declarations use
 static surfaces. Font installation uses the reviewed Elfvision manifest and
 may require reopening the Plasma session before the new fonts appear.
 
-Open **Preferences → Account setup** in GNOME or **Configure Elfvision** in the
-Plasma widget menu. On GNOME, you can also open Preferences with
+| GNOME Preferences | Plasma widget settings |
+|---|---|
+| ![Display and alert preferences in GNOME](assets/screenshots/gnome-settings.png) | ![Appearance settings in Plasma with an Organic theme preview](assets/screenshots/kde-settings.png) |
+
+Open **Preferences → Account setup** in GNOME or **Configure Elfvision → Accounts**
+in Plasma. You can also open GNOME Preferences using
 `gnome-extensions prefs gnome-ai-quota@dandgabr.github.io`.
 
-1. Start the configuration service from the settings window. Merely opening the
-   window checks whether the service is running.
-2. Choose **Create profile** for a new installation, or import the legacy GNOME
-   settings. Disable the old collecting extension in every session before
-   migrating. The migration keeps existing account identities, pauses, order,
-   consent and alert settings.
-3. In the Live accounts section, choose **Add account** and select a provider.
-   Rename the connector if you have several accounts with the same provider.
-4. Set the API key, connect through your browser, or bind an existing
-   credential. For OAuth, configure the provider's OAuth client when prompted.
-   When the browser cannot return to Elfvision on its own, use the sign-in
-   dialog to submit the callback or authorization code.
-5. Start the Live monitor. The service can also start Demo with built-in
-   fictional accounts. Stop the monitor when you want collection to end.
+### Connect a Live account
 
-In Plasma, the account menu includes **Enter OAuth client details…** and
-**Import OAuth client from local tool…** for supported OAuth providers.
-Both set up the OAuth application details for a separate Elfvision sign-in.
-**Use read-only tool credential** uses the current tool session and leaves its
-renewal to the tool. **Link existing vault credential** reconnects an Elfvision
-entry already saved for the same account. **Recover accounts** restores missing
-account entries from vault metadata so you can link their credentials afterward.
+1. Start the configuration service. The settings window checks whether it is
+   already running.
+2. Choose **Create profile** to set up a new profile, or
+   [import an older GNOME profile](#import-an-older-gnome-profile).
+3. Select the Live account list and choose **Add account**, then select a
+   provider. If you add several accounts for the same provider, give each
+   connector a distinctive label.
+4. Set the API key, use one of the [OAuth options](#oauth-and-local-tool-options)
+   or link an existing vault credential. If the browser cannot return to Elfvision
+   on its own, enter the requested callback address or authorization code in the
+   open sign-in dialog.
+5. Select **Start Live monitor**. If Demo is running, choose the option to
+   switch to Live. Open Elfvision from the panel and request a refresh.
 
-The service remains available for configuration when the monitor is stopped.
-You can also start an idle service with `elfvision configure-service`, or start
-it with a running monitor using `elfvision serve` or `elfvision --demo serve`.
-When a configuration service is already running, start collection from that
-service's settings window.
+The service remains available for configuration after the monitor stops. Use
+`elfvision configure-service` to start an idle service from a terminal, or
+`elfvision serve` and `elfvision --demo serve` to start a monitor. If the
+configuration service is already running, start collection from its settings.
+
+### OAuth and local tool options
+
+| What you want to do | Where to do it |
+|---|---|
+| Set up a browser sign-in with OAuth client details you already have | In GNOME choose **Configure OAuth client** on the connector. In Plasma choose **Enter OAuth client details…** in the account menu. After saving, connect in your browser. |
+| Get the OAuth application details from a supported installed tool | In Plasma choose **Import OAuth client from local tool…**. From a checkout or the extracted portable terminal package you can also run `python3 -I tools/import-client-ids.py PROVIDER`, then return to the desktop to connect with the browser. |
+| Use the tool's current sign-in | Choose **Use tool credential** in GNOME or **Use read-only tool credential** in Plasma. The installed tool manages sign-in and renewal. If the credential expires, sign in again there and refresh Elfvision. |
+| Reuse a credential previously saved by Elfvision for this account | Choose **Bind to vault** in GNOME or **Link existing vault credential** in Plasma. Select the vault with the saved credential. A `credential_missing` result means the selected vault has no saved Elfvision credential for that account. |
+| Rebuild a missing account list | Use **Recover accounts** to restore records from Elfvision's vault metadata. Link the corresponding credentials afterward. |
+
+OAuth client import saves the application's client ID and any required client
+secret for browser authorization. The read-only option uses the local tool's
+current credential independently of that setup. See the [provider access conditions](../README.md#provider-access-and-consent)
+before proceeding.
+
+### Import an older GNOME profile
+
+1. Disable the legacy collecting extension in every GNOME session and close
+   its Preferences. Keep the previous ZIP if you might need to roll back.
+2. With the current Elfvision installed, open account settings and start the
+   configuration service. In GNOME use **Import the legacy GNOME profile**.
+   In Plasma choose **Import GNOME profile**. The import needs access to the
+   existing GNOME configuration schema.
+3. Check the imported IDs, order, pauses, consent and alert rules. Use
+   **Bind to vault** in GNOME or **Link existing vault credential** in Plasma
+   for each existing managed credential. Reconnect accounts whose credential
+   is unavailable. Start the Live monitor after checking the account list.
 
 ### Accounts and vaults
 
@@ -135,8 +178,8 @@ are separate operations. Exercise them with a disposable account or vault item.
 Color scheme and clock format follow explicitly saved values in the shared
 profile. When an older profile lacks either value, GNOME keeps its local
 choice. Start the configuration service to edit the shared controls.
-The GNOME popup layout, theme and panel controls use the extension's own
-settings.
+Plasma stores its indicator, quota window and theme choices per widget. The
+following table describes the GNOME extension settings.
 
 | Page and group | Option | What it does |
 |---|---|---|
@@ -177,7 +220,8 @@ saved values from hiding the controls; it never rewrites the saved preference.
 Enable **Publish monitor alerts** in the shared Alerts settings to make
 service alerts available to clients. The GNOME switch **Show desktop
 notifications** controls whether the extension presents those events as banners.
-In GNOME, **Reload alert rules** discards the unfinished draft and loads the
+On Plasma, use the desktop notification switch in **Alerts** and send a test
+notification there. In GNOME, **Reload alert rules** discards the unfinished draft and loads the
 latest rules when another client changed them during editing.
 
 The extension sends a system notification when a quota reaches its threshold (95% by default, set
@@ -216,7 +260,7 @@ account settings. A borrowed credential stays under the provider tool's control.
 Removing the applet or extension leaves the portable profile and vault entries
 available for another client. If you want to remove those accounts, use the
 account setup actions first while Elfvision is still installed. Stop collection
-before uninstalling the desktop package.
+before [uninstalling the desktop package](install.md#uninstall).
 
 ## Local folders
 
@@ -231,8 +275,9 @@ The table assumes the default XDG directories. On GNOME the existing UUID
 | Last known Live or Demo readings and alert state | `~/.cache/elfvision/live/<profile>/snapshots.json`, `~/.cache/elfvision/demo/default/snapshots.json`, with `alerts.json` alongside |
 | OAuth client configuration | `~/.config/gnome-ai-quota/providers.local.json`, a private file that may contain a provider client secret |
 | Account keys and OAuth tokens | The selected Secret Service vault |
-| GNOME custom themes and fonts | `~/.local/share/gnome-ai-quota/themes/`, `~/.local/share/fonts/gnome-ai-quota/` |
+| Custom themes and suggested fonts | `~/.local/share/gnome-ai-quota/themes/`, `~/.local/share/fonts/gnome-ai-quota/` |
 | GNOME local settings | GSettings under `/org/gnome/shell/extensions/gnome-ai-quota/` |
+| Plasma widget presentation | This widget instance in Plasma's applet settings |
 
 The profile locator retains the canonical profile when a program starts with
 a different `XDG_CONFIG_HOME`. See the
@@ -253,7 +298,7 @@ material overrides and interaction-only transitions do not qualify for icons.
 Current settings do not change the description of the theme's defaults; custom
 themes do not acquire built-in effect permissions.
 
-General contains About, the Daniel G. Araujo GitHub link, Report a bug and Report a
-vulnerability. Reports open in your browser for review and submission; no logs,
-credentials or account configuration are collected automatically. Bugs use public
-issues; vulnerabilities use the private GitHub security channel.
+Find project and reporting links in GNOME **General → About** or Plasma
+**Help and reset**. Reports open in your browser for review and submission.
+The links send no diagnostics or account data. Use public issues for bugs
+and the [private GitHub security channel](../SECURITY.md) for vulnerabilities.

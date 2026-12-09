@@ -38,3 +38,5 @@ jobs:
         run: npm run lint
       - name: Check authored theme variants
         run: python3 -I tools/test-theme-generation.py
+      - name: Check desktop installers
+        run: bash tests/desktopInstallers.sh

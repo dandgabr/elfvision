@@ -1,26 +1,23 @@
 # Development
 
-A guide for working on Elfvision's shared provider code and current GNOME Shell
-integration. The GNOME build uses GJS, St and GTK/libadwaita; KDE Plasma and other
-desktop integrations are planned and do not have build targets yet. Requirements
-and native-shell commands in this guide apply to the GNOME integration.
-For the project and installation, read the [README](../README.md); for why the
-GNOME implementation is built this way, the
-[ADRs](adr/README.md).
+Elfvision uses a shared GJS service. The GNOME extension uses GJS, St and
+GTK/libadwaita. The Plasma widget uses Qt, KDE Frameworks and QML. See the
+[installation guide](install.md) for user installations and the
+[architecture decisions](adr/README.md) for design history.
 
 **Contents:** [Setup](#setup) · [Layout](#layout) · [Connector identities](#connector-identities) · [Architecture rules](#architecture-rules) · [Tests](#tests) ·
-[Running and checking](#running-and-checking-the-extension) · [Static analysis](#static-analysis) ·
+[GNOME runtime](#running-and-checking-the-extension) · [Plasma runtime](#build-and-check-the-plasma-widget) · [Static analysis](#static-analysis) ·
 [Package](#package) · [Signing in to OAuth providers](#signing-in-to-oauth-providers) ·
 [Themes](#themes) · [Translations](#translations) · [Tools](#tools) · [Contributing](#contributing) ·
 [Conventions](#conventions). Pitfalls are in [pitfalls.md](pitfalls.md).
 
 ## Setup
 
-You need GNOME Shell 50 or 51 (50 is declared compatible but has not been tested), `gjs`, `glib-compile-schemas`, the gettext tools
-(`msgfmt`, `xgettext`, `msgmerge`), `python3`, and `mutter-devkit` for the nested
-shell (`sudo dnf install mutter-devkit`). Packaging uses `gnome-extensions`, `zip` and
-`unzip`; the checks also use `flock`, `dbus-run-session`, `gnome-keyring` and, when
-installed, ShellCheck. The screenshot checks use `python3-pillow`.
+Start with the [desktop prerequisites](install.md#requirements). For GNOME,
+install the gettext tools (`msgfmt`, `xgettext` and `msgmerge`), Python 3,
+`glib-compile-schemas`, `zip` and `unzip`. The nested Shell uses
+`mutter-devkit`. Local checks also use `dbus-run-session`, GNOME Keyring and
+ShellCheck. Screenshot checks use Pillow.
 
 ```sh
 git clone https://github.com/dandgabr/elfvision.git
@@ -42,8 +39,8 @@ npm ci --ignore-scripts
 npm run lint
 ```
 
-The pinned ESLint 10.12.0 supports Node `^20.19.0`, `^22.13.0` or `>=24` according to its
-[official prerequisites](https://eslint.org/docs/latest/use/getting-started#prerequisites).
+ESLint documents its
+[Node.js prerequisites](https://eslint.org/docs/latest/use/getting-started#prerequisites).
 This project selects the maintained 22 and 24 LTS branches; the
 [Node release schedule](https://nodejs.org/en/about/previous-releases) identifies their support status.
 
@@ -74,7 +71,7 @@ schemas/            GSettings schema
 icons/              symbolic SVG icons, one per provider id, and the application icon
 .github/            CI workflows (gitleaks, sast, lint), Dependabot, issue and vulnerability forms, pinned scanners
 po/                 gettext template and translations
-tests/              unit tests (no GNOME Shell needed)
+tests/              pure unit checks, session-bus integration tests and native desktop probes
 tools/              build, translation, theme generation and test-shell scripts
 ```
 
@@ -400,23 +397,76 @@ changing the code so the reason is visible (the HTTP helper in `tools/import-cli
 uses an opener that only speaks https, rather than an annotation); where an annotation is
 right, put the reason in a comment above it.
 
+## Build and check the Plasma widget
+
+Install the [Plasma development prerequisites](install.md#requirements).
+Install Qt Test and PlasmaQuick development files to enable the native settings
+and notification tests. The applet runtime probe also needs `plasmawindowed`.
+
+```sh
+cmake -S desktop/kde -B build/plasmoid
+cmake --build build/plasmoid
+ctest --test-dir build/plasmoid --output-on-failure
+```
+
+In a graphical Plasma session, load a source build with:
+
+```sh
+PATH="$PWD:$PATH" QT_PLUGIN_PATH="$PWD/build/plasmoid/bin" plasmawindowed io.github.dandgabr.elfvision
+```
+
+Use Demo with a separate test profile for captures and graphical
+verification. Capture the running native panel and settings window in
+each desktop. Keep personal identifiers and credentials out of the frame.
+Replace the four PNGs under `docs/assets/screenshots/` when these views change.
+
 ## Package
 
-`tools/pack.sh` builds `dist/elfvision-gnome.shell-extension.zip` with everything the extension needs
-(code, icons, themes, schema, and translations), the client-id helper, the main
-AGPL-3.0 `LICENSE`, and the bundled OFL-1.1 font licenses. It excludes tests,
-development tools, and documentation.
-Install it with `gnome-extensions install --force`, then log out and in. `gnome-extensions
-install` compiles the schema; unpacking the zip by hand does not.
+Run from the repository root:
 
-The archive follows the [standard GNOME extension layout](https://gjs.guide/extensions/overview/anatomy.html#extension-zip):
-`metadata.json` and `extension.js` sit at the ZIP root, alongside runtime folders.
-The current metadata declares `version-name: "0.3.2"` and Shell `50`. Keep the
-website-managed numeric `version` field unset for local distribution, as
-[GNOME documents](https://gjs.guide/extensions/overview/anatomy.html#version).
-A local package build does not publish a GitHub release. A release carries three files:
-the ZIP, `build-manifest.json` and `SHA256SUMS`, written by `tools/release-assets.sh`.
-`tools/check.sh` lists the checks it skipped and fails them when `GAQ_REQUIRE_ALL=1`.
+```sh
+tools/pack-desktops.sh
+(
+    cd dist
+    sha256sum --check SHA256SUMS.desktop
+)
+```
+
+The bundle versions come from the matching GNOME and Plasma metadata. The GNOME
+bundle contains the native ZIP. The Plasma bundle ships the source and installer
+to compile against the user's system Qt and Plasma SDK. Each has an
+`install.sh` with `--check` and `--uninstall` support. Test them from matching
+desktop sessions.
+
+`tools/pack.sh` builds the standalone `dist/elfvision-gnome.shell-extension.zip`.
+The archive follows the [standard GNOME extension layout](https://gjs.guide/extensions/overview/anatomy.html#extension-zip).
+It includes the compiled schema, translations, themes, tool helper and licenses.
+`tools/release-assets.sh` stages the ZIP, `build-manifest.json` and its
+`SHA256SUMS` from a clean source revision. Use `tools/pack-portable.sh` for
+the independent terminal archive. CPack remains available for developers who
+need a package for a chosen system prefix.
+
+Before tagging, run the repository gate with
+`GAQ_REQUIRE_ALL=1 bash tools/check.sh`, the Plasma CTest suite above and
+`tools/sast.sh` with the scanners installed. To build release assets from a
+clean checkout of the approved commit, run:
+
+```sh
+ELFVISION_PACKAGE_COMMIT="$(git rev-parse HEAD)" tools/pack-desktops.sh
+tools/release-assets.sh
+tools/pack-portable.sh
+(
+    cd dist
+    sha256sum --check SHA256SUMS.desktop
+    sha256sum --check SHA256SUMS
+    sha256sum --check SHA256SUMS.portable
+)
+```
+
+Record the source revision and use the matching changelog for release notes.
+Attach both desktop archives and `SHA256SUMS.desktop`, the GNOME ZIP and its
+provenance files, and the terminal archive and `SHA256SUMS.portable` to the
+same GitHub release after review.
 
 ## Signing in to OAuth providers
 
@@ -425,9 +475,11 @@ The sign-in needs the provider's client id in `~/.config/gnome-ai-quota/provider
 name preserves existing configuration after the Elfvision rename; `XDG_CONFIG_HOME`
 changes its base directory. Preferences use GSettings separately; see the
 [configuration locations](usage.md#local-folders).
-Preferences can run `tools/import-client-ids.py` for the selected provider via
-**Find configuration automatically**; a copy-command remains available. The
-helper looks for public client configuration in the installed AI tool. Codex
+Plasma can run client discovery from the connector's **Import OAuth client from
+local tool…** action. For GNOME, use the terminal helper from an extracted
+portable package or checkout and continue in Preferences. Both use the same
+`tools/import-client-ids.py` implementation. The helper looks for public client
+configuration in the installed AI tool. Codex
 can fall back to its official public source; Antigravity checks candidate client
 pairs with Google's token endpoint using a made-up authorization code. Process
 output is silenced. The helper writes the configuration with mode 0600 without
@@ -585,6 +637,8 @@ and `errorName(error)`. `console.*`, `print` and `logError` are rejected by ESLi
 | `tools/build.sh` | Compiles the schema and the translations. Run it after changing `schemas/` or `po/`. |
 | `tools/check.sh` | The checks to run before a commit (see [Tests](#tests)). |
 | `tools/sast.sh` | The static analysis that CI runs, locally (see [Static analysis](#static-analysis)). |
+| `tools/pack-desktops.sh` | Builds the GNOME and Plasma archives, the matching session installers and the shared checksum file. |
+| `tools/pack-portable.sh` | Builds the standalone Linux terminal and service archive. |
 | `tools/pack.sh` | Builds the installable zip, including the client-id helper, and fails when a runtime file is missing or a development file ships. |
 | `tools/release-assets.sh` | Builds the release ZIP from the current commit and writes `dist/build-manifest.json` and `dist/SHA256SUMS`. Run on a clean checkout. |
 | `tools/prefs-smoke.sh`, `tools/layout-check.sh` | Fake-controller state checks, sandboxed synthetic-service startup, and narrow/RTL/long-text checks. |

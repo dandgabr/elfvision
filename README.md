@@ -4,10 +4,10 @@ Elfvision monitors AI provider quotas, reset times and API spending from your
 Linux desktop. Keep separate connectors for personal and work accounts, check
 usage and balances, and receive alerts without opening each provider's website.
 
-The current build integrates with **GNOME Shell 50 and 51** through a native extension.
-Elfvision is expanding to other desktop environments and window managers,
-including **KDE Plasma**. The OAuth integrations are unofficial and carry account risks;
-read [Provider access and consent](#provider-access-and-consent) before connecting.
+Elfvision runs as a native **GNOME Shell extension** or **KDE Plasma widget**.
+Both panels use the same local service and account profile. A standalone terminal
+interface is also available. Read the [provider access conditions](#provider-access-and-consent)
+before connecting an account through an unofficial integration.
 
 ## Table of contents
 
@@ -24,13 +24,14 @@ read [Provider access and consent](#provider-access-and-consent) before connecti
 
 ## Desktop integrations
 
-| Environment | Status | Package |
-|---|---|---|
-| GNOME Shell 50 and 51 | Available | GNOME Shell extension ZIP |
-| KDE Plasma 6.4+ | Build from source | Native plasmoid package |
-| Other desktop environments and window managers | Planned | Integration and compatibility to be defined |
+| Desktop session | Package |
+|---|---|
+| GNOME Shell 50 or 51 | `elfvision-gnome-v0.4.0.tar.gz` or the standard GNOME extension ZIP |
+| KDE Plasma 6.4+ within the Plasma 6 series | `elfvision-kde-v0.4.0.tar.gz` |
 
-The GNOME and KDE panels read the same local Elfvision service. The screenshots show the GNOME interface.
+| GNOME Shell | KDE Plasma |
+|---|---|
+| ![GNOME Shell quota popup showing fictional accounts in Demo mode](docs/assets/screenshots/gnome-overview.png) | ![KDE Plasma quota window showing fictional accounts in Demo mode](docs/assets/screenshots/kde-overview.png) |
 
 ### Terminal and local service from a checkout
 
@@ -86,127 +87,30 @@ See the [portability plan](PLAN.md) for the implementation and release criteria.
 ## How it works
 
 The Elfvision service collects quotas and publishes them to connected panels.
-Each account has a separate connector and quota card. The panels display quota
-usage, spending, reset times and data freshness. In GNOME, the popup also offers
-a legend, refresh and appearance preferences. Choose popup order and visibility
-independently of tracking.
+Each account has a separate connector and quota card. Open the quota window to
+see usage or spending, reset times and the freshness of the last reading.
+Choose which accounts are visible in the panel and quota window independently
+of collection.
 
-Start the service explicitly. Use `elfvision tui` or the account commands to
-configure and pause connectors. Demo uses synthetic data.
+Start Live collection explicitly from account settings or try Demo first with
+fictional accounts.
 
 ## Getting started
 
-### GNOME build requirements
+1. Find the package for your desktop on the [releases page](https://github.com/dandgabr/elfvision/releases).
+   Follow the [installation guide](docs/install.md) to verify the archive, run
+   its user-level installer and enable or add Elfvision in your session.
+2. In GNOME open **Preferences → Account setup**. In Plasma right-click Elfvision
+   and open **Configure Elfvision → Accounts**.
+3. Start the configuration service and choose **Start Demo monitor** to try
+   fictional quotas. Follow the [first-run tutorial](docs/usage.md#try-demo-first)
+   to change the panel or quota window.
+4. To use a real account, create a profile or import existing GNOME settings.
+   Then [add and connect the account](docs/usage.md#connect-a-live-account) and
+   start the Live monitor.
 
-- GNOME Shell **50 or 51**. GNOME Shell 50 is declared compatible but has not been tested; other versions are not declared compatible.
-- A desktop Secret Service, such as GNOME Keyring, for API keys and sign-ins.
-- `flock` from util-linux (at `/usr/bin/flock`) for safe coordination across login sessions.
-- Python 3 for the optional OAuth client-ID helper.
-- To build from source: `gnome-extensions`, `glib-compile-schemas`, `msgfmt`, Python
-  3 and the `zip`/`unzip` commands. On Fedora, the schema and translation tools are
-  provided by `glib2-devel` and `gettext`.
-
-### Install the GNOME release ZIP
-
-The installable file is named
-`elfvision-gnome.shell-extension.zip`. Download it and
-`SHA256SUMS` from the [releases page](https://github.com/dandgabr/elfvision/releases).
-The release also includes `build-manifest.json`, which identifies the source commit
-(`tools/release-assets.sh` writes both files; releases before 0.2.7 may lack them).
-There is no extensions.gnome.org listing. From the download folder, verify and
-install the archive:
-
-```sh
-sha256sum --check SHA256SUMS
-gnome-extensions install --force elfvision-gnome.shell-extension.zip
-```
-
-The GNOME integration retains its original installation ID despite the rename
-to Elfvision, so updates reuse existing connectors, credentials and settings.
-
-**Log out and log back in**, then enable the extension:
-
-```sh
-gnome-extensions enable gnome-ai-quota@dandgabr.github.io
-gnome-extensions prefs gnome-ai-quota@dandgabr.github.io
-```
-
-A new login also loads an updated build. On Wayland, the running shell does not
-reload newly installed extension code. If you disable and re-enable the extension
-before logging in again, it keeps using the files paired with the code already
-loaded in the current Shell session; the update takes effect at the next login.
-
-### Migrate from the legacy GNOME collector
-
-1. Disable the legacy extension and close its Preferences in every GNOME
-   session. Keep the previous ZIP available for rollback.
-2. Install the new GNOME ZIP over the same UUID, log out and back in, then
-   enable it. Open **Preferences → Account setup**, start the local service,
-   and choose **Migrate GNOME settings**. KDE offers the same migration from
-   its **Configure Elfvision** window.
-3. The import preserves connector IDs, order, pauses, terms acknowledgements
-   and alert rules. Use **Bind existing credential** for each keyring credential,
-   or reconnect the account if binding fails. Start Live collection from the
-   same configuration window. Select Demo to preview with fictional data.
-
-For rollback, stop the service and wait for it to exit, disable the panel,
-reinstall the previous ZIP and log out and back in before enabling it. Keep the
-portable profile. If a credential moved or stopped working after migration,
-reconnect it in the version you are returning to.
-
-### Build the GNOME extension from source
-
-From a checkout containing the revision you want to install:
-
-```sh
-tools/pack.sh
-gnome-extensions install --force dist/elfvision-gnome.shell-extension.zip
-```
-
-The pack script compiles schemas and translations, then creates the standard GNOME
-extension ZIP in `dist/`. Log out and back in, and run the enable command above.
-The default repository branch may differ from the published release;
-check the checkout's `metadata.json` for its declared version and shell support.
-
-### Connect accounts
-
-Open **Preferences → Account setup** in GNOME or **Configure Elfvision** in
-KDE. Start the configuration service, create a profile, and add a provider.
-Use the connector actions to enter an API key, sign in with OAuth, or manage its
-credential vault. Collection can continue while you make edits.
-
-For terminal-only setup, use `elfvision add PROVIDER`, then use the returned
-connector ID with `elfvision key CONNECTOR` or `elfvision connect CONNECTOR`.
-Direct terminal edits and the TUI account menu require the service to be
-stopped when it is collecting. Run `elfvision --help` for command usage.
-
-### Build the KDE plasmoid from source
-
-Install CMake, Extra CMake Modules, gettext, and the development packages for
-Qt DBus, Qt Quick, KDE CoreAddons, Config, I18n, Notifications, WindowSystem
-and Plasma. Building the bundled schema requires `glib-compile-schemas`. The
-bundled service also requires GJS and the same Linux runtime dependencies as the
-terminal package. Build and verify from the repository root:
-
-```sh
-cmake -S desktop/kde -B build/plasmoid -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build build/plasmoid
-ctest --test-dir build/plasmoid --output-on-failure
-cpack --config build/plasmoid/CPackConfig.cmake -B dist
-```
-
-The install includes the native applet and a separate configuration service.
-Install the generated package using the system package manager, or use
-`cmake --install build/plasmoid` with appropriate permissions for the configured
-prefix. Start a new Plasma session and add **Elfvision** through the widget
-picker. Open **Configure Elfvision** to start the local service and select
-Demo or Live. For a temporary source-tree preview, use:
-
-```sh
-PATH="$PWD:$PATH" QT_PLUGIN_PATH="$PWD/build/plasmoid/bin" plasmawindowed io.github.dandgabr.elfvision
-```
-
-To uninstall, remove the applet from the panel and uninstall its package.
+See the [installation guide](docs/install.md) for requirements, upgrades,
+uninstallation and building from a checkout.
 
 ## Providers
 
@@ -233,8 +137,10 @@ See [provider endpoints and limitations](docs/providers.md) for exact APIs and
 primary sources. Synthetic tests cover all supported reporting contracts; no
 successful real-account round trip has been recorded for these additions.
 
-PKCE means Proof Key for Code Exchange. The subscription integrations create their
-own sign-in and do not reuse the official clients' saved sessions.
+PKCE means Proof Key for Code Exchange. In supported integrations, you can
+configure a separate browser sign-in or choose to use a read-only credential
+from a local provider tool. The tool manages renewal in read-only mode. See the
+[account setup tutorial](docs/usage.md#oauth-and-local-tool-options).
 
 ### Provider access and consent
 
@@ -261,65 +167,38 @@ requires an explicit acknowledgement before an OAuth connection starts.
 
 ## Features
 
-- **Panel and popup:** choose left, center or right placement, show one to five
-  connector items, choose which connectors take them, pick session or week as the main metric, and use automatic, always, or never compact mode. Connector cards can
-  open automatically when they need attention. Set popup width and maximum
-  height in logical pixels, or use automatic sizing; the current monitor limits
-  its displayed size. Choose which cards appear and arrange them with accessible
-  up/down controls independently of the bar's priority order.
-- **Reset times:** follow GNOME's clock setting or choose 12/24-hour time; display
-  countdowns as `1h 20min` or `1h20`.
-- **Notifications:** critical quota notices are enabled at **95%** by default.
-  Earlier warning notices are opt-in, initially **80%**. Configure five-hour,
-  weekly, monthly and credit rules separately, with warnings below critical.
-  Connection notices and a test notification have their own controls.
-- **Themes:** 22 built-in themes, each with light and dark variants. Follow the
-  system scheme or choose one explicitly; add your own theme files.
-- **Native materials and effects:** every built-in theme lets you choose
-  translucency, decorative glass, or frost. Effects Off stops motion
-  and textures while preserving the selected material. Turn Transparency off for
-  an opaque background. Subtle and Full control motion, with system animation
-  settings taking precedence; ambient work stops when the popup closes.
-- **Optional fonts:** review an explicit download of the pinned fonts used by all
-  built-in themes, with OFL-1.1 licenses included. The preferences page shows
-  per-theme font availability in the current user and system directories and
-  confirms Fontconfig and Shell/Pango refresh separately. Choosing a theme never
-  downloads fonts; missing fonts use fallbacks.
-- **Demo mode:** display fictional quotas with `elfvision --demo serve` or
-  `elfvision --demo tui`. Demo runs without a browser, keyring, or provider request.
-- **Languages:** English and Brazilian Portuguese follow the GNOME session
-  language. Other languages fall back to English.
-
-The built-in theme catalog contains System (GNOME), AI-native / Generative UI,
-Broadsheet Newspaper, Aurora / Mesh Gradient, Bento Grid, Card-based UI, Cyberpunk
-& Tactical HUD, De Stijl, Variable Type & Anti-Hero, Flat Design, Glassmorphism &
-Spatial UI, Hand-drawn / Sketch, Holographic Foil, Isometric, Linear SaaS,
-Lunarpunk, Mid-century Modern, Nanopunk, Organic / Biophilic, Solarpunk & Biomorphic,
-Terminal / TUI and Web Brutalism & Data-Dense.
+- **Panel and quota window:** choose which connectors appear in each surface,
+  the number of panel items, and the card order and size. Session appears
+  before Week when both windows are available. Use the indicator legend to
+  identify warning, critical, stale and connection states.
+- **Reset times:** follow the session's clock format or choose 12 or 24 hours.
+  Display countdowns as `1h 20min` or `1h20`.
+- **Alerts:** critical quota notices default to 95%. Earlier warnings are
+  opt-in and initially set to 80%. Configure time windows, credits and
+  connection notices, then send a test notification in the desktop settings.
+- **Appearance:** built-in themes have light and dark variants. Choose the
+  theme, material, transparency and motion. Effects **Off**
+  preserves the selected material. Frosted glass depends on compositor support
+  and can fall back to decorative glass. Theme files and optional licensed fonts
+  are described in the [theme guide](docs/themes.md).
+- **Demo:** preview fictional quotas from either desktop or in the terminal.
+  Demo works without a browser, a credential vault or provider requests.
+- **Languages:** both integrations follow their desktop session. Elfvision
+  ships English and Brazilian Portuguese translations.
 
 ## Configuration
 
-Open Preferences from the popup or run:
+Open **Preferences** from the GNOME popup or run
+`gnome-extensions prefs gnome-ai-quota@dandgabr.github.io`. On Plasma,
+right-click the widget and select **Configure Elfvision**. Right-click and
+choose **Items in the panel…** to select its visible accounts directly.
 
-```sh
-gnome-extensions prefs gnome-ai-quota@dandgabr.github.io
-```
+Both desktops share connectors, alert rules, color scheme and clock format.
+The GNOME extension keeps its existing theme, layout and panel preferences.
+Plasma keeps indicator, quota window and theme preferences per widget instance.
 
-Both desktops configure the same local profile. The configuration window provides
-connector setup, ordering, pausing, reconnection and removal, credential
-binding and vault transfers, notification rules, and collection controls.
-Color scheme and clock format are shared. GNOME keeps its panel position,
-popup layout, fonts and custom themes in its existing settings.
-
-The GNOME UUID and settings schema keep the `gnome-ai-quota` name so native
-visual settings carry over. Clients for other desktops can use the
-[Configuration v1 contract](docs/contracts/configuration-v1.md). See
-[Usage and settings](docs/usage.md#settings) for the graphical workflows and
-[Configuration service architecture](docs/configuration.md) for the implementation,
-packaging and verification.
-
-For custom themes, open **General → Your themes**. The [theme
-reference](docs/themes.md) describes the file format.
+See [Usage and settings](docs/usage.md) for the desktop workflows and
+[Configuration service architecture](docs/configuration.md) for the local API.
 
 ## Privacy
 
@@ -330,7 +209,7 @@ quota snapshots from the local service. They never receive credential values.
 
 Quota requests go to the configured provider hosts over HTTPS. Choosing a theme
 does not contact a font server; optional font downloads require a separate action.
-GNOME notifications show the provider name and alert type. Connector labels in
+Desktop notifications show the provider name and alert type. Connector labels in
 the desktop cards come from the same-user configuration API and stay out of
 the quota snapshots.
 
@@ -338,27 +217,26 @@ the quota snapshots.
 
 | Problem | What to check |
 |---|---|
-| Extension is missing after installation | Confirm GNOME Shell 50 or 51, log out and back in, then run the enable command. |
-| Only the extension icon appears | Check that the corresponding Live or Demo service is running in the same session. Use `elfvision status --json` to inspect the local cache. |
-| Connect asks for client configuration | Run `python3 -I tools/import-client-ids.py PROVIDER` from the terminal package or checkout, then try `elfvision connect CONNECTOR` again. |
-| Harness credential is missing or expired | Sign in or renew it in the originating tool, then run `elfvision refresh`. |
-| The browser cannot complete the return | Paste the callback address or code in the terminal prompt. Never put tokens or callback URLs in an issue. |
-| Keyring is locked or unavailable | Unlock the desktop keyring, then retry the terminal command. |
-| Usage is stale or an account is rejected | Check connectivity and `elfvision status --json`. If needed, stop the service and reconnect the account before starting it again. |
-| Some providers disappear from the bar | Increase the provider count or use compact mode; open the popup to see hidden providers. |
-| Notification banners do not appear | Check the master switch and GNOME Do Not Disturb, then send a test notification. Warnings are opt-in. |
-| Motion or transparency is absent | Effects Off stops motion and textures. Select a material and turn Transparency on for glass or translucency; check the system animation setting for motion. |
-| A quota field disappears after a provider update | Unofficial endpoints can change. Report the provider and fixed error category without credentials or response bodies. |
+| Elfvision is missing after installation | Sign out and back in. Enable Elfvision in GNOME Extensions, or add Elfvision in the Plasma widget picker. See the [installation steps](docs/install.md). |
+| The indicator asks to start a monitor | Open account settings and start the Demo or Live monitor in the same session. |
+| Browser sign-in asks for an OAuth client | Use the client configuration or import action for that provider. See [OAuth and local tool options](docs/usage.md#oauth-and-local-tool-options). |
+| A read-only tool credential is missing or expired | Sign in again in the provider tool, then refresh Elfvision. |
+| The browser cannot return to Elfvision | Paste the callback address or code in the open sign-in dialog. Keep it out of issue reports and chat. |
+| The credential vault is locked or unavailable | Unlock the desktop keyring and verify that the session offers Secret Service. |
+| Vault linking reports `credential_missing` | Select the vault with the previously saved Elfvision entry for this account, or reconnect it. |
+| The panel shows `+3` | Three other tracked accounts are hidden from the panel. Open the quota window or change which accounts fit in the panel settings. |
+| Notification banners are missing | Check the shared publishing rule, the desktop notification switch and Do Not Disturb. Send a test notification. |
+| Frost or motion is missing | Check transparency and system animations. In Plasma, frosted glass uses KWin's Blur effect. See [Themes](docs/themes.md). |
 
-GNOME disables extensions while the screen is locked. Quota notices resume after
-unlocking; an earlier unread extension notification may disappear. See
-[lock screen and suspend](docs/usage.md#lock-screen-and-suspend).
+See [Logging and diagnostics](docs/logging.md) to collect diagnostic event names
+without sharing credentials, and [lock screen and suspend](docs/usage.md#lock-screen-and-suspend)
+for session behavior.
 
 ## Contributing
 
 Use the [bug form](https://github.com/dandgabr/elfvision/issues/new?template=bug_report.yml)
 for public bug reports and the [private security form](https://github.com/dandgabr/elfvision/security/advisories/new)
-for vulnerabilities. Both are accessible in Preferences → General. Review anything
+for vulnerabilities. The settings window also links to these forms. Review anything
 you share; no diagnostics or credentials are attached automatically. See
 [SECURITY.md](SECURITY.md) for vulnerability disclosure.
 

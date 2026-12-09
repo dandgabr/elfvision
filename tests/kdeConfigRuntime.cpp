@@ -396,6 +396,24 @@ private Q_SLOTS:
             QTRY_VERIFY((disclosure = findItem(overview, [](auto *item) {
                 return item->objectName() == u"elfvisionQuotaDisclosure"_s && item->property("checkable").toBool();
             })));
+            if (!qEnvironmentVariableIsEmpty("ELFVISION_KDE_CAPTURE_DIR")) {
+                const auto originalSize = overviewWindow.size();
+                overviewWindow.resize(400, 800);
+                visual->setSize(overviewWindow.size());
+                QTRY_VERIFY(textItem(overview, u"Refresh"_s));
+                press(textItem(overview, u"Refresh"_s));
+                QTRY_VERIFY(!textItem(overview, u"Waiting for the first reading"_s));
+                if (auto *configuration = applet->property("configuration").value<QObject *>()) {
+                    const auto theme = configuration->property("themeId");
+                    configuration->setProperty("themeId", u"aurora-mesh-gradient"_s);
+                    captureSettings(overviewWindow, u"demo-overview"_s);
+                    configuration->setProperty("themeId", theme);
+                } else {
+                    captureSettings(overviewWindow, u"demo-overview"_s);
+                }
+                overviewWindow.resize(originalSize);
+                visual->setSize(originalSize);
+            }
             const bool initiallyExpanded = disclosure->property("checked").toBool();
             press(disclosure);
             QCOMPARE(disclosure->property("checked").toBool(), !initiallyExpanded);

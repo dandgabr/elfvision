@@ -30,7 +30,7 @@ flowchart LR
 | Telemetry | [portableBus.js](../lib/services/portableBus.js), [Elfvision1 contract](contracts/elfvision1.xml), [snapshot schema](contracts/snapshot-v1.schema.json) | Publish quota snapshots and refresh receipts on their existing profile-scoped names and maintain an independent publication revision |
 | GNOME | [prefs.js](../prefs.js), [configuration.js](../lib/prefs/configuration.js), [configurationClient.js](../lib/prefs/configurationClient.js), [extension.js](../extension.js) | Native GTK/libadwaita configuration, explicit service launch, account actions and shared appearance. The Shell follows the selected telemetry mode and configuration labels. |
 | KDE Plasma | [configclient.cpp](../desktop/kde/configclient.cpp), [ConfigGeneral.qml](../desktop/kde/ConfigGeneral.qml), [ConfigAccounts.qml](../desktop/kde/ConfigAccounts.qml), [ConfigAlerts.qml](../desktop/kde/ConfigAlerts.qml), [main.qml](../desktop/kde/main.qml) | Native applet settings, private Qt D-Bus connection, explicit service launch, account and alert forms and configuration-backed quota labels and appearance |
-| Entrypoints and packages | [elfvision.js](../tools/elfvision.js), [pack.sh](../tools/pack.sh), [pack-portable.sh](../tools/pack-portable.sh), [KDE CMake](../desktop/kde/CMakeLists.txt) | Launch and package the service, clients, contract XML and migration schema |
+| Entrypoints and packages | [elfvision.js](../tools/elfvision.js), [pack.sh](../tools/pack.sh), [pack-portable.sh](../tools/pack-portable.sh), [pack-desktops.sh](../tools/pack-desktops.sh), [KDE CMake](../desktop/kde/CMakeLists.txt) | Launch and package the service, clients, contract XML and migration schema |
 
 ## State and ownership
 
@@ -102,9 +102,9 @@ credentials.
 | `ctest --test-dir build/plasmoid --output-on-failure` | KDE transport and configuration integration. CMake adds the native settings-form probe when PlasmaQuick and Qt Test are available, and the applet telemetry probe when it finds `plasmawindowed`. |
 | `bash tests/headlessIbus.test.sh` | GNOME harness readiness with a deliberately slow private IBus daemon |
 | `GAQ_REQUIRE_ALL=1 bash tools/check.sh` | Repository gate covering build, unit and integration tests, isolation, packaging, translation and lint |
-| `tools/pack.sh`, `tools/pack-portable.sh`, `cpack --config build/plasmoid/CPackConfig.cmake -B dist` | GNOME ZIP, portable Linux archive and KDE package, respectively |
+| `tools/pack-desktops.sh`, `tools/pack.sh`, `tools/pack-portable.sh` | GNOME and Plasma installer archives, the GNOME ZIP and the portable Linux terminal archive, respectively |
 
 Use [Development](development.md) for the dependency and harness setup and
-[installation instructions](../README.md#getting-started) for the desktop
+[installation instructions](install.md) for the desktop
 packages. Synthetic checks cover the local contracts. A real provider account
 can still expose provider-specific consent, keyring or authorization behavior.

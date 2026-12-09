@@ -125,6 +125,7 @@ step "graphical harness isolation" bash tests/graphicalIsolation.test.sh
 step "unit tests" timeout 600 gjs -m tests/run.js
 step "portable demo" timeout 30 bash tests/portability.sh demo
 step "portable package" timeout 30 bash tests/portablePackage.sh
+step "desktop installers" timeout 30 bash tests/desktopInstallers.sh
 step "OAuth client selection" python3 -I tests/clientImport.test.py
 step "portable terminal" timeout 30 bash tests/portability.sh terminal
 step "portable D-Bus" timeout 30 bash tests/portability.sh ipc

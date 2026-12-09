@@ -8,9 +8,11 @@ separate values; they are never combined or inferred from token counts.
 ## Subscription connectors
 
 Command Code uses an API key. Codex, Claude and Antigravity use browser OAuth 2
-with PKCE and public client configuration imported by the user-run helper. Their
-quota integrations are unofficial; read the consent notices and the
-[README access conditions](../README.md#provider-access-and-consent).
+with PKCE and separately configured OAuth client details. Where the local tool
+is supported, you can also use its read-only session credential and renew it in
+the tool. Choose an authentication path in the [account tutorial](usage.md#oauth-and-local-tool-options).
+These quota integrations are unofficial. Read the consent notices and
+[provider access conditions](../README.md#provider-access-and-consent).
 
 ## API reporting connectors
 
