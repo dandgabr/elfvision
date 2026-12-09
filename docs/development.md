@@ -678,9 +678,10 @@ and `errorName(error)`. `console.*`, `print` and `logError` are rejected by ESLi
 
 ## Conventions
 
-- English everywhere in the repository: code, identifiers, comments, documentation,
-  commit messages, issue and pull request text, and gettext `msgid` strings.
-  Brazilian Portuguese lives only in `po/pt_BR.po`.
+- Use English for code, identifiers, comments, project documentation, commit
+  messages, issues, pull requests and source UI strings. Put Brazilian Portuguese
+  translations in the GNOME or Plasma message catalog or the locale-specific
+  fields in Plasma notification metadata.
 - CSS classes start with `gaq-`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).

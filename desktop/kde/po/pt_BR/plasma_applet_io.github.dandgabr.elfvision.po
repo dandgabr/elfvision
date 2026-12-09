@@ -52,6 +52,9 @@ msgstr "%1 restantes"
 msgid "%1 spent"
 msgstr "%1 gastos"
 
+msgid "%1 spent · %2 left within monthly limit"
+msgstr "%1 gastos · %2 disponíveis dentro do limite mensal"
+
 msgid "%1 used"
 msgstr "%1 usados"
 
@@ -107,6 +110,15 @@ msgstr "Uma cota atingiu o limiar crítico."
 
 msgid "API key"
 msgstr "Chave de API"
+
+msgid "API key cannot read organization costs"
+msgstr "A chave de API não pode consultar os custos da organização"
+
+msgid "API key rejected"
+msgstr "Chave de API recusada"
+
+msgid "API key required"
+msgstr "Chave de API necessária"
 
 msgid "Account"
 msgstr "Conta"
@@ -1034,6 +1046,12 @@ msgstr "Uso"
 
 msgid "Usage and quotas"
 msgstr "Uso e cotas"
+
+msgid "Use a Claude Console Admin API key or a Claude Enterprise Analytics API key to read costs."
+msgstr "Use uma chave de API de administrador do Claude Console ou uma chave de API do Claude Enterprise Analytics para consultar os custos."
+
+msgid "Use an OpenAI organization Admin API key to read costs."
+msgstr "Use uma chave de API de administrador da organização na OpenAI para consultar os custos."
 
 msgid "Use Elfvision credential"
 msgstr "Usar credencial do Elfvision"

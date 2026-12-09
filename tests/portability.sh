@@ -56,7 +56,7 @@ for row in fresh["connectors"]:
     assert set(row) == set(connectors_schema["items"]["required"])
     assert len(row["metrics"]) <= connectors_schema["items"]["properties"]["metrics"]["maxItems"]
 PY
-        printf '%s\n' 'Demo offline, coleta e cache verificados'
+        printf '%s\n' 'PASS offline Demo collection and cache'
         ;;
     terminal)
         scratch=$(mktemp -d)
@@ -120,7 +120,7 @@ PYTEST
         dbus-run-session --config-file="$PWD/tools/no-secrets-session.conf" -- python3 tests/portableBenchResources.py
         ;;
     *)
-        printf 'Cenário desconhecido: %s\n' "$1" >&2
+        printf 'Unknown scenario: %s\n' "$1" >&2
         exit 2
         ;;
 esac

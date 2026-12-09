@@ -22,6 +22,7 @@ ConfigPresentation {
     property var confirmedRequest
     property bool confirmedOperation
     property string confirmationText
+    property string keyHint
     property var renameRequest
     property var vaultRequest
     property string observedMode
@@ -201,7 +202,8 @@ ConfigPresentation {
                 Kirigami.FormData.label: i18n("Account operation")
                 text: page.op.state === "authorize" ? i18n("Sign in using your browser. Paste the authorization response here if prompted.")
                     : page.enteringOAuthClient ? i18n("Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field.")
-                    : page.op.state === "input" ? i18n("Enter the requested credential.") : i18n("Working…")
+                    : page.op.state === "input" ? (page.op.kind === "key" && page.keyHint ? page.keyHint : i18n("Enter the requested credential."))
+                    : i18n("Working…")
                 wrapMode: Text.Wrap
             }
 

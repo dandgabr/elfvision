@@ -123,3 +123,15 @@ test('borrowed credential faults survive a poll and a cache round trip', async (
         await Promise.all(providers.map(provider => provider.dispose()));
     }
 });
+
+test('billing permission survives the public snapshot for both panels', async () => {
+    const {publicSnapshot} = await import('../lib/services/demoRuntime.js');
+    const {accountRows} = await import('../desktop/kde/presentation.mjs');
+    const row = {id: 'openai-api', state: 'auth_required', reason: 'reporting_permission',
+        source: {kind: 'stale', fetchedAt: Date.now()}, metrics: []};
+    const snapshot = publicSnapshot([row], [{id: row.id, intervalMs: 300000}], 'live', 'default');
+    const model = createPanelModel({refresh: async () => {}});
+    model.observe(snapshot);
+    equal(accountRows({}, false, snapshot.connectors, true)[0].reason, row.reason);
+    equal(model.snapshots()[0].reason, row.reason);
+});

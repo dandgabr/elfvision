@@ -93,6 +93,11 @@ PlasmoidItem {
         const value = amount(metric)
         if (!value)
             return i18n("Unavailable")
+        const limit = Number(metric.limit)
+        if (metric.kind === "spend" && Number.isFinite(limit) && limit > 0) {
+            const remaining = Math.max(0, limit - Number(metric.amount)).toLocaleCurrencyString(Qt.locale(), metric.currency)
+            return i18n("%1 spent · %2 left within monthly limit", value, remaining)
+        }
         const balance = metric.kind === "spend" ? i18n("%1 spent", value) : i18n("%1 remaining", value)
         return Number.isFinite(metric.percentUsed) ? i18n("%1 · %2", balance, i18n("%1 used", percent(metric.percentUsed))) : balance
     }
@@ -197,7 +202,12 @@ PlasmoidItem {
         case "unavailable": return i18n("Wallet unavailable")
         }
         switch (row.state) {
-        case "auth_required": return i18n("Sign-in required")
+        case "auth_required":
+            if (row.reason === "reporting_permission")
+                return i18n("API key cannot read organization costs")
+            if (["openai-api", "anthropic-api"].includes(row.providerId))
+                return row.reason === "rejected" ? i18n("API key rejected") : i18n("API key required")
+            return i18n("Sign-in required")
         case "network": return i18n("Could not update")
         case "rate_limited": return i18n("Update limited by provider")
         case "provider_changed":
@@ -282,9 +292,7 @@ PlasmoidItem {
         case "claude":
         case "codex":
         case "command-code":
-        case "cursor":
         case "openai-api":
-        case "openrouter":
             return Qt.resolvedUrl("icons/" + provider + "-symbolic.svg")
         default:
             return Plasmoid.icon

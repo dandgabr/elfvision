@@ -22,6 +22,9 @@ The first unified release for GNOME Shell and KDE Plasma.
   information for upgrades and removal. The standard GNOME ZIP remains available.
 - Updated the first-run tutorials, native screenshots, development instructions
   and diagnostic references. Hardened credential and OAuth handling.
+- Updated OpenAI and Anthropic organization cost reporting and clarified API key
+  permission errors in both desktop panels. OpenRouter and Cursor are no longer
+  offered as providers.
 
 ## 0.3.2 — 2026-10-22
 

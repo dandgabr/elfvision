@@ -32,6 +32,8 @@ ColumnLayout {
 
     function connectAccount(connector, provider) {
         const request = {action: provider.auth === "api-key" ? "key" : "connect", connector: connector.id}
+        settingsPage.keyHint = provider.id === "openai-api" ? i18n("Use an OpenAI organization Admin API key to read costs.")
+            : provider.id === "anthropic-api" ? i18n("Use a Claude Console Admin API key or a Claude Enterprise Analytics API key to read costs.") : ""
         if (provider.terms) {
             settingsPage.confirm(i18n("Using %1 through Elfvision may be restricted by the provider’s terms. Confirm that you understand the provider’s terms and want to continue.", provider.name),
                 Object.assign({}, request, {acceptTerms: true}))
@@ -116,6 +118,7 @@ ColumnLayout {
             readonly property bool bound: modelData.credentialState === "bound"
             readonly property var transfer: modelData.transfer
             readonly property bool canBorrow: ["command-code", "codex", "claude", "antigravity"].includes(modelData.providerId)
+            readonly property bool apiKey: provider.auth === "api-key"
             readonly property bool canConnect: !accounts.demo && !borrowed && !transfer
 
             Layout.fillWidth: true
@@ -153,10 +156,10 @@ ColumnLayout {
 
             Controls.Button {
                 visible: row.canConnect
-                text: row.bound ? i18n("Relink vault credential")
-                    : row.provider.auth === "api-key" ? i18n("Set API key") : i18n("Connect")
+                text: row.apiKey ? (row.bound ? i18n("Replace API key") : i18n("Set API key"))
+                    : row.bound ? i18n("Relink vault credential") : i18n("Connect")
                 onClicked: {
-                    if (row.bound)
+                    if (row.bound && !row.apiKey)
                         accounts.settingsPage.vaults({action: "bind", connector: row.modelData.id})
                     else
                         accounts.connectAccount(row.modelData, row.provider)
@@ -196,8 +199,8 @@ ColumnLayout {
                         visible: !accounts.demo
                     }
                     Controls.MenuItem {
-                        visible: row.canConnect && row.bound
-                        text: row.provider.auth === "api-key" ? i18n("Replace API key") : i18n("Reconnect in browser")
+                        visible: row.canConnect && row.bound && !row.apiKey
+                        text: i18n("Reconnect in browser")
                         onTriggered: accounts.connectAccount(row.modelData, row.provider)
                     }
                     Controls.MenuItem {
@@ -219,8 +222,8 @@ ColumnLayout {
                         onTriggered: accounts.harness(row.modelData, row.provider)
                     }
                     Controls.MenuItem {
-                        visible: row.canConnect && !row.bound
-                        text: i18n("Link existing vault credential")
+                        visible: row.canConnect && (!row.bound || row.apiKey)
+                        text: row.bound ? i18n("Relink vault credential") : i18n("Link existing vault credential")
                         onTriggered: accounts.settingsPage.vaults({action: "bind", connector: row.modelData.id})
                     }
                     Controls.MenuItem {
