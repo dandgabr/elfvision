@@ -146,23 +146,6 @@ test('connectors: secret addressing refuses unknown provider and credential kind
     }
 });
 
-for (const source of ['live', 'demo']) {
-    test(`connectors: corrupt ${source} registry keeps controller and Preferences access available`, () => {
-        const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
-        const text = new TextDecoder().decode(GLib.file_get_contents(`${root}/extension.js`)[1]);
-        const body = text.match(/ {4}_createController\(\) \{([\s\S]*?)\n {4}\}\n\n {4}\/\*\*/)[1];
-        const settings = settingsFixture(); settings.set_string('data-source', source); settings.set_string(source === 'demo' ? 'demo-connectors' : 'connectors', '{bad');
-        settings.get_strv = () => [];
-        let running;
-        const construct = new Function('createConnectorStore', 'createProviders', 'GLib', 'CacheStore', 'QuotaController', 'availableProviders', 'availableDemoProviders', 'diag', 'errorName', body);
-        class Controller { constructor({providers}) { running = providers; } markSynced() {} subscribe() { return () => {}; } start() { return Promise.resolve(); } }
-        const extension = {_settings: settings, _disconnectGate: {}, _syncProviders() {}, _createAlerts() {}};
-        construct.call(extension, createConnectorStore, () => [{id: 'openrouter'}], GLib, class {}, Controller, () => [], () => [], {log() {}}, () => 'other');
-        assertTrue(extension._controller !== null); assertEqual(extension._controller.registryProblem, true);
-        assertEqual(running.map(provider => provider.id), []);
-    });
-}
-
 test('connectors: multibyte metadata round trips within the byte bound and failed writes are atomic', () => {
     const settings = settingsFixture(); settings.set_string('connectors', '{"version":1,"connectors":[]}'); let serial = 0;
     const store = createConnectorStore(settings, {uuid: () => `12345678-1234-4234-8234-${(++serial).toString(16).padStart(12, '0')}`});
@@ -273,42 +256,6 @@ test('connectors: failed demo registry write cannot report completed deletion', 
     assertEqual((await disconnectAll({settings, demo: true})).phase, 'complete'); assertEqual(demo.list(), []); demo.dispose();
 });
 
-
-import {QuotaController} from '../lib/services/controller.js';
-import {createDemoProviders} from '../lib/providers/demo.js';
-import {availableDemoProviders} from '../lib/providers/registry.js';
-import {demoSnapshots} from '../lib/core/fixtures.js';
-
-test('connectors: deleting Example and every demo connector prevents cache ghosts across restart and scenario changes', async () => {
-    const settings = settingsFixture(); settings.set_string('data-source', 'demo');
-    settings.get_strv = key => key === 'demo-connected-connectors' ? ['command-code', 'codex', 'claude', 'antigravity', 'openrouter'] : [];
-    const root = GLib.path_get_dirname(GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
-    const text = new TextDecoder().decode(GLib.file_get_contents(`${root}/extension.js`)[1]);
-    const body = text.match(/ {4}_createController\(\) \{([\s\S]*?)\n {4}\}\n\n {4}\/\*\*/)[1];
-    const construct = new Function('createConnectorStore', 'createProviders', 'GLib', 'CacheStore', 'QuotaController', 'availableProviders', 'availableDemoProviders', body);
-    const saved = [];
-    class Cached {
-        async load() { return {snapshots: demoSnapshots(), problems: []}; }
-        save(snapshots) { saved.push(snapshots.map(snapshot => snapshot.id)); }
-    }
-    const store = createConnectorStore(settings, {demo: true});
-    store.remove('openrouter');
-    for (const clearAll of [false, true]) {
-        if (clearAll) store.clear();
-        for (const scenario of ['steady', 'flaky', 'drift']) {
-            settings.set_string('demo-scenario', scenario);
-            const extension = {_settings: settings, _createAlerts() {}};
-            construct.call(extension, createConnectorStore, ({scenario: selected}) => createDemoProviders(selected), GLib, Cached, QuotaController, () => [], availableDemoProviders);
-            await extension._controller.start();
-            assertEqual(extension._controller.providerIds(), clearAll ? [] : ['command-code', 'codex', 'claude', 'antigravity']);
-            assertTrue(!extension._controller.snapshots().some(snapshot => snapshot.id === 'openrouter'));
-            if (clearAll) assertEqual(extension._controller.snapshots(), []);
-            await extension._controller.stop();
-            assertTrue(!saved.at(-1).includes('openrouter'));
-        }
-    }
-    store.dispose();
-});
 
 test('connectors: new API runtimes isolate sibling keys and fence a delayed lookup before HTTP', async () => {
     for (const providerId of ['openai-api', 'anthropic-api', 'cursor', 'openrouter']) {

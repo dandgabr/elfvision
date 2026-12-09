@@ -20,7 +20,7 @@ concurrency:
 jobs:
   eslint:
     name: ESLint (GJS and Shell probes)
-    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.runner || vars.CI_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -38,3 +38,5 @@ jobs:
         run: npm run lint
       - name: Check authored theme variants
         run: python3 -I tools/test-theme-generation.py
+      - name: Check desktop installers
+        run: bash tests/desktopInstallers.sh

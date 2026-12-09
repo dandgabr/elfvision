@@ -1,9 +1,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Secret from 'gi://Secret';
 
 import {test, assertEqual, assertTrue, tmpDir} from './harness.js';
 import {HARNESS_CREDENTIAL_SOURCES} from '../lib/core/harnessSources.js';
-import {lookupHarnessCredential} from '../lib/services/harnessCredentials.js';
+import {decodeHarnessKeyringCredential, lookupHarnessCredential} from '../lib/services/harnessCredentials.js';
 
 test('harness credentials: only exact documented provider sources are registered', () => {
     assertEqual(Object.keys(HARNESS_CREDENTIAL_SOURCES), ['command-code', 'codex', 'claude', 'antigravity']);
@@ -72,4 +73,27 @@ test('harness credentials: keyring source queries only the declared service and 
     try { await lookupHarnessCredential('antigravity', {readKeyring: async () => { throw Object.assign(new Error('ambiguous'), {code: 'ambiguous'}); }}); }
     catch (error) { ambiguous = error.code === 'ambiguous'; }
     assertTrue(ambiguous);
+});
+
+test('harness credentials: accepts UTF-8 JSON from the keyring independent of its content type', () => {
+    const payload = JSON.stringify({token: {access_token: 'synthetic-access'}});
+    for (const type of ['text/plain', 'application/json', 'application/octet-stream']) {
+        const value = Secret.Value.new(payload, -1, type);
+        assertEqual(decodeHarnessKeyringCredential(value), 'synthetic-access');
+    }
+});
+
+test('harness credentials: rejects oversized or invalid UTF-8 keyring values', () => {
+    const prefix = new TextEncoder().encode('{"token":{"access_token":"');
+    const suffix = new TextEncoder().encode('"}}');
+    const invalidUtf8 = new Uint8Array([...prefix, 0xc3, 0x28, ...suffix]);
+    const oversized = new TextEncoder().encode(' '.repeat(64 * 1024) + '{"token":{"access_token":"synthetic-access"}}');
+    for (const bytes of [invalidUtf8, oversized]) {
+        try {
+            decodeHarnessKeyringCredential({get: () => bytes});
+            throw new Error('invalid keyring data unexpectedly accepted');
+        } catch (error) {
+            assertEqual(error.code, 'unreadable');
+        }
+    }
 });

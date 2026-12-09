@@ -1,7 +1,8 @@
 # Pitfalls
 
-Things that cost time and are not obvious from the St or GNOME Shell sources. They are grouped
-by where they bite. The [development guide](development.md) covers how to work on the code.
+These notes cover GNOME's St widget toolkit, Shell lifecycle and testing.
+Use [Build and check the Plasma widget](development.md#build-and-check-the-plasma-widget)
+for KDE and [Configuration service architecture](configuration.md) for shared behavior.
 
 ## Stylesheet
 

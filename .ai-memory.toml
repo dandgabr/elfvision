@@ -1,4 +1,4 @@
-workspace = "default"
-# Legacy memory namespace retained for Elfvision's existing project history.
-project = "gnome-ai-quota"
+workspace = "elfvision"
+# Existing Elfvision memory was moved from default/gnome-ai-quota.
+project = "elfvision"
 project_strategy = "repo-root"
