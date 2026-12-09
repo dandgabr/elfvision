@@ -269,7 +269,7 @@ compare the shell log against a clean baseline.
 enabled. `tools/nested-shell.sh prefs` also opens the preferences window. Closing
 the window ends the session. It stores settings in a key file instead of memory,
 because the preferences window is a second process and must see the same values as
-the shell.
+the shell. The nested monitor uses a private PipeWire server and WirePlumber policy process.
 
 The graphical helpers accept only `DATA_SOURCE=demo` at startup and do not copy host
 provider configuration. Both run in bubblewrap with a read-only checkout, temporary
@@ -282,38 +282,35 @@ The `tools/check.sh` gate runs `synthetic-oauth-probe.js` with `GAQ_TEST_OO7=1`
 in the isolated headless harness using an invalid synthetic OAuth credential and a private
 keyring. It reports an explicit skip if the oo7 backend is unavailable; `GAQ_REQUIRE_ALL=1`
 turns that skip into a failure. The probe must not run in the nested shell.
-To see the bar,
-the popup or notifications with made-up data:
+To run the portable Demo service in the nested window or verify its complete lifecycle:
 
 ```sh
-DATA_SOURCE=demo DEMO_SCENARIO=drift tools/nested-shell.sh
+tools/nested-shell.sh --demo-service
+GAQ_EXPORT_DIR="$PWD/build/mutter-devkit" tools/nested-shell.sh --check-demo
 ```
 
-`drift` climbs toward the limits every ten seconds, so the first notifications arrive within a
-minute (a notification banner appears at the top of the nested window, and stays in its
-notification list). `steady` and `flaky` are the other scenarios.
+`--check-demo` verifies that the service stays stopped until started explicitly,
+then tests Demo snapshots, refresh, stale data after stop, restart and release
+of the D-Bus name. It also tests the popup and Preferences in the same private
+session. The exporter saves light and dark popup captures, a visual test
+record and the exit status in a new subdirectory of the export folder.
+`GAQ_DEVKIT_SIZE` requests initial nested monitor dimensions. The test record
+reports the actual stage dimensions.
 
-### Demo scenarios
+### Demo data
 
-With the `data-source` setting on `demo` (Preferences, General, Advanced), the `demo-scenario`
-setting chooses what the made-up providers do: `steady` (everything fine), `flaky` (errors, a rate limit and
-a signed-out provider, every 15 seconds) or `drift` (usage climbs toward the limits every 10 seconds). In a
-session where the extension is installed, change it with:
-
-```sh
-gsettings --schemadir schemas set org.gnome.shell.extensions.gnome-ai-quota demo-scenario flaky
-```
-
-The headless shell keeps its settings in memory, out of reach of a `gsettings` call from
-outside, so set the key from a script with `Gio.Settings` instead; the nested shell takes
-`DEMO_SCENARIO` (see above).
+Select **Demo data** in Preferences and start the portable service with
+`elfvision --demo serve` on the same user bus. The nested harness starts the
+service inside its sandbox with `--demo-service` or `--check-demo`.
+The provider fixtures still support the steady, flaky and drift scenarios
+when instantiated directly by tests.
 
 ### Checking a change in a shell
 
 For the interface, run it and look. Methods:
 
-- The bar, the popup and the notifications: `DATA_SOURCE=demo DEMO_SCENARIO=drift
-  tools/nested-shell.sh` (see [Nested shell](#nested-shell)). Close the window to end it.
+- The bar and popup with portable Demo data: `tools/nested-shell.sh --demo-service`
+  (see [Nested shell](#nested-shell)). Close the window to end the private session.
 - Scripted checks and screenshots: [`tools/headless-shell.sh`](#headless-shell) with a script. Notes:
   - The `Eval` scope has `Main`, `Gio`, `GLib` and `Shell`, but not `Clutter`.
     Inside an async probe, use `const {default: Clutter} = await import('gi://Clutter')`.
