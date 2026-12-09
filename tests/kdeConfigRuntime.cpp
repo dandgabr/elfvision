@@ -453,8 +453,10 @@ private Q_SLOTS:
         QVERIFY(savedCodexClient().value(u"clientId"_s).toString() == u"synthetic-client");
         QVERIFY(savedCodexClient().contains(u"clientSecret"_s));
 
-        QTRY_VERIFY((row = accountRow(page, liveId)));
-        press(namedItem(row, u"Account actions"_s));
+        QQuickItem *accountActions = nullptr;
+        QTRY_VERIFY((row = accountRow(page, liveId))
+            && (accountActions = namedItem(row, u"Account actions"_s)) && accountActions->isEnabled());
+        press(accountActions);
         QTRY_VERIFY(textItem(overlayRoot, u"Import OAuth client from local tool…"_s));
         press(textItem(overlayRoot, u"Import OAuth client from local tool…"_s), Qt::Key_Return);
         QQuickItem *oauthImport = nullptr;
@@ -466,7 +468,9 @@ private Q_SLOTS:
         QTRY_VERIFY(savedCodexClient().value(u"clientId"_s).toString() == u"app_Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8");
         QVERIFY(!savedCodexClient().contains(u"clientSecret"_s));
 
-        press(namedItem(row, u"Account actions"_s));
+        QTRY_VERIFY((row = accountRow(page, liveId))
+            && (accountActions = namedItem(row, u"Account actions"_s)) && accountActions->isEnabled());
+        press(accountActions);
         QTRY_VERIFY(textItem(overlayRoot, u"Use read-only tool credential"_s));
         press(textItem(overlayRoot, u"Use read-only tool credential"_s), Qt::Key_Return);
         QQuickItem *sourcePrompt = nullptr;
