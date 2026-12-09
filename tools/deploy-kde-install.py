@@ -6,7 +6,8 @@ import fcntl
 import os
 from pathlib import Path
 import shutil
-import subprocess
+# Query systemd with a fixed executable search path and fixed arguments.
+import subprocess  # nosec B404
 import sys
 import tempfile
 
@@ -56,8 +57,8 @@ def owned_unit(unit):
 def other_unit_exists(unit):
     data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
     paths = {data / 'systemd/user', Path('/etc/systemd/user'), Path('/usr/lib/systemd/user')}
-    if analyzer := shutil.which('systemd-analyze'):
-        result = subprocess.run([analyzer, '--user', 'unit-paths'], capture_output=True, text=True, check=False)
+    if analyzer := shutil.which('systemd-analyze', path='/usr/bin:/bin'):
+        result = subprocess.run([analyzer, '--user', 'unit-paths'], capture_output=True, text=True, check=False)  # nosec B603
         if result.returncode == 0:
             paths.update(Path(path) for path in result.stdout.splitlines() if path.startswith('/'))
     # A transient unit launched by the GNOME ZIP ends with its session.
