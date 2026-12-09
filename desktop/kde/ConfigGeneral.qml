@@ -4,20 +4,15 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
-Controls.ScrollView {
+ConfigPresentation {
     id: page
 
-    property string title
-    property bool cfg_demo
-    property bool cfg_demoDefault
-    property string cfg_profile
-    property string cfg_profileDefault
-    property var client
-    readonly property var config: client?.configuration ?? ({})
+    objectName: "elfvisionAccountsSettings"
+    useService: false
+    editKeys: ["demo", "profile"]
+
     readonly property var op: client?.operation ?? ({})
     readonly property bool profileAvailable: Boolean(config.profile)
-    readonly property bool ready: client?.state === "ready"
-    readonly property bool editable: ready && profileAvailable && !client.busy
     readonly property string monitorMode: config.mode || ""
     readonly property bool accountOperationActive: ["pending", "input", "authorize"].includes(op.state)
     property bool importPending
@@ -30,7 +25,6 @@ Controls.ScrollView {
     property string observedMode
     property string seenVaultOperation
 
-    contentWidth: availableWidth
     implicitWidth: Kirigami.Units.gridUnit * 30
     implicitHeight: Kirigami.Units.gridUnit * 22
 
@@ -104,6 +98,10 @@ Controls.ScrollView {
             client.open()
         } else {
             secretInput.clear()
+            confirmation.close()
+            renameDialog.close()
+            vaultDialog.close()
+            renameRequest = null
             confirmedRequest = null
             vaultRequest = null
             importPending = false
@@ -239,25 +237,9 @@ Controls.ScrollView {
             textFormat: Text.PlainText
         }
 
-        Controls.TabBar {
-            id: section
-            Layout.fillWidth: true
-            visible: page.ready
-
-            Controls.TabButton { text: i18n("Accounts") }
-            Controls.TabButton {
-                text: i18n("Alerts")
-                enabled: page.profileAvailable
-            }
-            Controls.TabButton {
-                text: i18n("Appearance")
-                enabled: page.profileAvailable
-            }
-        }
-
         ColumnLayout {
             Layout.fillWidth: true
-            visible: page.ready && section.currentIndex === 0
+            visible: page.ready
             spacing: Kirigami.Units.largeSpacing
 
             Kirigami.Heading {
@@ -272,7 +254,7 @@ Controls.ScrollView {
 
                 Controls.Label {
                     Layout.fillWidth: true
-                    text: i18n("Create a local profile to connect Live accounts, or import your settings from GNOME.")
+                    text: i18n("Create a local profile to connect Live accounts, or import your settings from GNOME. Profile changes take effect immediately.")
                     wrapMode: Text.Wrap
                 }
 
@@ -311,6 +293,12 @@ Controls.ScrollView {
             }
 
             Kirigami.Separator { Layout.fillWidth: true }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                text: i18n("Monitor and account actions take effect immediately.")
+                wrapMode: Text.Wrap
+            }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -399,34 +387,6 @@ Controls.ScrollView {
             }
         }
 
-        ConfigAlerts {
-            Layout.fillWidth: true
-            visible: page.ready && section.currentIndex === 1
-            enabled: page.editable
-            settingsPage: page
-        }
-
-        Kirigami.FormLayout {
-            Layout.fillWidth: true
-            visible: page.ready && section.currentIndex === 2
-            enabled: page.editable
-
-            Controls.ComboBox {
-                readonly property var choices: ["system", "light", "dark"]
-                Kirigami.FormData.label: i18n("Color scheme")
-                model: [i18n("System"), i18n("Light"), i18n("Dark")]
-                currentIndex: Math.max(0, choices.indexOf(page.config.appearance?.colorScheme))
-                onActivated: index => page.client.apply({action: "appearance", value: {colorScheme: choices[index]}})
-            }
-
-            Controls.ComboBox {
-                readonly property var choices: ["system", "12h", "24h"]
-                Kirigami.FormData.label: i18n("Clock format")
-                model: [i18n("System"), i18n("12-hour"), i18n("24-hour")]
-                currentIndex: Math.max(0, choices.indexOf(page.config.appearance?.clockFormat))
-                onActivated: index => page.client.apply({action: "appearance", value: {clockFormat: choices[index]}})
-            }
-        }
     }
 
     Controls.Dialog {

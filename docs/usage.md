@@ -34,10 +34,23 @@ connectors from the account setup page. Use **?** for the indicator legend,
 
 ## Settings
 
-The Plasma panel highlights one quota at a glance and keeps the remaining
-windows and reset times inside each account card. Open the widget to expand a
-card, refresh the readings, or reach account setup. The popup labels the last
-reading when collection is unavailable.
+The Plasma panel can show several accounts at a glance. Right-click the widget
+and choose **Items in the panel…** to set the maximum, pick accounts, and reorder
+them without opening the quota window. The `+N` label counts other active
+accounts. **Quota window** controls card order, visibility, and sizing. Session
+appears before Week when both are available. The window labels the last reading
+when collection is unavailable.
+
+**Appearance** offers the Plasma theme and Elfvision themes, materials,
+transparency, effects, and an optional installation of suggested fonts. The
+widget follows the Plasma session language and regional formats. **Alerts**
+contains a separate Plasma notification switch and a test action. **Help and reset**
+can restore presentation defaults for the current widget.
+
+Plasma reads local theme files from the same user theme folder as GNOME.
+Use **Reload themes** after editing a file. Local theme declarations use
+static surfaces. Font installation uses the reviewed Elfvision manifest and
+may require reopening the Plasma session before the new fonts appear.
 
 Open **Preferences → Account setup** in GNOME or **Configure Elfvision** in the
 Plasma widget menu. On GNOME, you can also open Preferences with

@@ -5,6 +5,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import "presentation.mjs" as Presentation
+import "themePresentation.mjs" as Appearance
 
 PlasmoidItem {
     id: panel
@@ -23,36 +24,45 @@ PlasmoidItem {
     readonly property var byId: new Map(rows.map(row => [row.id, row]))
     readonly property var active: rows.filter(row => row.state !== "paused")
     readonly property var attention: active.filter(row => score(row) >= 2)
-    readonly property var featured: active.reduce((best, row) => {
-        if (!best || score(row) > score(best))
-            return row
-        if (score(row) !== score(best) || row.freshness !== "fresh" || row.state !== "ok")
-            return best
-        const quota = Presentation.headlineMetric(row.metrics, shared.alertRules)?.percentUsed ?? -1
-        const bestQuota = Presentation.headlineMetric(best.metrics, shared.alertRules)?.percentUsed ?? -1
-        return quota > bestQuota ? row : best
-    }, null)
-    readonly property var featuredMetric: featured ? Presentation.headlineMetric(featured.metrics, shared.alertRules) : null
-    readonly property string compactValue: featured?.freshness === "fresh" && featured.state === "ok"
-        && Number.isFinite(featuredMetric?.percentUsed) ? percent(featuredMetric.percentUsed) : ""
-    readonly property bool showRows: online ? rows.length > 0 : rows.some(row => row.metrics.length > 0)
+    readonly property var indicator: Presentation.indicatorProjection({
+        rows, rules: shared.alertRules,
+        selection: demo
+            ? (Plasmoid.configuration.barDemoMode === "manual" ? Plasmoid.configuration.barDemoIds : [])
+            : (Plasmoid.configuration.barLiveMode === "manual" ? Plasmoid.configuration.barLiveIds : []),
+        count: Plasmoid.configuration.barCount,
+        metricPreference: Plasmoid.configuration.barMetric
+    })
+    readonly property var popupRows: Presentation.popupRows(rows,
+        demo ? Plasmoid.configuration.popupDemoOrder : Plasmoid.configuration.popupLiveOrder,
+        demo ? Plasmoid.configuration.popupDemoHidden : Plasmoid.configuration.popupLiveHidden)
+    readonly property bool showRows: online ? popupRows.length > 0 : popupRows.some(row => row.metrics.length > 0)
+    readonly property bool allHidden: rows.length > 0 && !popupRows.length
+    readonly property string popupMetric: Plasmoid.configuration.popupMetric ?? "session"
+    readonly property bool autoOpen: Plasmoid.configuration.autoOpen ?? true
+    readonly property string resetFormat: Plasmoid.configuration.resetFormat ?? "short"
+    readonly property rect workArea: Plasmoid.containment?.availableScreenRect ?? Qt.rect(0, 0, 0, 0)
+    readonly property real workWidth: Math.max(1, (workArea.width || Screen.width || 1280) - Kirigami.Units.gridUnit)
+    readonly property real workHeight: Math.max(1, (workArea.height || Screen.height || 720) - Kirigami.Units.gridUnit)
     readonly property bool canStart: connectionState === "service_absent" && preferences?.state === "ready"
         && !shared.mode && (demo || Boolean(profile) && active.length > 0)
     readonly property double lastReading: Presentation.latestReading(rows)
     property double now: Date.now()
 
     preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
+    LayoutMirroring.enabled: Application.layoutDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
 
     ListModel { id: accountOrder }
 
     function syncRows() {
         // Keep delegates, expanded sections and keyboard focus across snapshot updates.
+        const visibleIds = new Set(popupRows.map(row => row.id))
         for (let index = accountOrder.count - 1; index >= 0; index--) {
-            if (!byId.has(accountOrder.get(index).accountId))
+            if (!visibleIds.has(accountOrder.get(index).accountId))
                 accountOrder.remove(index)
         }
-        for (let index = 0; index < rows.length; index++) {
-            const id = rows[index].id
+        for (let index = 0; index < popupRows.length; index++) {
+            const id = popupRows[index].id
             let from = index
             while (from < accountOrder.count && accountOrder.get(from).accountId !== id)
                 from++
@@ -64,28 +74,53 @@ PlasmoidItem {
     }
 
     function score(row) {
-        if (row.state === "paused")
-            return 0
-        if (row.credentialState || !["ok", "pending"].includes(row.state))
-            return 2
-        if (row.freshness !== "fresh" || row.state !== "ok")
-            return 0
-        const metric = Presentation.headlineMetric(row.metrics, shared.alertRules)
-        const severity = Presentation.quotaSeverity(metric, shared.alertRules)
-        return severity === "critical" ? 4 : severity === "warning" ? 3 : metric ? 1 : 0
+        return Presentation.accountAttention(row, shared.alertRules).priority
     }
 
     function percent(value) {
         return i18nc("%1 is a locally formatted percentage number", "%1%", Number(value).toLocaleString(Qt.locale(), "f", 0))
     }
 
+    function amount(metric) {
+        if (!metric.currency || typeof metric.amount !== "string" || !Number.isFinite(Number(metric.amount)))
+            return ""
+        return Number(metric.amount).toLocaleCurrencyString(Qt.locale(), metric.currency)
+    }
+
     function metricValue(metric) {
         if (metric.kind === "percent")
             return Number.isFinite(metric.percentUsed) ? i18n("%1 used", percent(metric.percentUsed)) : i18n("Unavailable")
-        if (!metric.currency || typeof metric.amount !== "string" || !Number.isFinite(Number(metric.amount)))
+        const value = amount(metric)
+        if (!value)
             return i18n("Unavailable")
-        const value = i18nc("amount and currency code", "%1 %2", Number(metric.amount).toLocaleString(Qt.locale(), "f", 2), metric.currency)
-        return metric.kind === "spend" ? i18n("%1 spent", value) : i18n("%1 remaining", value)
+        const balance = metric.kind === "spend" ? i18n("%1 spent", value) : i18n("%1 remaining", value)
+        return Number.isFinite(metric.percentUsed) ? i18n("%1 · %2", balance, i18n("%1 used", percent(metric.percentUsed))) : balance
+    }
+
+    function compactText(item, abbreviated) {
+        const metric = item.metric
+        const row = item.row
+        if (!metric || row.freshness !== "fresh" || row.state !== "ok" || row.credentialState)
+            return item.priority === 2 ? "!" : ""
+        const value = Number.isFinite(metric.percentUsed)
+            ? (abbreviated ? Number(metric.percentUsed).toLocaleString(Qt.locale(), "f", 0) : percent(metric.percentUsed))
+            : amount(metric)
+        const window = metricName(metric)
+        const reading = !abbreviated && window ? i18n("%1 · %2", value, window) : value
+        return item.severity === "critical" ? i18n("! %1", reading)
+            : item.severity === "warning" ? i18n("▲ %1", reading) : reading
+    }
+
+    function accountSummary(item) {
+        const row = item.row
+        const metric = item.metric
+        const urgentWindow = item.severity !== "ok" && item.urgent !== metric ? metricName(item.urgent) : ""
+        return [row.label, metric ? metricName(metric) : "", metric ? metricValue(metric) : "",
+            urgentWindow, statusText(row)].filter(Boolean).join(" · ")
+    }
+
+    function overflowLabel(count) {
+        return i18nc("number of additional accounts on the panel", "+%1", Number(count).toLocaleString(Qt.locale(), "f", 0))
     }
 
     function metricName(metric) {
@@ -128,11 +163,24 @@ PlasmoidItem {
         const minutes = Math.ceil((timestamp - now) / 60000)
         if (minutes <= 0)
             return i18n("Reset due")
-        if (minutes < 60)
+        const hours = Math.floor(minutes / 60)
+        const days = Math.floor(hours / 24)
+        const remainder = minutes % 60
+        if (resetFormat === "short") {
+            if (days)
+                return i18nc("short quota reset countdown in days and hours", "%1d %2h", days, hours % 24)
+            if (hours)
+                return i18nc("short quota reset countdown in hours and minutes", "%1h%2", hours,
+                    Number(remainder).toLocaleString(Qt.locale(), "f", 0).padStart(2, "0"))
+            return i18nc("short quota reset countdown in minutes", "%1 min", minutes)
+        }
+        if (days)
+            return i18np("Resets in %1 day", "Resets in %1 days", days)
+        if (!hours)
             return i18np("Resets in %1 minute", "Resets in %1 minutes", minutes)
-        if (minutes < 1440)
-            return i18np("Resets in %1 hour", "Resets in %1 hours", Math.ceil(minutes / 60))
-        return i18np("Resets in %1 day", "Resets in %1 days", Math.ceil(minutes / 1440))
+        const hourText = i18np("%1 hour", "%1 hours", hours)
+        const minuteText = i18np("%1 minute", "%1 minutes", remainder)
+        return remainder ? i18n("Resets in %1 %2", hourText, minuteText) : i18n("Resets in %1", hourText)
     }
 
     function statusText(row) {
@@ -243,7 +291,38 @@ PlasmoidItem {
         }
     }
 
-    onRowsChanged: syncRows()
+    function observeAlerts() {
+        if (client?.state === "ready")
+            Plasmoid.observeAlerts(profile, demo, client.alerts)
+        else
+            Plasmoid.suspendAlerts()
+    }
+
+    function openEditor(indicator, returnToPopup) {
+        panel.expanded = false
+        editor.indicator = indicator
+        editor.returnToPopup = returnToPopup
+        editorForm.active = true
+        editorForm.item.demoList = panel.demo
+        editorForm.item.loadDraft(Plasmoid.configuration)
+        Qt.callLater(() => {
+            editor.show()
+            editor.requestActivate()
+        })
+    }
+
+    Connections {
+        target: panel.client
+        function onChanged() { panel.observeAlerts() }
+    }
+
+    Connections {
+        target: Plasmoid
+        function onOpenOverviewRequested() { panel.expanded = true }
+        function onOpenAccountsRequested() { panel.configure() }
+    }
+
+    onPopupRowsChanged: syncRows()
     onDemoChanged: selectProfile()
     onProfileChanged: selectProfile()
     Component.onCompleted: {
@@ -261,42 +340,176 @@ PlasmoidItem {
     }
 
     Plasmoid.icon: "office-chart-line"
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Items in the panel…")
+            icon.name: "configure"
+            onTriggered: panel.openEditor(true, false)
+        }
+    ]
     toolTipMainText: i18n("Elfvision")
-    toolTipSubText: featured ? [featured.label, compactValue, statusText(featured)].filter(Boolean).join(" · ") : emptyTitle()
+    toolTipSubText: {
+        if (!indicator.items.length)
+            return emptyTitle()
+        const summaries = indicator.items.map(item => accountSummary(item))
+        const visibleCount = panel.compactRepresentationItem?.fit?.count ?? indicator.items.length
+        const more = indicator.activeCount - visibleCount
+        if (more > 0)
+            summaries.push(i18np("%1 active account outside the indicator", "%1 active accounts outside the indicator", more))
+        if (attention.length > 0)
+            summaries.push(i18np("%1 account needs attention", "%1 accounts need attention", attention.length))
+        return summaries.join("\n")
+    }
+
+    Controls.ApplicationWindow {
+        id: editor
+        property bool indicator: true
+        property bool returnToPopup: false
+        visible: false
+        flags: Qt.Dialog
+        title: indicator ? i18n("Items in the panel") : i18n("Choose cards")
+        width: Math.min(panel.workWidth, Kirigami.Units.gridUnit * 27)
+        height: Math.min(panel.workHeight, Kirigami.Units.gridUnit * 30)
+        onClosing: {
+            editorForm.active = false
+            restoreFocus()
+        }
+
+        Shortcut {
+            sequences: [StandardKey.Cancel]
+            onActivated: editor.close()
+        }
+
+        function restoreFocus() {
+            if (returnToPopup) {
+                returnToPopup = false
+                panel.expanded = true
+                Qt.callLater(() => panel.fullRepresentationItem?.focusSettings())
+            } else {
+                panel.compactRepresentationItem?.forceActiveFocus()
+            }
+        }
+
+        Component {
+            id: indicatorForm
+            ConfigIndicator { inlineEditor: true }
+        }
+        Component {
+            id: popupForm
+            ConfigPopup { inlineEditor: true }
+        }
+
+        Connections {
+            target: editorForm.item
+            function onAccountsRequested() {
+                editor.returnToPopup = false
+                editor.close()
+                panel.configure()
+            }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.largeSpacing
+
+            Loader {
+                id: editorForm
+                active: false
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                sourceComponent: editor.indicator ? indicatorForm : popupForm
+            }
+            Controls.DialogButtonBox {
+                Layout.fillWidth: true
+                standardButtons: Controls.DialogButtonBox.Ok | Controls.DialogButtonBox.Cancel
+                onAccepted: {
+                    editorForm.item.applyDraft(Plasmoid.configuration)
+                    editor.close()
+                }
+                onRejected: editor.close()
+            }
+        }
+    }
 
     compactRepresentation: Controls.ToolButton {
         id: compact
-        readonly property bool showValue: panel.horizontal && Boolean(panel.compactValue)
-        readonly property int priority: panel.featured ? panel.score(panel.featured) : 0
-        readonly property int extra: Math.max(0, panel.active.length - 1)
-        readonly property real valueWidth: Layout.minimumWidth + contentItem.spacing + compactNumber.implicitWidth
-        readonly property real expandedWidth: valueWidth + (extra > 0 ? contentItem.spacing + compactMore.implicitWidth : 0)
-        Layout.minimumWidth: Kirigami.Units.iconSizes.small + leftPadding + rightPadding
-        Layout.preferredWidth: showValue ? expandedWidth : Layout.minimumWidth
-        Accessible.name: i18n("Elfvision: %1", panel.toolTipSubText)
+        readonly property real iconSize: Kirigami.Units.iconSizes.small
+        readonly property real itemSpacing: Kirigami.Units.smallSpacing
+        readonly property var entries: panel.indicator.items.map(item => {
+            const full = panel.compactText(item, false)
+            const abbreviated = panel.compactText(item, true)
+            return {
+                item, fullText: full, compactText: abbreviated,
+                full: iconSize + (full ? itemSpacing + Math.ceil(measure.horizontalAdvance(full)) : 0),
+                compact: iconSize + (abbreviated ? itemSpacing + Math.ceil(measure.horizontalAdvance(abbreviated)) : 0)
+            }
+        })
+        readonly property var overflowWidths: [0, ...entries.map((entry, index) =>
+            Math.ceil(measure.horizontalAdvance(panel.overflowLabel(panel.indicator.activeCount - index - 1))))]
+        readonly property string mode: Plasmoid.configuration.barCompact ?? "auto"
+        readonly property var natural: Presentation.indicatorFit(entries, panel.indicator.activeCount, mode,
+            Infinity, itemSpacing, overflowWidths)
+        readonly property var fit: Presentation.indicatorFit(entries, panel.indicator.activeCount, mode,
+            panel.horizontal ? availableWidth : 0, itemSpacing, overflowWidths)
+
+        clip: true
+        Layout.minimumWidth: iconSize + leftPadding + rightPadding
+        Layout.preferredWidth: panel.horizontal && natural.count
+            ? natural.width + leftPadding + rightPadding : Layout.minimumWidth
+        implicitWidth: Layout.preferredWidth
+        font.bold: true
+        Accessible.name: i18n("Elfvision")
+        Accessible.description: panel.toolTipSubText
         onClicked: panel.expanded = !panel.expanded
 
-        contentItem: RowLayout {
-            spacing: Kirigami.Units.smallSpacing
-            Kirigami.Icon {
-                Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                source: panel.featured && compact.showValue ? panel.iconSource(panel.featured.providerId)
-                    : panel.attention.length ? "dialog-warning" : Plasmoid.icon
-                isMask: true
-                color: compact.palette.buttonText
-            }
-            Controls.Label {
-                id: compactNumber
-                visible: compact.showValue && compact.width >= compact.valueWidth
-                text: compact.priority === 4 ? i18n("! %1", panel.compactValue)
-                    : compact.priority === 3 ? i18n("▲ %1", panel.compactValue) : panel.compactValue
-                font.bold: true
-            }
-            Controls.Label {
-                id: compactMore
-                visible: compact.showValue && compact.extra > 0 && compact.width >= compact.expandedWidth
-                text: i18nc("number of additional accounts on the panel", "+%1", compact.extra)
+        FontMetrics { id: measure; font: compact.font }
+
+        contentItem: Item {
+            Row {
+                anchors.centerIn: parent
+                spacing: compact.itemSpacing
+                Kirigami.Icon {
+                    visible: !compact.fit.count
+                    width: compact.iconSize
+                    height: width
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: panel.attention.length ? "dialog-warning" : Plasmoid.icon
+                    isMask: true
+                    color: compact.palette.buttonText
+                }
+                Repeater {
+                    model: compact.entries.slice(0, compact.fit.count)
+
+                    delegate: Row {
+                        required property var modelData
+                        spacing: compact.itemSpacing
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Kirigami.Icon {
+                            width: compact.iconSize
+                            height: width
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: panel.iconSource(modelData.item.row.providerId)
+                            isMask: true
+                            color: compact.palette.buttonText
+                        }
+                        Controls.Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: text.length > 0
+                            text: compact.fit.compact ? modelData.compactText : modelData.fullText
+                            textFormat: Text.PlainText
+                            font: compact.font
+                            color: compact.palette.buttonText
+                        }
+                    }
+                }
+                Controls.Label {
+                    visible: compact.fit.count > 0 && compact.fit.overflow > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: panel.overflowLabel(compact.fit.overflow)
+                    font: compact.font
+                    color: compact.palette.buttonText
+                }
             }
         }
     }
@@ -305,156 +518,205 @@ PlasmoidItem {
         id: popup
         objectName: "elfvisionOverview"
         padding: Kirigami.Units.largeSpacing
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 22
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 10
-        Layout.preferredHeight: Kirigami.Units.gridUnit * (panel.showRows ? 24 : 11)
+        Layout.preferredWidth: Math.min(panel.workWidth,
+            Plasmoid.configuration.popupWidth || Kirigami.Units.gridUnit * 22)
+        Layout.maximumWidth: panel.workWidth
+        Layout.preferredHeight: Math.min(Layout.maximumHeight, overview.implicitHeight + topPadding + bottomPadding)
+        Layout.maximumHeight: Math.min(panel.workHeight,
+            Plasmoid.configuration.popupMaxHeight || panel.workHeight * 0.8)
 
         SystemPalette { id: systemPalette }
 
-        readonly property color foreground: panel.colorScheme === "dark" ? "#fafafa"
-            : panel.colorScheme === "light" ? "#202124" : systemPalette.windowText
+        readonly property var visualTheme: Appearance.theme(Plasmoid.themeCatalog?.entries ?? [],
+            Plasmoid.configuration.themeId, panel.colorScheme,
+            {bg: systemPalette.window, surface: systemPalette.base, fg: systemPalette.windowText,
+                accent: systemPalette.highlight}, Plasmoid.themeCatalog?.fontFamilies ?? [])
 
-        palette.window: panel.colorScheme === "dark" ? "#202124"
-            : panel.colorScheme === "light" ? "#ffffff" : systemPalette.window
-        palette.windowText: foreground
-        palette.base: panel.colorScheme === "dark" ? "#2c2e33"
-            : panel.colorScheme === "light" ? "#f5f6f8" : systemPalette.base
-        palette.text: foreground
-        palette.button: panel.colorScheme === "dark" ? "#383b40"
-            : panel.colorScheme === "light" ? "#f1f3f5" : systemPalette.button
-        palette.buttonText: foreground
-        background: Rectangle { color: popup.palette.window }
+        function focusSettings() {
+            if (chooseCards.visible)
+                chooseCards.forceActiveFocus()
+            else
+                settings.forceActiveFocus()
+        }
 
-        contentItem: ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
+        palette.window: visualTheme.bg
+        palette.windowText: visualTheme.fg
+        palette.base: visualTheme.surface
+        palette.text: visualTheme.fg
+        palette.button: visualTheme.surface2
+        palette.buttonText: visualTheme.fg
+        palette.highlight: visualTheme.accent
+        palette.highlightedText: visualTheme.accentFg
+        font.family: visualTheme.bodyFamily || Kirigami.Theme.defaultFont.family
 
-            RowLayout {
-                Layout.fillWidth: true
-                Kirigami.Heading {
-                    level: 3
-                    text: i18n("Usage and quotas")
-                    color: popup.palette.windowText
+        background: PopupSurface {
+            theme: popup.visualTheme
+            material: Plasmoid.configuration.material
+            effects: Plasmoid.configuration.effects
+            transparency: Plasmoid.configuration.transparency
+            nativeSurface: (Plasmoid.themeCatalog?.frostedSupported ?? false)
+                && Plasmoid.themeCatalog.nativeFrosted(popup.Window.window)
+            active: panel.expanded || !panel.inPanel
+        }
+
+        contentItem: Controls.ScrollView {
+            id: scroll
+            contentWidth: availableWidth
+            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+
+            ColumnLayout {
+                id: overview
+                width: scroll.availableWidth
+                spacing: Kirigami.Units.largeSpacing
+
+                RowLayout {
                     Layout.fillWidth: true
+                    Kirigami.Heading {
+                        level: 3
+                        text: i18n("Usage and quotas")
+                        color: popup.palette.windowText
+                        font.family: popup.visualTheme.displayFamily || popup.font.family
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Controls.ToolButton {
+                        id: settings
+                        text: i18n("Configure Elfvision")
+                        icon.name: "configure"
+                        display: Controls.AbstractButton.IconOnly
+                        Accessible.name: text
+                        Controls.ToolTip.visible: hovered || activeFocus
+                        Controls.ToolTip.text: text
+                        onClicked: panel.configure()
+                    }
                 }
+
                 Controls.Label {
+                    Layout.fillWidth: true
                     visible: panel.demo
                     text: i18n("Demo data")
                     font: Kirigami.Theme.smallFont
+                    wrapMode: Text.Wrap
                 }
-            }
 
-            Controls.Label {
-                Layout.fillWidth: true
-                visible: panel.showRows && (!panel.online || panel.attention.length > 0)
-                text: panel.online ? i18np("▲ %1 account needs attention", "▲ %1 accounts need attention", panel.attention.length)
-                    : panel.emptyTitle()
-                wrapMode: Text.Wrap
-                font.bold: true
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: !panel.showRows
-                spacing: Kirigami.Units.smallSpacing
-
-                Item { Layout.fillHeight: true }
                 Controls.Label {
                     Layout.fillWidth: true
+                    visible: panel.showRows && (!panel.online || panel.attention.length > 0)
+                    text: panel.online ? i18np("▲ %1 account needs attention", "▲ %1 accounts need attention", panel.attention.length)
+                        : panel.emptyTitle()
+                    wrapMode: Text.Wrap
+                    font.bold: true
+                }
+
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: panel.allHidden || !panel.showRows
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     font.bold: true
-                    text: panel.emptyTitle()
+                    text: panel.allHidden ? i18n("All quota cards are hidden") : panel.emptyTitle()
+                }
+                Controls.Button {
+                    id: chooseCards
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: panel.allHidden
+                    text: i18n("Choose cards…")
+                    onClicked: panel.openEditor(false, true)
                 }
                 Controls.Button {
                     Layout.alignment: Qt.AlignHCenter
-                    visible: panel.connectionState !== "connecting"
+                    visible: !panel.allHidden && !panel.showRows && panel.connectionState !== "connecting"
                     icon.name: panel.canStart ? "media-playback-start" : "configure"
                     enabled: !panel.canStart || !panel.preferences.busy
                     text: panel.actionText()
                     onClicked: panel.activateOverviewAction()
                 }
-                Item { Layout.fillHeight: true }
-            }
 
-            Controls.ScrollView {
-                id: scroll
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: panel.showRows
-                contentWidth: availableWidth
+                Repeater {
+                    model: accountOrder
+                    delegate: QuotaCard {
+                        required property string accountId
+                        row: panel.byId.get(accountId)
+                        view: panel
+                        visualTheme: popup.visualTheme
+                        Layout.fillWidth: true
+                        visible: panel.showRows
+                        palette: popup.palette
+                    }
+                }
 
-                ColumnLayout {
-                    width: scroll.availableWidth
+                Repeater {
+                    model: panel.client?.alerts ?? []
+                    delegate: Controls.Label {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        text: panel.alertText(modelData)
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                Controls.MenuSeparator {
+                    Layout.fillWidth: true
+                    visible: panel.showRows || panel.allHidden
+                }
+
+                Controls.Label {
+                    objectName: "elfvisionFreshness"
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    text: panel.readingAge(panel.lastReading)
+                    wrapMode: Text.Wrap
+                    font: Kirigami.Theme.smallFont
+                }
+
+                Controls.Label {
+                    objectName: "elfvisionRefreshReceipt"
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    text: panel.receiptText()
+                    wrapMode: Text.Wrap
+                    font: Kirigami.Theme.smallFont
+                }
+
+                Kirigami.InlineMessage {
+                    Layout.fillWidth: true
+                    visible: panel.canStart && Boolean(panel.preferences?.error)
+                    type: Kirigami.MessageType.Error
+                    text: i18n("Could not start the monitor. Open settings for details.")
+                }
+
+                Flow {
+                    Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
 
-                    Repeater {
-                        model: accountOrder
-                        delegate: QuotaCard {
-                            required property string accountId
-                            row: panel.byId.get(accountId)
-                            view: panel
-                            Layout.fillWidth: true
-                            palette: popup.palette
-                        }
+                    Controls.Button {
+                        visible: panel.online
+                        text: i18n("Refresh")
+                        icon.name: "view-refresh"
+                        onClicked: panel.client.refresh()
                     }
-
-                    Repeater {
-                    model: panel.client?.alerts ?? []
-                        delegate: Controls.Label {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            text: panel.alertText(modelData)
-                            wrapMode: Text.Wrap
-                            textFormat: Text.PlainText
-                        }
+                    Controls.Button {
+                        visible: panel.canStart
+                        enabled: !panel.preferences?.busy
+                        text: i18n("Start monitor")
+                        icon.name: "media-playback-start"
+                        onClicked: panel.activateOverviewAction()
+                    }
+                    Controls.Button {
+                        id: legend
+                        text: i18n("Indicator legend")
+                        checkable: true
+                        icon.name: "help-contextual"
                     }
                 }
-            }
 
-            Controls.MenuSeparator {
-                Layout.fillWidth: true
-                visible: panel.showRows
-            }
-
-            Controls.Label {
-                objectName: "elfvisionFreshness"
-                Layout.fillWidth: true
-                visible: text.length > 0
-                text: panel.receiptText() || panel.readingAge(panel.lastReading)
-                wrapMode: Text.Wrap
-                font: Kirigami.Theme.smallFont
-            }
-
-            Kirigami.InlineMessage {
-                Layout.fillWidth: true
-                visible: panel.canStart && Boolean(panel.preferences?.error)
-                type: Kirigami.MessageType.Error
-                text: i18n("Could not start the monitor. Open settings for details.")
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                visible: panel.showRows
-
-                Controls.Button {
-                    visible: panel.online
-                    text: i18n("Refresh")
-                    icon.name: "view-refresh"
-                    onClicked: panel.client.refresh()
-                }
-                Controls.Button {
-                    visible: panel.canStart
-                    enabled: !panel.preferences?.busy
-                    text: i18n("Start monitor")
-                    icon.name: "media-playback-start"
-                    onClicked: panel.activateOverviewAction()
-                }
-                Controls.Button {
-                    text: i18n("Configure")
-                    icon.name: "configure"
-                    onClicked: panel.configure()
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: legend.checked
+                    text: i18n("▲ Near the limit. ! Critical quota or connection problem. +N counts active accounts outside the indicator. Percentages show quota used.")
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
                 }
             }
         }

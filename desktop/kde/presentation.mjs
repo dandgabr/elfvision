@@ -76,3 +76,76 @@ export function quotaSeverity(metric, rules, neutral = false) {
 export function latestReading(rows) {
     return rows.reduce((latest, row) => Math.max(latest, Date.parse(row.fetchedAt) || 0), 0);
 }
+
+function accountIds(value) {
+    if (typeof value === 'string') {
+        try {
+            value = JSON.parse(value);
+        } catch (error) {
+            return [];
+        }
+    }
+    return Array.from(new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string') : []));
+}
+
+export function preferredMetric(metrics, rules, preference) {
+    if (preference === 'session' || preference === 'week') {
+        const alternative = preference === 'session' ? 'week' : 'session';
+        for (const window of [preference, alternative]) {
+            const match = headlineMetric(metrics.filter(metric => metric.window === window), rules);
+            if (match)
+                return match;
+        }
+    }
+    // The preference means highest usage. Alert severity is calculated separately.
+    return headlineMetric(metrics);
+}
+
+export function accountAttention(row, rules) {
+    const metric = headlineMetric(row.metrics, rules);
+    const neutral = row.freshness !== 'fresh' || row.state !== 'ok' || Boolean(row.credentialState);
+    const severity = quotaSeverity(metric, rules, neutral);
+    const hasError = Boolean(row.credentialState) || !['ok', 'pending', 'paused'].includes(row.state);
+    const priority = severity === 'critical' ? 4 : severity === 'warning' ? 3 : hasError ? 2 : !neutral && metric ? 1 : 0;
+    return {priority, severity, metric};
+}
+
+export function indicatorProjection({rows, rules, selection, count = 3, metricPreference}) {
+    const active = rows.filter(row => row.state !== 'paused').map(row => {
+        const {priority, severity, metric: urgent} = accountAttention(row, rules);
+        const metric = preferredMetric(row.metrics, rules, metricPreference);
+        return {row, priority, severity, urgent, metric};
+    });
+    const byId = new Map(active.map(item => [item.row.id, item]));
+    const selected = accountIds(selection).map(id => byId.get(id)).filter(Boolean);
+    // Equal-priority accounts keep their configured order except when fresh usage differs.
+    const ordered = selected.length ? selected : active.slice().sort((a, b) => b.priority - a.priority ||
+        (a.priority === 1 || a.priority >= 3 ? (b.urgent?.percentUsed ?? -1) - (a.urgent?.percentUsed ?? -1) : 0));
+    const limit = Number.isFinite(count) ? Math.max(1, Math.min(5, Math.trunc(count))) : 3;
+    return {items: ordered.slice(0, limit), activeCount: active.length};
+}
+
+export function indicatorFit(items, activeCount, mode, budget, spacing, overflowWidths) {
+    for (let count = items.length; count > 0; count--) {
+        const overflow = Math.max(0, activeCount - count);
+        for (const compact of mode === 'always' ? [true] : mode === 'never' ? [false] : [false, true]) {
+            const field = compact ? 'compact' : 'full';
+            const itemWidth = items.slice(0, count).reduce((total, item) => total + item[field], 0);
+            const width = itemWidth + spacing * (count - 1) + (overflow ? spacing + overflowWidths[count] : 0);
+            if (width <= budget)
+                return {count, compact, overflow, width};
+        }
+    }
+    return {count: 0, compact: false, overflow: activeCount, width: 0};
+}
+
+export function popupRows(rows, order, hidden) {
+    const rank = new Map(accountIds(order).map((id, index) => [id, index]));
+    const excluded = new Set(accountIds(hidden));
+    return rows.filter(row => !excluded.has(row.id)).sort((first, second) =>
+        (rank.get(first.id) ?? rank.size) - (rank.get(second.id) ?? rank.size));
+}
+
+export function cardExpanded(autoOpen, attention, state, manual) {
+    return manual?.state === state ? manual.expanded : autoOpen && attention;
+}

@@ -182,8 +182,9 @@ stopped when it is collecting. Run `elfvision --help` for command usage.
 
 ### Build the KDE plasmoid from source
 
-Install CMake, Extra CMake Modules, and the development packages for Qt DBus,
-Qt Quick, KDE CoreAddons, Plasma and `glib-compile-schemas`. Installing the
+Install CMake, Extra CMake Modules, gettext, and the development packages for
+Qt DBus, Qt Quick, KDE CoreAddons, Config, I18n, Notifications, WindowSystem
+and Plasma. Building the bundled schema requires `glib-compile-schemas`. The
 bundled service also requires GJS and the same Linux runtime dependencies as the
 terminal package. Build and verify from the repository root:
 

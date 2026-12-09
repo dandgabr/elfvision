@@ -2,6 +2,7 @@
     "KPlugin": {
         "Id": "io.github.dandgabr.elfvision",
         "Name": "Elfvision",
+        "Version": "0.2.0",
         "Description": "AI quotas, reset times and spending from the local Elfvision service",
         "Icon": "office-chart-line",
         "Category": "Utilities",

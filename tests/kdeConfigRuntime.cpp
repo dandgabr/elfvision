@@ -7,7 +7,12 @@
 #include <PlasmaQuick/ConfigView>
 
 #include <QAccessible>
+#include <QAction>
+#include <QColor>
+#include <QDir>
+#include <QImage>
 #include <QJSValue>
+#include <QQmlProperty>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTest>
@@ -40,6 +45,11 @@ QQuickItem *findItem(QQuickItem *root, const std::function<bool(QQuickItem *)> &
 QQuickItem *textItem(QQuickItem *root, const QString &text)
 {
     return findItem(root, [&](auto *item) { return item->property("text").toString() == text; });
+}
+
+QQuickItem *objectItem(QQuickItem *root, const QString &name)
+{
+    return findItem(root, [&](auto *item) { return item->objectName() == name; });
 }
 
 QQuickItem *namedItem(QQuickItem *root, const QString &name)
@@ -76,9 +86,25 @@ void press(QQuickItem *control, Qt::Key key = Qt::Key_Space)
 void click(QQuickItem *control)
 {
     QVERIFY(control);
-    QVERIFY(control->isEnabled());
+    QVERIFY2(control->isEnabled(), qPrintable(control->property("text").toString()));
     QTest::mouseClick(control->window(), Qt::LeftButton, Qt::NoModifier,
         control->mapToScene({control->width() / 2, control->height() / 2}).toPoint());
+}
+
+void captureSettings(QQuickWindow &window, const QString &name, bool narrow = false)
+{
+    const auto directory = qEnvironmentVariable("ELFVISION_KDE_CAPTURE_DIR");
+    if (directory.isEmpty())
+        return;
+    QVERIFY(QDir().mkpath(directory));
+    const auto original = window.size();
+    if (narrow)
+        window.resize(610, 680);
+    QTest::qWait(120);
+    const auto image = window.grabWindow();
+    window.resize(original);
+    QVERIFY(!image.isNull());
+    QVERIFY(image.save(QDir(directory).filePath(name + u".png"_s)));
 }
 
 QVariantMap configuration(QQuickItem *page)
@@ -137,12 +163,81 @@ private Q_SLOTS:
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
         QTRY_VERIFY(view.title().contains(u"Elfvision"_s));
+        const auto expectedIndicator = qEnvironmentVariable("ELFVISION_KDE_LOCALE_EXPECTED");
+        if (!expectedIndicator.isEmpty()) {
+            QQuickItem *indicator = nullptr;
+            QTRY_VERIFY((indicator = textItem(view.rootObject(), expectedIndicator)));
+            click(indicator);
+            QTRY_VERIFY(objectItem(view.rootObject(), u"elfvisionIndicatorSettings"_s));
+            captureSettings(view, u"indicator-localized"_s);
+            return;
+        }
         QQuickItem *page = nullptr;
-        QTRY_VERIFY((page = findItem(view.rootObject(), [](auto *item) {
-            return item->metaObject()->indexOfProperty("cfg_profile") >= 0;
-        })));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionAccountsSettings"_s)));
         QTRY_VERIFY(page->property("ready").toBool());
-        QVERIFY(textItem(page, u"Accounts"_s));
+        QVERIFY(textItem(view.rootObject(), u"Accounts"_s));
+        QQuickItem *indicatorCategory = nullptr;
+        QTRY_VERIFY((indicatorCategory = textItem(view.rootObject(), u"Indicator"_s)));
+        click(indicatorCategory);
+        QQuickItem *count = nullptr;
+        QTRY_VERIFY((count = objectItem(view.rootObject(), u"elfvisionMaximumAccounts"_s)));
+        QCOMPARE(count->property("value").toInt(), 3);
+        captureSettings(view, u"indicator"_s);
+        press(count, Qt::Key_Up);
+        QCOMPARE(count->property("value").toInt(), 4);
+        click(textItem(view.rootObject(), u"Accounts"_s));
+        QQuickItem *discard = nullptr;
+        QTRY_VERIFY((discard = textItem(view.contentItem(), u"Discard"_s)) && discard->isEnabled());
+        click(discard);
+        QTRY_VERIFY(objectItem(view.rootObject(), u"elfvisionAccountsSettings"_s));
+        QTRY_VERIFY(!textItem(view.contentItem(), u"Discard"_s));
+        click(textItem(view.rootObject(), u"Indicator"_s));
+        QTRY_VERIFY((count = objectItem(view.rootObject(), u"elfvisionMaximumAccounts"_s)));
+        QCOMPARE(count->property("value").toInt(), 3);
+        press(count, Qt::Key_Up);
+        click(textItem(view.rootObject(), u"Apply"_s));
+        click(textItem(view.rootObject(), u"Accounts"_s));
+        QTRY_VERIFY(objectItem(view.rootObject(), u"elfvisionAccountsSettings"_s));
+        click(textItem(view.rootObject(), u"Indicator"_s));
+        QTRY_VERIFY((count = objectItem(view.rootObject(), u"elfvisionMaximumAccounts"_s)));
+        QCOMPARE(count->property("value").toInt(), 4);
+
+        // The panel shortcut opens its own draft without opening the quota window.
+        auto *visualApplet = PlasmaQuick::AppletQuickItem::itemForApplet(applet);
+        QVERIFY(visualApplet);
+        QAction *indicatorAction = nullptr;
+        for (auto *action : applet->contextualActions()) {
+            if (action->text() == u"Items in the panel…"_s)
+                indicatorAction = action;
+        }
+        QVERIFY(indicatorAction);
+        indicatorAction->trigger();
+        QQuickWindow *editor = nullptr;
+        const auto editorWindow = []() -> QQuickWindow * {
+            for (auto *window : QGuiApplication::allWindows()) {
+                if (window->isVisible() && window->title() == u"Items in the panel"_s)
+                    return qobject_cast<QQuickWindow *>(window);
+            }
+            return nullptr;
+        };
+        QTRY_VERIFY((editor = editorWindow()));
+        QVERIFY(!visualApplet->property("expanded").toBool());
+        auto *editorCount = objectItem(editor->contentItem(), u"elfvisionMaximumAccounts"_s);
+        QVERIFY(editorCount);
+        QCOMPARE(editorCount->property("value").toInt(), 4);
+        press(editorCount, Qt::Key_Up);
+        QCOMPARE(editorCount->property("value").toInt(), 5);
+        click(textItem(editor->contentItem(), u"OK"_s));
+        QTRY_VERIFY(!editor->isVisible());
+        auto *nativeIndicator = objectItem(view.rootObject(), u"elfvisionIndicatorSettings"_s);
+        QVERIFY(nativeIndicator);
+        QVERIFY(nativeIndicator->setProperty("cfg_barCompact", u"always"_s));
+        click(textItem(view.rootObject(), u"Apply"_s));
+        QTRY_COMPARE(count->property("value").toInt(), 5);
+
+        click(textItem(view.rootObject(), u"Accounts"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionAccountsSettings"_s)));
+        QTRY_VERIFY(page->property("ready").toBool());
         QCOMPARE(configuration(page).value(u"profile"_s).toString(), QString());
         auto *overlayRoot = view.contentItem();
         press(textItem(page, u"Import GNOME profile"_s));
@@ -227,11 +322,11 @@ private Q_SLOTS:
             QTRY_VERIFY((disclosure = findItem(overview, [](auto *item) {
                 return item->objectName() == u"elfvisionQuotaDisclosure"_s && item->property("checkable").toBool();
             })));
-            QVERIFY(!disclosure->property("checked").toBool());
+            const bool initiallyExpanded = disclosure->property("checked").toBool();
             press(disclosure);
-            QVERIFY(disclosure->property("checked").toBool());
+            QCOMPARE(disclosure->property("checked").toBool(), !initiallyExpanded);
             press(disclosure);
-            QVERIFY(!disclosure->property("checked").toBool());
+            QCOMPARE(disclosure->property("checked").toBool(), initiallyExpanded);
             visual->setParentItem(oldParent);
             overviewWindow.hide();
         }
@@ -264,11 +359,55 @@ private Q_SLOTS:
         QCOMPARE(configuration(page).value(u"mode"_s).toString(), QString());
         QVERIFY(page->property("cfg_demo").toBool());
 
+        // Pin and rearrange Demo accounts without changing the Live selection.
+        if (auto *apply = textItem(view.rootObject(), u"Apply"_s); apply && apply->isEnabled())
+            click(apply);
+        click(textItem(view.rootObject(), u"Indicator"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionIndicatorSettings"_s)));
+        press(objectItem(page, u"elfvisionPresentationSource"_s), Qt::Key_End);
+        press(objectItem(page, u"elfvisionIndicatorSelection"_s), Qt::Key_End);
+        QVERIFY(!original.isEmpty());
+        const auto firstDemo = original.first().toMap();
+        const auto firstDemoId = firstDemo.value(u"id"_s).toString();
+        const auto firstDemoLabel = firstDemo.value(u"label"_s).toString();
+        QTRY_VERIFY(accountRow(page, firstDemoId));
+        press(textItem(accountRow(page, firstDemoId), firstDemoLabel));
+        QTRY_VERIFY(accountRow(page, accountId));
+        press(textItem(accountRow(page, accountId), u"lab"_s));
+        QQuickItem *moveUp = nullptr;
+        QTRY_VERIFY((moveUp = textItem(accountRow(page, accountId), u"Move lab up"_s)) && moveUp->isEnabled());
+        press(moveUp);
+        QCOMPARE(page->property("cfg_barDemoMode").toString(), u"manual"_s);
+        QCOMPARE(page->property("cfg_barDemoIds").toString(), u"[\"%1\",\"%2\"]"_s.arg(accountId, firstDemoId));
+        QCOMPARE(page->property("cfg_barLiveMode").toString(), u"auto"_s);
+        QCOMPARE(page->property("cfg_barLiveIds").toString(), u"[]"_s);
+        captureSettings(view, u"indicator-demo"_s);
+        click(textItem(view.rootObject(), u"Apply"_s));
+
+        // Hiding a Demo card persists a presentation preference while keeping the account enabled.
+        click(textItem(view.rootObject(), u"Quota window"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionPopupSettings"_s)));
+        press(objectItem(page, u"elfvisionPresentationSource"_s), Qt::Key_End);
+        QQuickItem *card = nullptr;
+        QTRY_VERIFY((card = textItem(page, u"lab"_s)));
+        QVERIFY(card->property("checked").toBool());
+        press(card);
+        QVERIFY(!card->property("checked").toBool());
+        QCOMPARE(page->property("cfg_popupDemoHidden").toString(), u"[\""_s + accountId + u"\"]"_s);
+        QCOMPARE(page->property("cfg_popupLiveHidden").toString(), u"[]"_s);
+        captureSettings(view, u"quota-window-narrow"_s, true);
+        click(textItem(view.rootObject(), u"Apply"_s));
+
         // Publication and a single threshold edit round-trip through the service.
-        click(textItem(page, u"Alerts"_s));
+        click(textItem(view.rootObject(), u"Alerts"_s));
+        QTRY_VERIFY((page = findItem(view.rootObject(), [](auto *item) {
+            return textItem(item, u"Publish monitor alerts"_s) && item->property("client").isValid();
+        })));
         QQuickItem *publication = nullptr;
         QTRY_VERIFY((publication = textItem(page, u"Publish monitor alerts"_s)));
+        QTRY_VERIFY(publication->isEnabled());
         QCOMPARE(publication->property("checked").toBool(), true);
+        captureSettings(view, u"alerts"_s);
         press(publication);
         QTRY_COMPARE(configuration(page).value(u"terminalAlerts"_s), QVariant(false));
         QCOMPARE(publication->property("checked").toBool(), false);
@@ -295,19 +434,51 @@ private Q_SLOTS:
         QVERIFY(textItem(session, u"Warning at 79% · Critical at 95%"_s));
 
         // Updating both appearance selectors preserves the previously saved field.
-        click(textItem(page, u"Appearance"_s));
+        click(textItem(view.rootObject(), u"Appearance"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionAppearanceSettings"_s)));
+        QTRY_VERIFY(page->property("editable").toBool());
+        captureSettings(view, u"appearance"_s);
+        captureSettings(view, u"appearance-narrow"_s, true);
         QQuickItem *scheme = nullptr;
         QTRY_VERIFY((scheme = choiceItem(page, u"dark"_s)));
         QCOMPARE(scheme->property("currentText").toString(), u"System"_s);
         press(scheme, Qt::Key_End);
         QTRY_COMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"dark"_s);
         QCOMPARE(scheme->property("currentText").toString(), u"Dark"_s);
+        auto *sample = objectItem(page, u"elfvisionAppearancePreview"_s);
+        QVERIFY(sample);
+        const auto sampleBase = QQmlProperty::read(sample, u"palette.base"_s).value<QColor>();
+        const auto sampleText = QQmlProperty::read(sample, u"palette.text"_s).value<QColor>();
+        QVERIFY(sampleBase.isValid() && sampleBase.lightness() < 128);
+        QVERIFY(sampleText.isValid() && sampleText.lightness() > 128);
+        captureSettings(view, u"appearance-dark-preview"_s);
         auto *clock = choiceItem(page, u"24h"_s);
         QVERIFY(clock);
         QCOMPARE(clock->property("currentText").toString(), u"System"_s);
         press(clock, Qt::Key_End);
         QTRY_COMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"clockFormat"_s).toString(), u"24h"_s);
         QCOMPARE(clock->property("currentText").toString(), u"24-hour"_s);
+        QCOMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"dark"_s);
+
+        // Presentation reset is staged and preserves accounts and shared preferences.
+        click(textItem(view.rootObject(), u"Help and reset"_s));
+        QQuickItem *restore = nullptr;
+        QTRY_VERIFY((restore = textItem(view.rootObject(), u"Restore presentation"_s)));
+        press(restore);
+        QQuickItem *restorePrompt = nullptr;
+        QTRY_VERIFY((restorePrompt = findItem(overlayRoot, [](auto *item) {
+            return item->property("text").toString().startsWith(u"Restore this widget’s indicator"_s);
+        })));
+        click(textItem(restorePrompt->parentItem(), u"OK"_s));
+        QTRY_VERIFY(!restorePrompt->isVisible());
+        click(textItem(view.rootObject(), u"Apply"_s));
+        click(textItem(view.rootObject(), u"Indicator"_s));
+        QTRY_VERIFY((count = objectItem(view.rootObject(), u"elfvisionMaximumAccounts"_s)));
+        QCOMPARE(count->property("value").toInt(), 3);
+        click(textItem(view.rootObject(), u"Accounts"_s));
+        QTRY_VERIFY((page = objectItem(view.rootObject(), u"elfvisionAccountsSettings"_s)));
+        QTRY_VERIFY(configuration(page).value(u"connectors"_s).toList().size() == 1);
+        QCOMPARE(demoAccounts(page).size(), original.size() + 1);
         QCOMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"dark"_s);
     }
 };
