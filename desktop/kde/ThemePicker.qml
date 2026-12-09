@@ -207,10 +207,8 @@ ColumnLayout {
     Controls.Dialog {
         id: confirm
         property var files: []
-        parent: Controls.Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(parent ? parent.width - 2 * Kirigami.Units.largeSpacing : Kirigami.Units.gridUnit * 20,
-            Kirigami.Units.gridUnit * 20)
+        anchors.centerIn: Controls.Overlay.overlay
+        width: Math.min(root.width, Kirigami.Units.gridUnit * 20)
         modal: true
         title: i18n("Install suggested fonts?")
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel

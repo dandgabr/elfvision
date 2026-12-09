@@ -440,12 +440,12 @@ PlasmoidItem {
             const abbreviated = panel.compactText(item, true)
             return {
                 item, fullText: full, compactText: abbreviated,
-                full: iconSize + (full ? itemSpacing + Math.ceil(measure.horizontalAdvance(full)) : 0),
-                compact: iconSize + (abbreviated ? itemSpacing + Math.ceil(measure.horizontalAdvance(abbreviated)) : 0)
+                full: iconSize + (full ? itemSpacing + Math.ceil(measure.advanceWidth(full)) : 0),
+                compact: iconSize + (abbreviated ? itemSpacing + Math.ceil(measure.advanceWidth(abbreviated)) : 0)
             }
         })
         readonly property var overflowWidths: [0, ...entries.map((entry, index) =>
-            Math.ceil(measure.horizontalAdvance(panel.overflowLabel(panel.indicator.activeCount - index - 1))))]
+            Math.ceil(measure.advanceWidth(panel.overflowLabel(panel.indicator.activeCount - index - 1))))]
         readonly property string mode: Plasmoid.configuration.barCompact ?? "auto"
         readonly property var natural: Presentation.indicatorFit(entries, panel.indicator.activeCount, mode,
             Infinity, itemSpacing, overflowWidths)

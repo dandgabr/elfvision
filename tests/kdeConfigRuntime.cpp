@@ -327,6 +327,14 @@ private Q_SLOTS:
             QCOMPARE(disclosure->property("checked").toBool(), !initiallyExpanded);
             press(disclosure);
             QCOMPARE(disclosure->property("checked").toBool(), initiallyExpanded);
+            visual->setExpanded(false);
+            const auto desktopFormFactor = containment->formFactor();
+            containment->setFormFactor(Plasma::Types::Horizontal);
+            QQuickItem *indicatorItem = nullptr;
+            QTRY_VERIFY((indicatorItem = visual->compactRepresentationItem()));
+            QTRY_VERIFY(indicatorItem->property("natural").value<QJSValue>().toVariant().toMap()
+                .value(u"count"_s).toInt() > 0);
+            containment->setFormFactor(desktopFormFactor);
             visual->setParentItem(oldParent);
             overviewWindow.hide();
         }
