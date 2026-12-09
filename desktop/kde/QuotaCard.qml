@@ -8,11 +8,18 @@ Controls.Pane {
     id: card
     required property var row
     required property var view
-    readonly property var headline: Presentation.headlineMetric(row?.metrics ?? [], view.shared.alertRules)
-    readonly property var metrics: (row?.metrics ?? []).filter(metric => metric !== headline)
+    readonly property var orderedMetrics: Presentation.cardMetrics(row?.metrics ?? [], view.shared.alertRules)
+    readonly property var headline: orderedMetrics[0] ?? null
+    readonly property var metrics: orderedMetrics.slice(1)
     readonly property bool neutral: row?.freshness !== "fresh" || row?.state !== "ok"
     readonly property string severity: Presentation.quotaSeverity(headline, view.shared.alertRules, neutral)
-    readonly property string status: row ? view.statusText(row) : ""
+    readonly property var attentionMetric: Presentation.headlineMetric(row?.metrics ?? [], view.shared.alertRules)
+    readonly property string attentionSeverity: Presentation.quotaSeverity(attentionMetric, view.shared.alertRules, neutral)
+    readonly property string status: {
+        const message = row ? view.statusText(row) : ""
+        const window = attentionSeverity !== "ok" && attentionMetric !== headline ? view.metricName(attentionMetric) : ""
+        return message && window ? i18n("%1 · %2", window, message) : message
+    }
     readonly property bool recovery: Boolean(row?.credentialState) || row?.state === "auth_required"
     readonly property string exactReset: headline ? view.resetText(headline.resetsAt, true) : ""
     readonly property bool hasDetails: metrics.length > 0 || Boolean(exactReset)
@@ -40,7 +47,8 @@ Controls.Pane {
             checkable: card.hasDetails
             focusPolicy: card.hasDetails ? Qt.StrongFocus : Qt.NoFocus
             hoverEnabled: card.hasDetails
-            Accessible.name: [card.row?.label, card.headline ? card.view.metricValue(card.headline) : "", card.status]
+            Accessible.name: [card.row?.label, card.headline ? card.view.metricName(card.headline) : "",
+                card.headline ? card.view.metricValue(card.headline) : "", card.status]
                 .filter(Boolean).join(" · ")
             Accessible.description: !card.hasDetails ? ""
                 : checked ? i18n("Hide quota details") : i18n("Show quota details")
@@ -109,8 +117,8 @@ Controls.Pane {
                 Controls.Label {
                     Layout.fillWidth: true
                     visible: card.status.length > 0
-                    text: card.severity !== "ok" ? i18n("▲ %1", card.status) : card.status
-                    color: card.valueColor(card.severity)
+                    text: card.attentionSeverity !== "ok" ? i18n("▲ %1", card.status) : card.status
+                    color: card.valueColor(card.attentionSeverity)
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText
                 }

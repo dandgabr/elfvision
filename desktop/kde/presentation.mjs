@@ -50,6 +50,19 @@ export function headlineMetric(metrics, rules) {
     return best ?? money;
 }
 
+const windowOrder = {session: 0, week: 1};
+
+export function cardMetrics(metrics, rules) {
+    const rank = metric => windowOrder[metric.window] ?? 2;
+    const ordered = metrics.slice().sort((first, second) => rank(first) - rank(second));
+    if (!ordered.length)
+        return ordered;
+    const preferred = ordered.filter(metric => rank(metric) === rank(ordered[0]));
+    const first = headlineMetric(preferred, rules) ?? preferred[0];
+    ordered.splice(ordered.indexOf(first), 1);
+    return [first, ...ordered];
+}
+
 export function quotaSeverity(metric, rules, neutral = false) {
     if (neutral || !Number.isFinite(metric?.percentUsed))
         return 'ok';

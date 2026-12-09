@@ -1,5 +1,5 @@
 import {assertEqual, test} from './harness.js';
-import {accountRows, headlineMetric, latestReading, quotaSeverity} from '../desktop/kde/presentation.mjs';
+import {accountRows, cardMetrics, headlineMetric, latestReading, quotaSeverity} from '../desktop/kde/presentation.mjs';
 
 test('Plasma presentation keeps configured account order and matches readings by id', () => {
     const config = {profile: 'profile', connectors: [
@@ -42,4 +42,18 @@ test('Plasma presentation ranks comparable windows and keeps unbounded money sep
     assertEqual(quotaSeverity(spend, {}), 'ok');
     assertEqual(quotaSeverity(session, {}, true), 'ok');
     assertEqual(latestReading([{fetchedAt: 'invalid'}, {fetchedAt: '2026-12-08T12:00:00Z'}]), Date.parse('2026-12-08T12:00:00Z'));
+});
+
+test('Plasma cards show session before week regardless of usage or input order', () => {
+    const session = {kind: 'percent', window: 'session', percentUsed: 23};
+    const week = {kind: 'percent', window: 'week', percentUsed: 97};
+    const weekOnly = {kind: 'percent', window: 'week', percentUsed: 40};
+    const spend = {kind: 'spend', window: 'month', amount: '12.50', currency: 'USD'};
+    for (const metrics of [[week, spend, session], [session, week, spend]]) {
+        assertEqual(cardMetrics(metrics), [session, week, spend]);
+        assertEqual(headlineMetric(metrics), week);
+    }
+    assertEqual(cardMetrics([spend, weekOnly]), [weekOnly, spend]);
+    assertEqual(cardMetrics([spend]), [spend]);
+    assertEqual(cardMetrics([]), []);
 });

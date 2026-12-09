@@ -218,6 +218,11 @@ private Q_SLOTS:
             QTRY_COMPARE(visual->property("connectionState").toString(), u"ready"_s);
             QTRY_VERIFY(!visual->property("rows").value<QJSValue>().toVariant().toList().isEmpty());
             QTRY_VERIFY(textItem(overview, u"lab"_s));
+            QTRY_VERIFY(findItem(overview, [](QQuickItem *item) {
+                const auto metrics = item->property("orderedMetrics").value<QJSValue>().toVariant().toList();
+                return metrics.size() >= 2 && metrics[0].toMap().value(u"window"_s).toString() == u"session"_s
+                    && metrics[1].toMap().value(u"window"_s).toString() == u"week"_s;
+            }));
             QQuickItem *disclosure = nullptr;
             QTRY_VERIFY((disclosure = findItem(overview, [](auto *item) {
                 return item->objectName() == u"elfvisionQuotaDisclosure"_s && item->property("checkable").toBool();
