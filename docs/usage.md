@@ -1,9 +1,9 @@
 # Usage and settings
 
-Reference for Elfvision's currently available GNOME Shell integration. KDE Plasma
-and other integrations are planned; their controls and installation will be
-documented with their builds. For installation and account setup, start with
-[Getting started](../README.md#getting-started).
+Elfvision's GNOME Shell extension and KDE Plasma applet share one local
+configuration service. See [Getting started](../README.md#getting-started) for
+installation. The top-bar and theme controls described below are specific to
+GNOME.
 
 ## Reading the top bar
 
@@ -28,47 +28,91 @@ expected at an even rate across the window; it is a guide, not a prediction.
 
 The bar prioritizes connectors that need attention. The popup uses one list in the
 order chosen under **General → Popup → Connector order and visibility**. Cards
-hidden there still update, notify and may appear in the bar. Paused connectors
-appear under **Not tracked** with a Resume action. Use **?** for the indicator
-legend, **Refresh** to request fresh data and **Preferences** to change settings.
+hidden there still update, notify and may appear in the bar. Resume paused
+connectors from the account setup page. Use **?** for the indicator legend,
+**Refresh** to request fresh data and **Preferences** to change settings.
 
 ## Settings
 
-Open them from the popup (Preferences) or with `gnome-extensions prefs gnome-ai-quota@dandgabr.github.io`.
+The Plasma panel highlights one quota at a glance and keeps the remaining
+windows and reset times inside each account card. Open the widget to expand a
+card, refresh the readings, or reach account setup. The popup labels the last
+reading when collection is unavailable.
 
-Live and Demo both start with an empty connector list. Use **Add connector** in
-the popup to open **Accounts**, then choose **Add connector…** and a provider.
-This action does not select Command Code or another provider automatically, and
-does not open setup. Existing connectors are configured from their own Accounts
-rows. Recovering an invalid registry only restores identities actually present
-in the extension's keyring namespace; it never creates empty provider slots.
+Open **Preferences → Account setup** in GNOME or **Configure Elfvision** in the
+Plasma widget menu. On GNOME, you can also open Preferences with
+`gnome-extensions prefs gnome-ai-quota@dandgabr.github.io`.
 
-For a new live-data user with no accounts, Preferences opens a setup assistant once:
-Welcome, Providers, Connect, Top bar, Notifications and a summary. Every provider is optional;
-choosing one never connects it. Skip, Escape or closing dismisses setup. General → Set up again
-reopens it. Restore configuration clears setup dismissal so setup becomes available again. Existing accounts, demo mode and a
-request to show a particular account do not trigger setup. A keyring that cannot be checked does
-not count as an empty account list.
+1. Start the configuration service from the settings window. Merely opening the
+   window checks whether the service is running.
+2. Choose **Create profile** for a new installation, or import the legacy GNOME
+   settings. Disable the old collecting extension in every session before
+   migrating. The migration keeps existing account identities, pauses, order,
+   consent and alert settings.
+3. In the Live accounts section, choose **Add account** and select a provider.
+   Rename the connector if you have several accounts with the same provider.
+4. Set the API key, connect through your browser, or bind an existing
+   credential. For OAuth, configure the provider's OAuth client when prompted.
+   When the browser cannot return to Elfvision on its own, use the sign-in
+   dialog to submit the callback or authorization code.
+5. Start the Live monitor. The service can also start Demo with built-in
+   fictional accounts. Stop the monitor when you want collection to end.
 
-When OAuth client configuration is missing, each connector offers **Find configuration
-automatically**, which runs the packaged helper for that provider. The helper output is not shown;
-the UI reports whether configuration was found. Copy command remains available as a manual
-fallback. This action does not start a sign-in or accept terms.
+The service remains available for configuration when the monitor is stopped.
+You can also start an idle service with `elfvision configure-service`, or start
+it with a running monitor using `elfvision serve` or `elfvision --demo serve`.
+When a configuration service is already running, start collection from that
+service's settings window.
 
-For Command Code, Codex, Claude and Antigravity, the connector can optionally use a documented
-local-tool credential source in read-only mode. The user enables this per connector and accepts
-that the tool, not Elfvision, must renew its token. Other API-key providers remain in the normal
-extension-managed flow until a verified local source exists.
+### Accounts and vaults
+
+| Action | Behavior |
+|---|---|
+| Add, rename and reorder | The connector ID stays fixed when its display name or position changes. Multiple connectors can use the same provider. |
+| Pause and resume | Pause stops collection for the connector and keeps its credential. Resume restarts it. |
+| Bind or move a credential | Pick a vault. A move verifies the destination before publishing the new binding. After publication, choose whether to delete the original credential or keep it and finish the move. Cancel an unfinished transfer from the connector's actions. |
+| Recover accounts | Restores missing records from identity metadata in the vault. Bind existing credentials afterward. |
+| Borrow a local-tool credential | Available for providers with a supported local source. The tool continues to manage renewal. |
+| Remove accounts | Confirm the individual or bulk operation. Live removal acts on configured connectors and their managed credentials. A partially successful bulk operation leaves its completed removals in place. |
+| Configure Demo | Add fictional accounts or change their connection state, order and scenario. The initial examples appear for untouched profiles. Explicitly removed examples stay removed. |
+
+The configuration service reports related problems in the settings window.
+When another client updates the profile, reload the current account state
+before repeating an edit that was opened against the previous revision.
+For a locked vault, unlock it and retry. For an outdated binding, choose an
+existing credential in the correct vault.
+
+### Verify a Live connector
+
+Start with one connector in the desktop and vault you normally use. If the
+account already has a saved credential, try binding it before signing in again.
+Choose an account you are allowed to use with the selected provider integration.
+
+1. Confirm that the correct account label and provider appear in Live settings.
+2. Bind the existing credential, enter the API key in the masked field, or
+   complete browser sign-in. Use one authentication path per connector.
+3. Start Live and request a refresh. Check the connector's status, the freshness
+   and the quota windows or costs the provider makes available.
+4. Pause and resume tracking. Check that the existing credential still works
+   and that other configured connectors continue updating.
+5. Stop and start the monitor. Check that the connector and its vault binding
+   remain available after restart.
+
+For a bug report, record the desktop, provider, authentication path, step, and
+visible error or connection state. Keep API keys, browser callback URLs, account
+identifiers and OAuth client secrets out of the report. Vault moves and deletions
+are separate operations. Exercise them with a disposable account or vault item.
+
+### Display settings
+
+Color scheme and clock format follow explicitly saved values in the shared
+profile. When an older profile lacks either value, GNOME keeps its local
+choice. Start the configuration service to edit the shared controls.
+The GNOME popup layout, theme and panel controls use the extension's own
+settings.
 
 | Page and group | Option | What it does |
 |---|---|---|
-| Accounts | Add connector… | Choose a provider and a local name. Several connectors may use the same provider; creation does not sign in. |
-| Accounts, each connector | Configure | Opens the editor to rename, use extension-managed authentication, or explicitly opt into a supported read-only local-tool credential. Find configuration automatically runs the OAuth client helper; Check configuration again retries loading its result. |
-| Accounts, each connector | Remove connector… | After confirmation, removes only this connector, its local credential, and its quota/alert data. Other connectors stay saved. A failure keeps the row available for retry. |
-| Accounts, recovery | Recover list… | Appears when the connector list is invalid. After confirmation, rebuilds metadata from saved credential identities without reading or deleting secret values. Local names may need to be entered again. |
-| Accounts, Demo connectors | Simulate connect / disconnect | Changes a fictional account's state without a provider request, browser, or keyring. Add and remove use the separate demo connector list. |
-| Accounts, each connector | Track | When off, stops fetching and hides only this connector from the bar and active popup cards. Its credential stays saved. |
-| Accounts, Local account data | Delete all connectors… | Removes all connectors in the current Live or Demo mode after confirmation. Demo never touches live credentials. Failed deletion stays blocked for retry; Cancel is the default. |
 | General, Top bar | Position | Puts the items in the left, center or right box of the panel. Default: right. |
 | General, Top bar | Providers on the bar | Shows up to this many connector items, from 1 to 5, prioritizing those that need attention. Two accounts with the same provider take two slots. Default: 3. |
 | General, Top bar | Connectors on the bar | Choose which connectors take the slots. Automatic (default) shows the most used ones; a chosen list shows those, and if more are chosen than there are slots the first in the list win. A choice that shows nothing falls back to automatic. |
@@ -78,7 +122,7 @@ extension-managed flow until a verified local source exists.
 | General, Colors and theme | Light or dark | Follows the system, or forces light or dark for the popup. The top bar is always dark. |
 | General, Colors and theme | Theme | Opens the theme picker. Default: System (GNOME). |
 | General, Colors and theme | Your themes | Opens the folder for your own themes. |
-| (gsettings) | `log-level` | How much diagnostic detail goes to the journal: off, error, warn (default), info or debug. Not shown in Preferences and kept by Restore configuration; see [Logging](logging.md). |
+| GSettings | `log-level` | Controls diagnostic messages in the journal. See [Logging](logging.md). |
 | General, Suggested fonts | Install suggested fonts… | Reviews pinned, licensed fonts used by all built-in themes before an optional download. When Preferences opens, the row reports how many suggested font files this user already has and offers **Check again**, which re-reads Fontconfig and the Shell without downloading anything that is already installed. The expanded coverage list shows, for each theme, where each font comes from (user or system), a fallback in use, a family that is missing, or a system font that is not part of the suggested set (shown with its generic fallback). Cancel is the default; theme selection never installs fonts. |
 | General, Colors and theme | Effects | Off stops motion and textures while preserving the selected material. Subtle allows short interactions and static decoration; Full permits compatible ambient motion. Default: Subtle. System animation settings take precedence. |
 | General, Colors and theme | Transparency | Allows transparent backgrounds. Off keeps reading surfaces and backgrounds opaque. Default: on. |
@@ -89,14 +133,12 @@ extension-managed flow until a verified local source exists.
 | General, Popup | Connector order and visibility | Show/hide cards and move them up/down. These choices are separate for Live and Demo; hiding never pauses collection, alerts or panel eligibility. New connectors append to the order. |
 | General, Popup | Time until reset | Writes the countdown as `1h 20min` or `1h20`. |
 | General, Popup | Open cards that need attention | Opens cards in a warning, critical or error state on their own. A card you open or close by hand keeps that choice until its state changes. |
-| General, Advanced | Data source, Demo scenario | Switches to made-up providers (`steady`, `flaky` or `drift`) so every state can be seen without an account. The popup says when the data is made up. |
-| General, last group | Set up again | Reopens the optional setup assistant. Restore configuration clears setup dismissal; saved connectors remain. |
-| General, last group | About | Shows the version, the license, and the links. |
-| General, last group | Restore configuration | Resets appearance, bar, popup, notifications, tracking, and setup dismissal. All connectors are tracked again. Connectors, credentials, terms, and the selected data source stay saved. |
-| Notifications | Send notifications | Is the master switch. It also silences the connection alert. Off leaves the bar and the popup as they are. |
-| Notifications | Send a test notification | Sends one notification that says it is a test, to check the banner and Do Not Disturb. |
-| Notifications, Quotas | 5-hour, weekly, monthly, credits | Each kind has a critical threshold (default 95%) and an optional earlier warning (default 80%, off). Warning must be lower than critical. |
-| Notifications, Connection | Notify about connection problems | Notifies once when an account is rejected or its data stops arriving. Never for a provider you stopped tracking. |
+| General, Advanced | Data source | Selects the data shown by the GNOME panel. Start and stop collection in Account setup. |
+| General, About | About | Shows the version, the license and project links. |
+| General, Notifications | Show desktop notifications | Enables presentation of service alerts on GNOME. |
+| General, Notifications | Send a test notification | Checks banner delivery and Do Not Disturb. |
+| Alerts | Session, week, month, credits | Set critical and optional warning thresholds. The warning must be below the critical threshold. |
+| Alerts | Connection alerts, rearm margin, publish monitor alerts | Configure connection warnings, usage reduction needed to rearm a threshold, and alert publication to terminal and desktop clients. |
 
 Custom size controls start at 320 pixels wide and 240 pixels high. The runtime
 also keeps space for measured native chrome and at least 40 pixels of scrolling
@@ -104,6 +146,12 @@ content, subject to the monitor's available space. This prevents unusably small
 saved values from hiding the controls; it never rewrites the saved preference.
 
 ## Notifications
+
+Enable **Publish monitor alerts** in the shared Alerts settings to make
+service alerts available to clients. The GNOME switch **Show desktop
+notifications** controls whether the extension presents those events as banners.
+In GNOME, **Reload alert rules** discards the unfinished draft and loads the
+latest rules when another client changed them during editing.
 
 The extension sends a system notification when a quota reaches its threshold (95% by default, set
 separately for the 5-hour, weekly, monthly and credit quotas) and when an account is rejected or its
@@ -130,86 +178,39 @@ that crossed its threshold while locked is checked after unlocking. The indicato
 and popup continue to show the current state. Connection alerts wait 90 seconds
 after resume to allow networking to recover.
 
-## Reset preferences or remove accounts
+## Remove accounts or uninstall
 
-**General → Restore configuration** resets
-appearance, panel, popup, notifications, tracking, and setup dismissal after
-confirmation. All connectors are tracked again; setup becomes available. The
-connector list, credentials, terms acknowledgements, public client configuration,
-custom themes, fonts, selected data source, and demo scenario stay saved. Demo
-mode remains Demo.
+Use **Remove account** in the selected connector's settings, or the bulk
+removal command where available. Pausing leaves credentials available to
+resume collection. Removing a Live account removes its local managed
+credential association. To revoke remote access, use the provider's own
+account settings. A borrowed credential stays under the provider tool's control.
 
-Popup dimensions, card order and visibility also return to defaults. This reset
-is not part of an upgrade: installing a new extension ZIP with `--force` preserves
-all these preferences and saved connector identities. A new login loads the new
-code on Wayland; replacing files alone does not reload the running Shell.
-
-**Remove connector…** in an editor deletes only that connector's local credential,
-quota snapshots, and alert history, then removes its list entry. Other connectors, including
-accounts using the same provider, stay saved. Cancel is the default.
-A partial failure keeps the row and offers a retry. Retry that exact connector
-before attempting another individual removal. While removal is unfinished, the
-provider-wide safety block also prevents account changes for other connectors
-using that provider; their credentials stay saved. An explicitly confirmed
-**Delete all connectors…** can resolve the unfinished removal by deleting all
-extension credentials. Provider access can remain valid after local deletion.
-
-**Accounts → Delete all connectors…** removes the selected data source's connector
-list. In Demo, it removes the fictional accounts and
-the list stays empty after a restart; live accounts and credentials are untouched.
-In Live, it removes extension credentials in both keyring namespaces, including
-orphaned entries, plus snapshots and alert history before clearing the list.
-Settings, terms, client configuration, themes and fonts stay saved. This does not
-revoke remote sessions or API keys. Failed removals remain blocked until a retry
-succeeds.
-
-An editor's **Disconnect** or **Remove key** clears its saved credential while
-keeping the connector available to configure again. OAuth disconnect may attempt
-remote token revocation where supported; use the provider's own account settings
-to manage access there. Turning **Track** off pauses that connector without
-deleting credentials.
-
-When the connector list is invalid, **Recover list…** asks for confirmation before
-rebuilding metadata from saved credential identities. Secret values are not read
-or deleted. Connector names and usernames may need to be entered again. In Demo,
-recovery rebuilds only fictional connector metadata.
+Removing the applet or extension leaves the portable profile and vault entries
+available for another client. If you want to remove those accounts, use the
+account setup actions first while Elfvision is still installed. Stop collection
+before uninstalling the desktop package.
 
 ## Local folders
 
-Preferences and connector metadata use the GSettings schema
-`org.gnome.shell.extensions.gnome-ai-quota`, at
-`/org/gnome/shell/extensions/gnome-ai-quota/` in the settings backend (normally
-dconf). Change them through Preferences. The JSON file below supplies public
-OAuth client configuration; it does not store appearance settings or account
-tokens. See [account setup](../README.md#connect-accounts) for the import helper.
-
-The extension UUID `gnome-ai-quota@dandgabr.github.io`, schema and directory names
-remain unchanged after the Elfvision rename to preserve existing installations,
-settings and accounts.
-
-The paths below assume the default XDG directories. Custom `XDG_CONFIG_HOME` and
-`XDG_DATA_HOME` values change their corresponding locations.
+The table assumes the default XDG directories. On GNOME the existing UUID
+`gnome-ai-quota@dandgabr.github.io` and schema
+`org.gnome.shell.extensions.gnome-ai-quota` are preserved.
 
 | Content | Default location |
 |---|---|
-| Public OAuth client configuration | `~/.config/gnome-ai-quota/providers.local.json` |
-| Custom themes | `~/.local/share/gnome-ai-quota/themes/<id>/theme.json` |
-| Installed client-ID helper | `~/.local/share/gnome-shell/extensions/gnome-ai-quota@dandgabr.github.io/tools/import-client-ids.py` |
-| Last known quota readings and alert state (no secrets) | `~/.cache/gnome-ai-quota/snapshots.json`, `alerts.json` |
-| Theme stylesheet cache | `~/.cache/gnome-ai-quota/theme-*.css` |
-| Disconnect coordination state (no secrets) | `~/.local/state/gnome-ai-quota/` |
-| Fonts installed from Suggested fonts | `~/.local/share/fonts/gnome-ai-quota/` |
+| Portable connector, alert and appearance profile | `~/.config/elfvision/profile.json` |
+| Profile location and process lease | `~/.local/state/elfvision/profile-location.json`, `profile.lock` |
+| Last known Live or Demo readings and alert state | `~/.cache/elfvision/live/<profile>/snapshots.json`, `~/.cache/elfvision/demo/default/snapshots.json`, with `alerts.json` alongside |
+| OAuth client configuration | `~/.config/gnome-ai-quota/providers.local.json`, a private file that may contain a provider client secret |
+| Account keys and OAuth tokens | The selected Secret Service vault |
+| GNOME custom themes and fonts | `~/.local/share/gnome-ai-quota/themes/`, `~/.local/share/fonts/gnome-ai-quota/` |
+| GNOME local settings | GSettings under `/org/gnome/shell/extensions/gnome-ai-quota/` |
 
-**Delete all connectors** clears the cache and coordination files and the keyring items
-above; **Restore configuration** resets settings only. To uninstall completely, run
-**Delete all connectors** first, then `gnome-extensions uninstall
-gnome-ai-quota@dandgabr.github.io`, and optionally remove the folders in this table and
-`dconf reset -f /org/gnome/shell/extensions/gnome-ai-quota/`. Removing the font folder
-uninstalls the suggested fonts.
-
-Extension-managed API keys and OAuth tokens live in the desktop keyring. In read-only local-tool
-mode, only exact allowlisted files or the named keyring service are read; credentials are never
-stored in GSettings or written back. There is no plaintext fallback for extension-managed keys.
+The profile locator retains the canonical profile when a program starts with
+a different `XDG_CONFIG_HOME`. See the
+[configuration service architecture](configuration.md) for storage and lease
+details.
 
 ## Provider capabilities and reporting
 

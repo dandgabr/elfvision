@@ -1,13 +1,14 @@
 # Documentation
 
 Start with the [Elfvision README](../README.md) for desktop integration status,
-installation, providers and account setup. These guides cover shared provider
-semantics and the currently available GNOME Shell build. KDE Plasma and other
-desktop integrations are planned.
+installation, providers and account setup. These guides cover the GNOME Shell
+and KDE Plasma integrations and their shared Linux service.
 
 | Document | Purpose |
 |---|---|
-| [Usage and settings](usage.md#settings) | Preferences, notification behavior, reset and local account removal; [configuration locations](usage.md#local-folders) |
+| [Usage and settings](usage.md#settings) | Setup, Live and Demo accounts, alerts, vaults and local data |
+| [Configuration v1 API](contracts/configuration-v1.md) | D-Bus wire contract, document fields, actions, asynchronous operations, and private input |
+| [Configuration service architecture](configuration.md) | Components, ownership, credential handling, packages, and verification |
 | [Providers](providers.md) | Supported endpoints, authentication permissions, monetary semantics and unavailable data |
 | [Themes](themes.md) | Custom theme format, tokens, validation and native effect profiles |
 | [Development](development.md) | Build, package, test, try changes in isolated shells, add themes or translations and contribute |

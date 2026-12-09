@@ -64,6 +64,7 @@ lib/services/       GLib, Gio and Soup glue: HTTP, keyring, timers, cache and al
                     suspend watcher (the only code that talks to the system bus)
 lib/prefs/          account controllers and views, the setup assistant, Notifications, About and Restore configuration
                     (GTK 4, libadwaita)
+desktop/kde/        Plasma applet, Qt D-Bus clients and native QML settings
 lib/ui/             St widgets (St is the shell's widget toolkit): meter, bar item, provider card, indicator, tooltip, the
                     notifier (the only code that makes notifications), legend and the
                     not-tracked list
@@ -93,17 +94,15 @@ replacement operate on the exact connector. Per-connector removal prunes only it
 snapshot and alert state. Disconnect-all searches both extension-owned namespaces
 so missing registry metadata cannot hide a credential.
 
-Accounts uses a list and editor, sharing connector-keyed controllers with setup.
-Explicit registry recovery reads credential identities rather than secret values
-and rebuilds metadata after confirmation. Demo uses separate connector metadata
-and simulated controllers; its connect/remove actions cannot start a browser,
-keyring operation, or provider request. Keep this separation in probes.
+The shared configuration service owns Live/Demo account metadata, alert rules and
+portable appearance. Native clients use Configuration v1 for account mutations
+and Elfvision1 for telemetry. Explicit recovery inspects credential identities.
+Demo connect and remove operations act on fictional accounts and avoid Live
+credentials. GNOME keeps its panel and popup settings in GSettings.
 
-Restore configuration resets `untracked-providers` and `first-use-done` alongside
-appearance and notification settings. It preserves live/demo connector lists,
-credentials, terms, coordination state, public client configuration, and the data
-source. See the [connector design](temp/specs/2026-10-08-connectors-design.md)
-for the accepted identity and deletion boundaries.
+See the [configuration service architecture](configuration.md) for the file map,
+ownership and verification commands. The [Configuration v1 contract](contracts/configuration-v1.md)
+describes both metadata requests and the private input protocol.
 
 ## Architecture rules
 

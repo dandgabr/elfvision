@@ -68,8 +68,15 @@
         }
         await run('bind', live.connector, '--json');
         service = start();
-        await until(() => current()._controller.snapshots().some(row => row.state === 'auth_required'),
-            'Live synthetic OAuth failure never reached the panel');
+        await until(() => current()._controller.snapshots().some(row => row.id === live.connector &&
+            row.state === 'network' && row.credentialState === 'unreadable'),
+            'Live unreadable OAuth credential status never reached the panel');
+        await until(() => {
+            const indicator = current();
+            const card = indicator._cards.get(live.connector);
+            return card?._pill.text === `⚠ ${indicator._t.gettext('Credential unreadable')}` &&
+                card._focusTargets.get('configure')?.label === indicator._t.gettext('Open Settings');
+        }, 'Live card did not show the unreadable credential and its Settings action');
         await stop();
         result.cases.push('live-oauth');
     } catch (error) {

@@ -5,7 +5,7 @@
 #
 # gnome-extensions pack takes extension.js, prefs.js, metadata.json, the schema and the
 # translations by itself; everything else the extension needs at run time is added here.
-# Tests, development tools, docs and hooks are left out; the client-id helper is included. Install the result with
+# Tests, development tools and hooks are left out. Install the result with
 #   gnome-extensions install --force dist/elfvision-gnome.shell-extension.zip
 # and then log out and in (the shell loads extensions at login on Wayland).
 set -euo pipefail
@@ -34,20 +34,21 @@ gnome-extensions pack --force --quiet \
 # The public artifact uses the product name without changing account identity.
 zip="dist/elfvision-gnome.shell-extension.zip"
 mv -- "dist/$uuid.shell-extension.zip" "$zip"
-# Preferences copies a command with this exact installed path. Ship only this helper,
-# not the development tools; zip preserves its tools/ directory.
-zip -q "$zip" tools/import-client-ids.py
+# The preferences service launcher and its public wire contracts keep their relative paths.
+zip -q "$zip" tools/{import-client-ids.py,elfvision.js,elfvision-accounts.js,elfvision-tui.js} \
+    docs/contracts/{elfvision1.xml,snapshot-v1.schema.json,configuration-v1.xml} schemas/gschemas.compiled
 # The archive must hold what the extension imports at run time and nothing from development.
 listing="$(unzip -Z1 "$zip")"
 missing=0
 for required in metadata.json extension.js prefs.js lib/core/theme.template.css tools/import-client-ids.py \
-    licenses/fonts/inter-OFL.txt locale/pt_BR/LC_MESSAGES/gnome-ai-quota.mo "schemas/${schema}.gschema.xml" LICENSE; do
+    tools/elfvision.js docs/contracts/configuration-v1.xml licenses/fonts/inter-OFL.txt locale/pt_BR/LC_MESSAGES/gnome-ai-quota.mo "schemas/${schema}.gschema.xml" schemas/gschemas.compiled LICENSE; do
     if ! grep -qxF -- "$required" <<<"$listing"; then
         echo "pack: missing from the archive: $required" >&2
         missing=1
     fi
 done
-if grep -E '(^|/)(tests|docs|\.git|__pycache__|node_modules)/|\.test\.js$|\.po$|\.pot$' <<<"$listing" >&2; then
+if grep -vE '^docs/contracts/(elfvision1\.xml|snapshot-v1\.schema\.json|configuration-v1\.xml)$' <<<"$listing" |
+    grep -E '(^|/)(tests|docs|\.git|__pycache__|node_modules)/|\.test\.js$|\.po$|\.pot$' >&2; then
     echo "pack: development files are in the archive" >&2
     missing=1
 fi

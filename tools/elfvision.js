@@ -7,6 +7,7 @@ import {runDemoCommand} from '../lib/services/demoRuntime.js';
 
 const usage = 'Usage: elfvision [--demo] {status|refresh} [--json]\n' +
     '       elfvision [--demo] {tui|serve|watch}\n' +
+    '       elfvision configure-service\n' +
     '       elfvision migrate --legacy-disabled [--json]\n' +
     '       elfvision bind CONNECTOR [COLLECTION] [--json]\n' +
     '       elfvision vaults | elfvision move CONNECTOR COLLECTION | elfvision {cancel-move|remove-origin|forget-origin} CONNECTOR\n' +
@@ -43,6 +44,7 @@ async function main(args) {
          ((command === 'bind' ? [2, 3].includes(commands.length) : account && commands.length === (command === 'move' ? 3 : 2)) && !confirmed && !demo &&
             (!json || (command !== 'connect' && (command !== 'key' || stdin)))) ||
          (['tui', 'serve', 'watch'].includes(command) && commands.length === 1 && !json && !confirmed) ||
+         (command === 'configure-service' && commands.length === 1 && options.length === 0) ||
          (command === 'vaults' && commands.length === 1 && !demo && !confirmed));
     if (!usageValid)
         return failure(options.includes('--json'), 2, 'invalid_usage', usage);
@@ -68,12 +70,13 @@ async function main(args) {
             print(json ? JSON.stringify({schemaVersion: 1, connector: id, result: command}) : id);
             return 0;
         }
-        if (command === 'serve' || command === 'watch') {
-            const {servePortableMonitor, watchPortableMonitor} = await import('../lib/services/portableBus.js');
-            if (command === 'serve') {
-                await servePortableMonitor(demo);
-                return 0;
-            }
+        if (command === 'serve' || command === 'configure-service') {
+            const {serveConfiguration} = await import('../lib/services/configurationHost.js');
+            await serveConfiguration({initialMode: command === 'serve' ? (demo ? 'demo' : 'live') : null});
+            return 0;
+        }
+        if (command === 'watch') {
+            const {watchPortableMonitor} = await import('../lib/services/portableBus.js');
             let exit = 0;
             await watchPortableMonitor(demo, {once, observe(snapshot) {
                 print(JSON.stringify(snapshot));

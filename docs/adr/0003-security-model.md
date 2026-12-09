@@ -35,10 +35,11 @@ be re-checked against the providers' current terms before each provider ships:
   GSettings, files or logs. The shell never asks the user to unlock the keyring: a locked or
   missing one is a failure with the reason `keyring`, reported as a network-type state so that
   polling resumes by itself once the keyring is unlocked. There is no plaintext fallback.
-- **OAuth login runs in the preferences process** (`prefs.js`), not in the shell,
-  through a temporary loopback `Soup.Server` bound to `127.0.0.1`: single use,
-  about 300 seconds, exact path check. The extension only reads and refreshes
-  tokens.
+- **The configuration service owns graphical OAuth.** It opens the temporary
+  loopback listener, validates the callback and exchanges and stores tokens.
+  Desktop settings present the browser link and submit optional manual callback
+  input through Configuration v1. The direct terminal workflow owns its own
+  local authorization when used offline.
 - **PKCE** uses a 32-byte verifier from `/dev/urandom` (never `Math.random`), the
   `S256` method through `GLib.Checksum`, and a validated random `state`. The redirect
   port is whatever the borrowed client id allows. A provider that offers device flow
@@ -66,8 +67,13 @@ be re-checked against the providers' current terms before each provider ships:
 
 - The README states the notice and each risky module warns the user.
 - Anyone forking the project makes their own decision about these terms.
-- The keyring is readable by any process in the user's session. This limit is
-  accepted.
+- The user's desktop session and vault define the local trust boundary.
+  Configuration v1 validates the bus caller's Unix UID and binds each private
+  operation to its initiating D-Bus connection. Native clients send sensitive
+  input through a bounded Unix pipe. Telemetry and configuration reads expose
+  separate allowlisted documents. See
+  [the Configuration v1 contract](../contracts/configuration-v1.md) for the
+  transport, timeouts and operation lifecycle.
 
 ## Amendment: consented harness credential reads (2026-10-10)
 

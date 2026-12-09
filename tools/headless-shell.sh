@@ -111,15 +111,21 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
         gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.SetAlias default /org/freedesktop/secrets/collection/session >/dev/null || { cat "$XDG_RUNTIME_DIR/oo7.log" >&2; exit 1; }
     fi
     # In a headless session the daemon and CLI cannot infer the same display address.
-    export IBUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/ibus"
+    ibus_socket="$XDG_RUNTIME_DIR/ibus"
+    export IBUS_ADDRESS="unix:path=$ibus_socket"
     ibus-daemon --address="$IBUS_ADDRESS" --single --panel=disable --emoji-extension=disable >"$XDG_RUNTIME_DIR/ibus.log" 2>&1 &
     ibus_pid=$!
-    for _ in $(seq 1 100); do
-        ibus list-engine >/dev/null 2>&1 && break
-        kill -0 "$ibus_pid" 2>/dev/null || { cat "$XDG_RUNTIME_DIR/ibus.log" >&2; exit 1; }
-        sleep 0.02
+    # The empty private cache forces IBus to load its component registry at startup.
+    ibus_deadline=$((SECONDS + 15))
+    : >"$XDG_RUNTIME_DIR/ibus-probe.log"
+    while [ ! -S "$ibus_socket" ] || ! timeout --kill-after=1s 1s ibus list-engine >/dev/null 2>"$XDG_RUNTIME_DIR/ibus-probe.log"; do
+        if ! kill -0 "$ibus_pid" 2>/dev/null || (( SECONDS >= ibus_deadline )); then
+            cat "$XDG_RUNTIME_DIR/ibus.log" "$XDG_RUNTIME_DIR/ibus-probe.log" >&2
+            echo "private IBus unavailable" >&2
+            exit 1
+        fi
+        sleep 0.1
     done
-    ibus list-engine >/dev/null 2>&1 || { cat "$XDG_RUNTIME_DIR/ibus.log" >&2; echo "private IBus unavailable" >&2; exit 1; }
     export WAYLAND_DISPLAY="gaq-headless-$$"
     IFS=, read -r -a monitor_sizes <<< "$GAQ_TEST_MONITORS"
     monitor_args=()

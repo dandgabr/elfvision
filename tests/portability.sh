@@ -66,13 +66,18 @@ PY
         mkdir -p "$HOME"
         python3 tests/tuiSmoke.py "$PWD"
         ;;
-    ipc)
+    ipc|configuration)
         scratch=$(mktemp -d)
         trap 'rm -rf -- "$scratch"' EXIT
         unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
         export HOME="$scratch/home" XDG_CACHE_HOME="$scratch/cache" XDG_RUNTIME_DIR="$scratch/runtime"
         mkdir -m 700 "$HOME" "$XDG_RUNTIME_DIR"
-        dbus-run-session --config-file="$PWD/tools/no-secrets-session.conf" -- python3 tests/ipcSmoke.py
+        export XDG_CONFIG_HOME="$scratch/config"
+        test_script=tests/ipcSmoke.py
+        if [ "$1" = configuration ]; then
+            test_script=tests/configurationIpc.py
+        fi
+        dbus-run-session --config-file="$PWD/tools/no-secrets-session.conf" -- python3 "$test_script"
         ;;
     ownership)
         gjs -m tests/run.js 'profile lock'

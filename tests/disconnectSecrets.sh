@@ -60,6 +60,7 @@ if grep -q 'synthetic-cli-key' /work/cli-result.json; then
 fi
 /repo/elfvision remove "$connector" >/dev/null
 echo 'PASS portable account commands with explicit stdin and no credential in JSON'
+timeout 15 gjs -m /repo/tests/configurationCredentials.integration.js
 kill "$keyring"
 wait "$keyring" || true
 trap - EXIT

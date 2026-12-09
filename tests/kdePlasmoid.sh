@@ -30,14 +30,19 @@ dbus-run-session --config-file="$PWD/tools/no-secrets-session.conf" -- bash -euc
             test -s "$log" && break
             sleep .02
         done
-        timeout 20 plasmawindowed --smoke-test io.github.dandgabr.elfvision > "$XDG_RUNTIME_DIR/applet.log" 2>&1 || {
-            cat "$XDG_RUNTIME_DIR/applet.log" >&2
-            return 1
-        }
+        timeout 20 plasmawindowed io.github.dandgabr.elfvision > "$XDG_RUNTIME_DIR/applet.log" 2>&1 &
+        local applet=$!
+        for _ in {1..120}; do
+            grep -Fq "destination=$owner " "$log" && break
+            kill -0 "$applet" 2>/dev/null || break
+            sleep .05
+        done
         if ! grep -Fq "destination=$owner " "$log"; then
             cat "$XDG_RUNTIME_DIR/applet.log" "$log" >&2
             return 1
         fi
+        kill -TERM "$applet"
+        wait "$applet" || true
         kill -TERM "$monitor"
         wait "$monitor" || true
     }
@@ -51,12 +56,10 @@ dbus-run-session --config-file="$PWD/tools/no-secrets-session.conf" -- bash -euc
 
     ./elfvision add codex >/dev/null
     profile=$(./elfvision status --json | python3 -c "import json, sys; print(json.load(sys.stdin)[\"profile\"])")
-    printf "%s\n" "[Applets][42]" "plugin=io.github.dandgabr.elfvision" "[Applets][42][Configuration][General]" \
-        "demo=false" "profile=$profile" > "$XDG_CONFIG_HOME/plasmawindowedrc"
     ./elfvision serve &
     service=$!
     check_applet "io.github.dandgabr.Elfvision1.p${profile//-/}"
     kill -TERM "$service"
     wait "$service"
 '
-echo 'PASS installed Plasma applet reads Demo and Live snapshots'
+echo 'PASS installed Plasma applet follows the configuration service to read Demo and Live snapshots'

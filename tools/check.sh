@@ -128,6 +128,7 @@ step "portable package" timeout 30 bash tests/portablePackage.sh
 step "OAuth client selection" python3 -I tests/clientImport.test.py
 step "portable terminal" timeout 30 bash tests/portability.sh terminal
 step "portable D-Bus" timeout 30 bash tests/portability.sh ipc
+step "configuration D-Bus" timeout 35 bash tests/portability.sh configuration
 step "portable profile migration" timeout 30 bash tests/portability.sh migration
 step "portable synthetic timing" timeout 30 bash tests/portability.sh benchmark
 step "authored theme variants" python3 -I tools/test-theme-generation.py

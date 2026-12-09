@@ -1,0 +1,23 @@
+<node>
+  <interface name="io.github.dandgabr.Elfvision.Config1">
+    <method name="GetCapabilities"><arg name="response" type="s" direction="out"/></method>
+    <method name="GetConfiguration"><arg name="response" type="s" direction="out"/></method>
+    <method name="ApplyChanges">
+      <arg name="request" type="s" direction="in"/><arg name="response" type="s" direction="out"/>
+    </method>
+    <method name="BeginOperation">
+      <arg name="request" type="s" direction="in"/><arg name="response" type="s" direction="out"/>
+    </method>
+    <method name="GetOperation">
+      <arg name="id" type="s" direction="in"/><arg name="response" type="s" direction="out"/>
+    </method>
+    <method name="CancelOperation">
+      <arg name="id" type="s" direction="in"/><arg name="response" type="s" direction="out"/>
+    </method>
+    <method name="SubmitInput">
+      <arg name="id" type="s" direction="in"/><arg name="pipe" type="h" direction="in"/>
+      <arg name="response" type="s" direction="out"/>
+    </method>
+    <signal name="ConfigurationChanged"><arg name="change" type="s"/></signal>
+  </interface>
+</node>

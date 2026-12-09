@@ -32,7 +32,9 @@
           "id": { "type": "string", "minLength": 1 },
           "providerId": { "type": "string", "minLength": 1 },
           "state": { "type": "string", "minLength": 1 },
-          "credentialState": { "type": "string", "minLength": 1 },
+          "credentialState": {
+            "enum": ["locked", "credential_missing", "credential_unbound", "unreadable", "unavailable", "ambiguous", "transfer_pending"]
+          },
           "fetchedAt": { "$ref": "#/$defs/timestamp" },
           "freshness": { "type": "string", "minLength": 1 },
           "metrics": {

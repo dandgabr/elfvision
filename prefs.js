@@ -4,10 +4,9 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
-import {openPortableProfile} from './lib/services/portableProfile.js';
-import {createDemoProviders} from './lib/providers/demo.js';
 import {scanThemes} from './lib/services/themeFiles.js';
 import {buildAboutGroup} from './lib/prefs/about.js';
+import {configurationPages} from './lib/prefs/configuration.js';
 import {addPopupControls, popupPresentationPage} from './lib/prefs/popup.js';
 import {addBarConnectorsRow} from './lib/prefs/barConnectors.js';
 import {createSuggestedFontsGroup} from './lib/prefs/suggestedFonts.js';
@@ -166,24 +165,9 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         const _ = this.gettext.bind(this);
         const handlerIds = [];
         const initialTarget = settings.get_string('prefs-target');
-        let liveConnectors = null;
-        let registryGeneration = 0;
-        const demoConnectors = createDemoProviders().map(provider => ({
-            id: provider.id, providerId: provider.id, label: provider.name,
-        }));
-        const registry = demo => demo ? demoConnectors : liveConnectors;
-        registry.subscribe = listener => {
-            const generation = ++registryGeneration;
-            let closed = false;
-            const update = connectors => {
-                if (!closed && generation === registryGeneration) {
-                    liveConnectors = connectors;
-                    listener();
-                }
-            };
-            openPortableProfile().load().then(profile => update(profile?.connectors ?? []), () => update(null));
-            return () => { closed = true; };
-        };
+        const {accountsPage, alertsPage, registry, sharedChoice} = configurationPages({
+            window, settings, gettext: _, extensionPath: this.path,
+        });
         window.connect('close-request', () => {
             handlerIds.splice(0).forEach(id => settings.disconnect(id));
             return false;
@@ -228,11 +212,11 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         page.add(bar);
 
         const look = new Adw.PreferencesGroup({title: _('Colors and theme')});
-        const scheme = choiceRow(settings, 'color-scheme', [
+        const scheme = sharedChoice('colorScheme', 'color-scheme', [
             ['system', _('Follow the system')],
             ['light', _('Light')],
             ['dark', _('Dark')],
-        ], _('Light or dark'), _('Applies to the popup. The top bar always stays dark.'), handlerIds);
+        ], _('Light or dark'), _('Shared with Elfvision. The GNOME top bar stays dark.'));
         look.add(scheme);
 
         const {themes: firstScan, rejected: firstRejected} = scanThemes(this.path);
@@ -302,11 +286,11 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         window.connect('close-request', () => { fonts.destroy(); return false; });
 
         const popup = new Adw.PreferencesGroup({title: _('Popup')});
-        const clock = choiceRow(settings, 'clock-format', [
+        const clock = sharedChoice('clockFormat', 'clock-format', [
             ['system', _('Follow the system')],
             ['12h', _('12 hours')],
             ['24h', _('24 hours')],
-        ], _('Clock'), _('How reset times are written.'), handlerIds);
+        ], _('Clock'), _('How reset times are written across Elfvision.'));
         popup.add(clock);
         const reset = choiceRow(settings, 'reset-format', [
             ['long', _('1h 20min')],
@@ -341,18 +325,7 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
         advanced.add(expander);
         page.add(advanced);
 
-        const accountsPage = new Adw.PreferencesPage({title: _('Account setup'), icon_name: 'system-users-symbolic'});
-        const accounts = new Adw.PreferencesGroup({title: _('Manage accounts in a terminal')});
-        accounts.add(new Adw.ActionRow({title: _('Open the terminal interface'),
-            subtitle: 'elfvision tui', use_markup: false}));
-        accounts.add(new Adw.ActionRow({title: _('Start the local service'),
-            subtitle: 'elfvision serve', use_markup: false}));
-        accounts.add(new Adw.ActionRow({title: _('Start the Demo service'),
-            subtitle: 'elfvision --demo serve', use_markup: false}));
-        accountsPage.add(accounts);
-
-        const notifications = new Adw.PreferencesGroup({title: _('Notifications'),
-            description: _('Edit quota alert rules in the terminal interface.')});
+        const notifications = new Adw.PreferencesGroup({title: _('Notifications')});
         const display = new Adw.SwitchRow({title: _('Show desktop notifications')});
         settings.bind('notifications-enabled', display, 'active', Gio.SettingsBindFlags.DEFAULT);
         notifications.add(display);
@@ -364,6 +337,7 @@ export default class ElfvisionGnomePreferences extends ExtensionPreferences {
             extensionPath: this.path, setup: () => window.set_visible_page(accountsPage)}));
         window.add(page);
         window.add(accountsPage);
+        window.add(alertsPage);
         const showTarget = () => {
             const target = settings.get_string('prefs-target');
             if (!target)

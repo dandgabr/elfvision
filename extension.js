@@ -4,8 +4,10 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {createPanelModel} from './lib/core/panelClient.js';
 import {exportViewOnlyPanel} from './lib/services/panelGuard.js';
-import {busIdentity, refreshPortableIdentity, reconnectDelay, watchPortableIdentity} from './lib/services/portableBus.js';
-import {openPortableProfile} from './lib/services/portableProfile.js';
+import {refreshPortableIdentity} from './lib/services/portableBus.js';
+import {watchPanelTelemetry} from './lib/services/panelTelemetry.js';
+import {sharedAppearanceChoice} from './lib/services/portableProfile.js';
+import {watchConfiguration} from './lib/prefs/configurationClient.js';
 import {ThemeManager} from './lib/services/themeManager.js';
 import {ThemeTemplateSnapshot} from './lib/services/themeFiles.js';
 import GaqIndicator from './lib/ui/indicator.js';
@@ -30,6 +32,7 @@ export default class ElfvisionGnomeExtension extends Extension {
             this._notifier = new AlertNotifier({extension: this, settings: this._settings,
                 openPopup: () => this._indicator?.menu.open()});
             this._connectClient();
+            this._configuration = watchConfiguration(config => this._syncConfiguration(config));
         } catch (error) {
             this.disable();
             throw error;
@@ -66,41 +69,41 @@ export default class ElfvisionGnomeExtension extends Extension {
             },
         });
         this._createIndicator();
-        (async () => {
-            try {
-                while (!cancel.is_cancelled()) {
-                    try {
-                        identity = await busIdentity(demo);
-                        break;
-                    } catch (error) {
-                        if (error.code !== 'profile_missing')
-                            throw error;
-                        model.observe({error: 'profile_missing'});
-                        await reconnectDelay(cancel);
-                    }
-                }
-                if (cancel.is_cancelled())
-                    return;
-                let needsLabels = !demo;
-                let labelGeneration = 0;
-                await watchPortableIdentity(identity, {cancellable: cancel, observe: value => {
-                    model.observe(value);
-                    if (value.error) {
-                        needsLabels = !demo;
-                        labelGeneration++;
-                    } else if (needsLabels) {
-                        needsLabels = false;
-                        const generation = ++labelGeneration;
-                        openPortableProfile().load().then(profile => {
-                            if (generation === labelGeneration && profile?.id === identity.profile)
-                                model.setLabels(profile.connectors);
-                        }).catch(() => {});
-                    }
-                }});
-            } catch {
-                model.observe({error: 'ipc_unavailable'});
+        this._applyLabels();
+        void watchPanelTelemetry({demo, configuration: this._configurationState, cancellable: cancel,
+            observe: value => model.observe(value), setIdentity: value => { identity = value; },
+            setLabels: connectors => model.setLabels(connectors)});
+    }
+
+    _syncConfiguration(config) {
+        const previous = this._configurationState;
+        this._configurationState = config;
+        if (config?.profile) {
+            for (const [key, field] of [
+                ['color-scheme', 'colorScheme'],
+                ['clock-format', 'clockFormat'],
+            ]) {
+                const value = sharedAppearanceChoice(config, field);
+                if (value !== undefined && this._settings.get_string(key) !== value)
+                    this._settings.set_string(key, value);
             }
-        })();
+        }
+        if (config?.mode !== previous?.mode && ['demo', 'live'].includes(config?.mode) &&
+            this._settings.get_string('data-source') !== config.mode)
+            this._settings.set_string('data-source', config.mode);
+        else if ((Boolean(config) !== Boolean(previous) || config?.profile !== previous?.profile) &&
+            this._settings.get_string('data-source') === 'live')
+            this._connectClient();
+        else
+            this._applyLabels();
+    }
+
+    _applyLabels() {
+        const config = this._configurationState;
+        if (!config || !this._controller)
+            return;
+        const demo = this._settings.get_string('data-source') === 'demo';
+        this._controller.setLabels((demo ? config.demo?.connectors : config.connectors) ?? []);
     }
 
     _createIndicator() {
@@ -111,6 +114,9 @@ export default class ElfvisionGnomeExtension extends Extension {
     }
 
     disable() {
+        this._configuration?.close();
+        this._configuration = null;
+        this._configurationState = null;
         diag.log('ext.disabled');
         this._unexportMarker?.();
         this._unexportMarker = null;

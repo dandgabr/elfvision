@@ -140,13 +140,14 @@ loaded in the current Shell session; the update takes effect at the next login.
 
 1. Disable the legacy extension and close its Preferences in every GNOME
    session. Keep the previous ZIP available for rollback.
-2. With the terminal package available, run `elfvision migrate --legacy-disabled`.
-   The first successful import preserves connector IDs, order, pauses, terms
-   acknowledgements and alert rules. Run `elfvision bind CONNECTOR` for each
-   existing keyring credential, or reconnect the account if binding fails.
-3. Install the new GNOME ZIP over the same UUID, log out and back in, then enable
-   it. Start `elfvision serve` in a terminal and select **Real providers** in
-   Preferences. For Demo, start `elfvision --demo serve` and select **Demo data**.
+2. Install the new GNOME ZIP over the same UUID, log out and back in, then
+   enable it. Open **Preferences → Account setup**, start the local service,
+   and choose **Migrate GNOME settings**. KDE offers the same migration from
+   its **Configure Elfvision** window.
+3. The import preserves connector IDs, order, pauses, terms acknowledgements
+   and alert rules. Use **Bind existing credential** for each keyring credential,
+   or reconnect the account if binding fails. Start Live collection from the
+   same configuration window. Select Demo to preview with fictional data.
 
 For rollback, stop the service and wait for it to exit, disable the panel,
 reinstall the previous ZIP and log out and back in before enabling it. Keep the
@@ -169,15 +170,22 @@ check the checkout's `metadata.json` for its declared version and shell support.
 
 ### Connect accounts
 
-For a new Live profile, run `elfvision add PROVIDER`. Use the returned connector
-ID with `elfvision key CONNECTOR` or `elfvision connect CONNECTOR`. The TUI offers
-the same account actions. Stop the service before editing and start it again
-afterward. Run `elfvision` without arguments to see command usage.
+Open **Preferences → Account setup** in GNOME or **Configure Elfvision** in
+KDE. Start the configuration service, create a profile, and add a provider.
+Use the connector actions to enter an API key, sign in with OAuth, or manage its
+credential vault. Collection can continue while you make edits.
+
+For terminal-only setup, use `elfvision add PROVIDER`, then use the returned
+connector ID with `elfvision key CONNECTOR` or `elfvision connect CONNECTOR`.
+Direct terminal edits and the TUI account menu require the service to be
+stopped when it is collecting. Run `elfvision --help` for command usage.
 
 ### Build the KDE plasmoid from source
 
 Install CMake, Extra CMake Modules, and the development packages for Qt DBus,
-Qt Quick, KDE CoreAddons and Plasma. Build and verify from the repository root:
+Qt Quick, KDE CoreAddons, Plasma and `glib-compile-schemas`. Installing the
+bundled service also requires GJS and the same Linux runtime dependencies as the
+terminal package. Build and verify from the repository root:
 
 ```sh
 cmake -S desktop/kde -B build/plasmoid -DCMAKE_INSTALL_PREFIX=/usr
@@ -186,21 +194,18 @@ ctest --test-dir build/plasmoid --output-on-failure
 cpack --config build/plasmoid/CPackConfig.cmake -B dist
 ```
 
-The archive contains the native applet and its embedded QML. Install the
-`io.github.dandgabr.elfvision.so` file under
-`$(qtpaths6 --query QT_INSTALL_PLUGINS)/plasma/applets/` using the system's package
-management or with administrator authorization. Start a new Plasma session and
-add **Elfvision** through the widget picker. For a temporary preview of a local
-build, use:
+The install includes the native applet and a separate configuration service.
+Install the generated package using the system package manager, or use
+`cmake --install build/plasmoid` with appropriate permissions for the configured
+prefix. Start a new Plasma session and add **Elfvision** through the widget
+picker. Open **Configure Elfvision** to start the local service and select
+Demo or Live. For a temporary source-tree preview, use:
 
 ```sh
-QT_PLUGIN_PATH="$PWD/build/plasmoid/bin" plasmawindowed io.github.dandgabr.elfvision
+PATH="$PWD:$PATH" QT_PLUGIN_PATH="$PWD/build/plasmoid/bin" plasmawindowed io.github.dandgabr.elfvision
 ```
 
-The applet defaults to Demo. For Live, copy the `profile` value from
-`elfvision status --json` into the applet settings and start `elfvision serve`.
-To uninstall, remove the applet from the panel, remove its native applet file
-or uninstall its package, and start a new Plasma session.
+To uninstall, remove the applet from the panel and uninstall its package.
 
 ## Providers
 
@@ -299,16 +304,18 @@ Open Preferences from the popup or run:
 gnome-extensions prefs gnome-ai-quota@dandgabr.github.io
 ```
 
-GNOME Preferences controls panel position, popup order and visibility, themes,
-fonts, display mode and desktop notifications. **Account setup** shows the
-terminal commands. Under **Accounts and alerts** in `elfvision tui`, enter
-`alerts` to view rules or, for example, `alerts week 90 75` to set the weekly
-critical and warning thresholds. Stop the service before changing these rules.
+Both desktops configure the same local profile. The configuration window provides
+connector setup, ordering, pausing, reconnection and removal, credential
+binding and vault transfers, notification rules, and collection controls.
+Color scheme and clock format are shared. GNOME keeps its panel position,
+popup layout, fonts and custom themes in its existing settings.
 
-The GNOME UUID and settings schema keep the `gnome-ai-quota` name so visual
-settings carry over. The portable profile owns connector configuration and
-tracking. Use `elfvision pause CONNECTOR` to pause tracking and
-`elfvision remove CONNECTOR` to remove the account from the portable profile.
+The GNOME UUID and settings schema keep the `gnome-ai-quota` name so native
+visual settings carry over. Clients for other desktops can use the
+[Configuration v1 contract](docs/contracts/configuration-v1.md). See
+[Usage and settings](docs/usage.md#settings) for the graphical workflows and
+[Configuration service architecture](docs/configuration.md) for the implementation,
+packaging and verification.
 
 For custom themes, open **General → Your themes**. The [theme
 reference](docs/themes.md) describes the file format.
@@ -323,7 +330,8 @@ quota snapshots from the local service. They never receive credential values.
 Quota requests go to the configured provider hosts over HTTPS. Choosing a theme
 does not contact a font server; optional font downloads require a separate action.
 GNOME notifications show the provider name and alert type. Connector labels in
-the GNOME cards come from the local profile and stay out of D-Bus snapshots.
+the desktop cards come from the same-user configuration API and stay out of
+the quota snapshots.
 
 ## Troubleshooting
 

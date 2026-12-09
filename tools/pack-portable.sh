@@ -15,7 +15,7 @@ tools/build.sh >/dev/null
 install -m 755 elfvision "$package/elfvision"
 install -m 644 LICENSE README.md metadata.json "$package/"
 install -m 644 tools/elfvision{,-accounts,-tui}.js tools/import-client-ids.py "$package/tools/"
-install -m 644 docs/contracts/{elfvision1.xml,snapshot-v1.schema.json} "$package/docs/contracts/"
+install -m 644 docs/contracts/{elfvision1.xml,snapshot-v1.schema.json,configuration-v1.xml,configuration-v1.md} "$package/docs/contracts/"
 install -m 644 schemas/gschemas.compiled schemas/*.gschema.xml "$package/schemas/"
 while IFS= read -r -d '' source; do
     install -D -m 644 -- "$source" "$package/$source"
