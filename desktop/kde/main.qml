@@ -218,6 +218,8 @@ PlasmoidItem {
             return i18n("Reading expired")
         if (row.freshness === "stale")
             return i18n("Last known reading")
+        if (row.quotaAvailability === "awaiting_data")
+            return i18n("Waiting for this month’s data.")
         const priority = score(row)
         return priority === 4 ? i18n("Critical quota") : priority === 3 ? i18n("Near the limit") : ""
     }

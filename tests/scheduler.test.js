@@ -343,7 +343,7 @@ test('scheduler: seeded snapshots are returned in registration order', () => {
 
 test('demo: the steady scenario always answers with metrics that match the fixtures', async () => {
     const providers = createDemoProviders('steady', () => 5_000_000);
-    assertEqual(providers.map(p => p.id), ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api']);
+    assertEqual(providers.map(p => p.id), ['command-code', 'codex', 'claude', 'antigravity', 'openai-api', 'anthropic-api', 'gemini-api']);
     const claude = providers.find(p => p.id === 'claude');
     const result = await claude.fetch();
     assertEqual(result.metrics.map(m => m.percentUsed), [61, 97]);

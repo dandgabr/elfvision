@@ -17,7 +17,7 @@ export function accountRows(config, demo, readings, online, now = Date.now()) {
         const paused = configured && (demo ? !connected.has(account.id) : account.paused);
         const credentialState = reading?.credentialState ||
             (account.credentialState === 'credential_unbound' ? account.credentialState : '');
-        return {
+        const row = {
             id: account.id,
             providerId: account.providerId,
             label: account.label || providers.get(account.providerId) || account.providerId || account.id,
@@ -28,7 +28,64 @@ export function accountRows(config, demo, readings, online, now = Date.now()) {
             fetchedAt: reading?.fetchedAt ?? '',
             metrics: expired ? [] : Array.from(reading?.metrics ?? []),
         };
+        if (reading?.quotaAvailability)
+            row.quotaAvailability = reading.quotaAvailability;
+        if (!expired && !paused) {
+            if (reading?.limitsStatus) row.limitsStatus = reading.limitsStatus;
+            if (reading?.limitsTruncated === true) row.limitsTruncated = true;
+            if (reading?.dataRefreshedAt) row.dataRefreshedAt = reading.dataRefreshedAt;
+            if (reading?.configuredLimits?.length) row.configuredLimits = Array.from(reading.configuredLimits);
+        }
+        return row;
     });
+}
+
+/** Group a model's request and token limits within the same reported tier and location. */
+export function geminiLimitGroups(limits) {
+    const groups = new Map();
+    for (const limit of limits ?? []) {
+        if (!['rpm', 'itpm', 'rpd'].includes(limit?.unit) || typeof limit.name !== 'string' ||
+            !Number.isFinite(limit.value) || limit.value < 0)
+            continue;
+        const parts = limit.name.split(' · ');
+        const tierIndex = parts.findIndex(part => /^(free tier|paid tier [1-3])$/.test(part));
+        const tier = limit.tier ?? (tierIndex < 0 ? '' : parts[tierIndex]);
+        const location = limit.location ?? (tierIndex < 0 ? '' : parts.slice(tierIndex + 1).join(' · '));
+        const model = limit.model ?? (tierIndex < 0 ? limit.name : parts.slice(0, tierIndex).join(' · '));
+        const key = JSON.stringify([tier, location]);
+        let group = groups.get(key);
+        if (!group) {
+            group = {key, tier, location, models: new Map()};
+            groups.set(key, group);
+        }
+        let row = group.models.get(model);
+        if (!row) {
+            row = {model, rpm: [], itpm: [], rpd: []};
+            group.models.set(model, row);
+        }
+        if (!row[limit.unit].includes(limit.value))
+            row[limit.unit].push(limit.value);
+    }
+    return Array.from(groups.values(), group => ({
+        key: group.key, tier: group.tier, location: group.location,
+        rows: Array.from(group.models.values()).sort((a, b) => a.model.localeCompare(b.model)),
+    })).sort((a, b) => a.tier.localeCompare(b.tier) || a.location.localeCompare(b.location));
+}
+
+export function anthropicLimitGroups(limits) {
+    const groups = new Map();
+    for (const row of limits ?? []) {
+        if (row.unit === 'usd_month')
+            continue;
+        const group = groups.get(row.name) ?? new Map();
+        const values = group.get(row.unit) ?? new Set();
+        values.add(row.value);
+        group.set(row.unit, values);
+        groups.set(row.name, group);
+    }
+    return Array.from(groups, ([name, group]) => ({
+        name, limits: Array.from(group, ([unit, values]) => ({unit, values: Array.from(values)})),
+    }));
 }
 
 const severityRank = {ok: 0, warning: 1, critical: 2};

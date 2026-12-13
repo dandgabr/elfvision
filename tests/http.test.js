@@ -9,8 +9,8 @@ import {createHttp} from '../lib/services/http.js';
 function serve(routes) {
     const server = new Soup.Server();
     const seen = [];
-    server.add_handler('/', (_server, message, path) => {
-        seen.push({path, authorization: message.get_request_headers().get_one('Authorization')});
+    server.add_handler('/', (_server, message, path, query) => {
+        seen.push({path, query, authorization: message.get_request_headers().get_one('Authorization')});
         const route = routes[path] ?? {status: 404, body: ''};
         message.set_status(route.status, null);
         for (const [name, value] of Object.entries(route.headers ?? {}))
@@ -75,6 +75,21 @@ test('http: a JSON reply, its status and the headers sent', async () => {
     const limited = await http.get(`${server.base}/limit`);
     assertEqual([limited.status, limited.retryAfter, limited.json], [503, '45', null]);
     server.stop();
+});
+
+test('http: preserves encoded query values in the request sent to the server', async () => {
+    const server = serve({'/ok': {status: 200, body: '{}'}});
+    const http = createHttp({allowedHosts: [], allowLoopbackHttp: true});
+    const filter = 'project = "fixture" AND metric.type = "example.com/quota"';
+    const cursor = 'one&two=three+four/five';
+    try {
+        const reply = await http.get(`${server.base}/ok?filter=${encodeURIComponent(filter)}&page=${encodeURIComponent(cursor)}`);
+        assertEqual(reply.status, 200);
+        assertEqual([server.seen[0].query.filter, server.seen[0].query.page], [filter, cursor]);
+    } finally {
+        http.dispose();
+        server.stop();
+    }
 });
 
 test('http: other hosts, plain http and bad addresses are refused before any request', async () => {

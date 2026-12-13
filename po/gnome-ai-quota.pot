@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Elfvision\n"
 "Report-Msgid-Bugs-To: https://github.com/dandgabr/elfvision/issues\n"
-"POT-Creation-Date: 2026-12-09 00:42-0300\n"
+"POT-Creation-Date: 2026-12-09 18:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,6 +92,145 @@ msgstr ""
 msgid ""
 "The last successful check was a while ago. The service may be down, or your "
 "connection."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:5
+msgid ""
+"In the OpenAI API platform, select the organization whose usage you want to "
+"monitor. An organization owner can create the key."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:6
+msgid ""
+"Open Admin keys, create an organization Admin API key and copy it when shown."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:7
+msgid "Open OpenAI Admin keys"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:8
+msgid "Continue and paste the secret into the API key field in Elfvision."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:13
+msgid ""
+"If the Claude Console shows Individual Org, set up an organization or switch "
+"to one where you are an admin. Admin keys are unavailable in Individual Org."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:14
+msgid "Open Claude organization settings"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:15
+msgid ""
+"In Admin keys, choose Create admin key, name the key, select an expiration "
+"and copy the secret when shown."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:16
+msgid "Open Claude Console Admin keys"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:17
+msgid ""
+"For Claude Enterprise, an Analytics key with read:analytics can read costs. "
+"Continue and paste the key into the API key field in Elfvision."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:18
+msgid "Open Claude credential documentation"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:23
+msgid ""
+"Select the same OpenAI organization, open your project and copy its ID "
+"beginning with proj_."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:24
+msgid "Open OpenAI projects"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:25
+msgid ""
+"Enter it to see the project’s rate limits. Leave the field empty for "
+"organization spending only."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:32
+msgid ""
+"Select the Google Cloud project used by your Gemini API key in Google AI "
+"Studio."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:33
+msgid "Open Google AI Studio projects"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:34
+msgid ""
+"Open settings for that project in Google Cloud, then copy the numeric "
+"project number into the field below."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:35
+msgid "Open Google Cloud project settings"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:40
+msgid ""
+"In the same project, configure the consent screen. For an external app in "
+"Testing, add your Google account under Audience → Test users. In Testing, "
+"you’ll need to sign in again after seven days."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:41 lib/core/apiSetupHelp.js:50
+msgid "Open Google OAuth audience"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:42
+msgid ""
+"In Clients, create an OAuth client of type Desktop app and download its JSON."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:43
+msgid "Open Google OAuth clients"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:44
+msgid ""
+"Continue and paste the downloaded JSON into the OAuth client field in "
+"Elfvision."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:49
+msgid ""
+"Sign in with the Google account that has access to the same Cloud project. "
+"If Google blocks a test app, check that this exact account is listed under "
+"Audience → Test users."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:51
+msgid ""
+"Enable the Gemini API, Cloud Resource Manager, Service Usage and Cloud "
+"Monitoring in the project."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:52
+msgid "Open Google Cloud API library"
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:53
+msgid ""
+"If Google denies access to quotas, check the project permissions for your "
+"Google account. The required permissions are resourcemanager.projects.get, "
+"serviceusage.quotas.get and monitoring.timeSeries.list."
+msgstr ""
+
+#: lib/core/apiSetupHelp.js:54
+msgid "Open Google Cloud IAM"
 msgstr ""
 
 #: lib/core/viewmodel.js:58
@@ -239,7 +378,7 @@ msgstr ""
 msgid "Unlock the keyring, then refresh."
 msgstr ""
 
-#: lib/core/viewmodel.js:204 lib/prefs/configuration.js:257
+#: lib/core/viewmodel.js:204 lib/prefs/configuration.js:292
 msgid "Credential missing"
 msgstr ""
 
@@ -251,8 +390,8 @@ msgstr ""
 msgid "Open Settings to link a vault credential to this connector."
 msgstr ""
 
-#: lib/core/viewmodel.js:206 lib/prefs/configuration.js:256
-#: lib/prefs/configuration.js:259
+#: lib/core/viewmodel.js:206 lib/prefs/configuration.js:291
+#: lib/prefs/configuration.js:294
 msgid "Vault binding needed"
 msgstr ""
 
@@ -276,8 +415,8 @@ msgstr ""
 msgid "Open Settings to finish moving the credential."
 msgstr ""
 
-#: lib/core/viewmodel.js:212 lib/prefs/configuration.js:237
-#: lib/prefs/configuration.js:259
+#: lib/core/viewmodel.js:212 lib/prefs/configuration.js:272
+#: lib/prefs/configuration.js:294
 msgid "Vault transfer pending"
 msgstr ""
 
@@ -290,11 +429,11 @@ msgstr ""
 msgid "Keyring unavailable"
 msgstr ""
 
-#: lib/core/viewmodel.js:222 lib/core/viewmodel.js:595
+#: lib/core/viewmodel.js:222 lib/core/viewmodel.js:615
 msgid "Critical"
 msgstr ""
 
-#: lib/core/viewmodel.js:223 lib/core/viewmodel.js:597
+#: lib/core/viewmodel.js:223 lib/core/viewmodel.js:617
 msgid "Warning"
 msgstr ""
 
@@ -322,7 +461,7 @@ msgstr ""
 msgid "Setup needed"
 msgstr ""
 
-#: lib/core/viewmodel.js:232 lib/core/viewmodel.js:601
+#: lib/core/viewmodel.js:232 lib/core/viewmodel.js:621
 #: lib/prefs/firstUse.js:204
 msgid "Not connected"
 msgstr ""
@@ -423,12 +562,12 @@ msgstr ""
 msgid "Retrying soon."
 msgstr ""
 
-#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:448
+#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:468
 msgid "Balance"
 msgstr ""
 
-#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:381
-#: lib/core/viewmodel.js:448
+#: lib/core/viewmodel.js:316 lib/core/viewmodel.js:386
+#: lib/core/viewmodel.js:468
 msgid "Key allowance left"
 msgstr ""
 
@@ -442,7 +581,7 @@ msgstr ""
 msgid "%s%% used"
 msgstr ""
 
-#: lib/core/viewmodel.js:343 lib/core/viewmodel.js:444
+#: lib/core/viewmodel.js:343 lib/core/viewmodel.js:464
 #, javascript-format
 msgid "resets in %s"
 msgstr ""
@@ -452,177 +591,251 @@ msgstr ""
 msgid "Expected by now: %s%%"
 msgstr ""
 
-#: lib/core/viewmodel.js:381
+#: lib/core/viewmodel.js:371
+msgid "requests/day"
+msgstr ""
+
+#: lib/core/viewmodel.js:371
+msgid "requests/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:371
+msgid "tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:372
+msgid "tokens/day"
+msgstr ""
+
+#: lib/core/viewmodel.js:373
+msgid "input tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:373
+msgid "uncached input tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:374
+msgid "fast uncached input tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:374
+msgid "output tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:375
+msgid "fast output tokens/min"
+msgstr ""
+
+#: lib/core/viewmodel.js:386
 msgid "left"
 msgstr ""
 
-#: lib/core/viewmodel.js:398 lib/core/viewmodel.js:414
+#: lib/core/viewmodel.js:399
+#, javascript-format
+msgid "Usage-tier monthly cap · %s"
+msgstr ""
+
+#: lib/core/viewmodel.js:403
+msgid "Google Cloud denied access to the project quotas."
+msgstr ""
+
+#: lib/core/viewmodel.js:403
+msgid "This credential cannot read rate limits."
+msgstr ""
+
+#: lib/core/viewmodel.js:404
+msgid "Enter the Google Cloud project number in account settings."
+msgstr ""
+
+#: lib/core/viewmodel.js:405
+msgid "Google Cloud has no recent matching quota usage."
+msgstr ""
+
+#: lib/core/viewmodel.js:406 lib/core/viewmodel.js:407
+msgid "Rate limits are temporarily unavailable."
+msgstr ""
+
+#: lib/core/viewmodel.js:408
+msgid "Showing only some configured limits."
+msgstr ""
+
+#: lib/core/viewmodel.js:410 lib/core/viewmodel.js:462
+#, javascript-format
+msgid "Provider data as of %s"
+msgstr ""
+
+#: lib/core/viewmodel.js:416 lib/core/viewmodel.js:432
 msgid "Open Settings"
 msgstr ""
 
-#: lib/core/viewmodel.js:399
+#: lib/core/viewmodel.js:417
 msgid "Add key"
 msgstr ""
 
-#: lib/core/viewmodel.js:400 lib/core/viewmodel.js:401
-#: lib/prefs/configuration.js:302
+#: lib/core/viewmodel.js:418 lib/core/viewmodel.js:419
+#: lib/prefs/configuration.js:351
 msgid "Replace key"
 msgstr ""
 
-#: lib/core/viewmodel.js:402 lib/prefs/oauthGroup.js:100 lib/ui/notifier.js:73
+#: lib/core/viewmodel.js:420 lib/prefs/oauthGroup.js:100 lib/ui/notifier.js:73
 msgid "Reconnect"
 msgstr ""
 
-#: lib/core/viewmodel.js:403 lib/core/viewmodel.js:421
-#: lib/ui/providerCard.js:229
+#: lib/core/viewmodel.js:421 lib/core/viewmodel.js:439
+#: lib/ui/providerCard.js:236
 msgid "Open Preferences"
 msgstr ""
 
-#: lib/core/viewmodel.js:425
+#: lib/core/viewmodel.js:443
 msgid "The last data is more than a day old."
 msgstr ""
 
-#: lib/core/viewmodel.js:427
+#: lib/core/viewmodel.js:445
 msgid ""
 "Quota data is unavailable through the public API. Open the provider "
 "dashboard for details."
 msgstr ""
 
-#: lib/core/viewmodel.js:428
+#: lib/core/viewmodel.js:446
 msgid "No quota data yet."
 msgstr ""
 
-#: lib/core/viewmodel.js:439
+#: lib/core/viewmodel.js:446
+msgid "Waiting for this month’s data."
+msgstr ""
+
+#: lib/core/viewmodel.js:457
 msgid "Reported spend"
 msgstr ""
 
-#: lib/core/viewmodel.js:440
+#: lib/core/viewmodel.js:458
 msgid "No reset: prepaid balance"
 msgstr ""
 
-#: lib/core/viewmodel.js:440
+#: lib/core/viewmodel.js:458
 msgid "Remaining key allowance"
 msgstr ""
 
-#: lib/core/viewmodel.js:442
+#: lib/core/viewmodel.js:460
 #, javascript-format
 msgid "%s left within the monthly limit"
 msgstr ""
 
-#: lib/core/viewmodel.js:447
+#: lib/core/viewmodel.js:467
 msgid "Budget spent"
 msgstr ""
 
-#: lib/core/viewmodel.js:450
+#: lib/core/viewmodel.js:470
 #, javascript-format
 msgid "of %s · %s%%"
 msgstr ""
 
-#: lib/core/viewmodel.js:455 lib/core/viewmodel.js:498
+#: lib/core/viewmodel.js:475 lib/core/viewmodel.js:518
 msgid "Data is out of date."
 msgstr ""
 
-#: lib/core/viewmodel.js:482 lib/prefs/firstUse.js:208
+#: lib/core/viewmodel.js:502 lib/prefs/firstUse.js:208
 #, javascript-format
 msgid "%s · %s"
 msgstr ""
 
-#: lib/core/viewmodel.js:492
+#: lib/core/viewmodel.js:512
 #, javascript-format
 msgid "%s: %d point ahead of an even pace"
 msgid_plural "%s: %d points ahead of an even pace"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/core/viewmodel.js:524
+#: lib/core/viewmodel.js:544
 #, javascript-format
 msgid "%d ok"
 msgstr ""
 
-#: lib/core/viewmodel.js:525
+#: lib/core/viewmodel.js:545
 #, javascript-format
 msgid "%d warning"
 msgid_plural "%d warnings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/core/viewmodel.js:526
+#: lib/core/viewmodel.js:546
 #, javascript-format
 msgid "%d critical"
 msgid_plural "%d critical"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/core/viewmodel.js:527
+#: lib/core/viewmodel.js:547
 #, javascript-format
 msgid "%d not connected"
 msgid_plural "%d not connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/core/viewmodel.js:528
+#: lib/core/viewmodel.js:548
 #, javascript-format
 msgid "%d with a problem"
 msgstr ""
 
-#: lib/core/viewmodel.js:540
+#: lib/core/viewmodel.js:560
 #, javascript-format
 msgid "Updated %d min ago"
 msgstr ""
 
-#: lib/core/viewmodel.js:540
+#: lib/core/viewmodel.js:560
 msgid "Updated just now"
 msgstr ""
 
-#: lib/core/viewmodel.js:555
+#: lib/core/viewmodel.js:575
 msgid "Not updated yet"
 msgstr ""
 
-#: lib/core/viewmodel.js:558
+#: lib/core/viewmodel.js:578
 #, javascript-format
 msgid "%s · %d with a problem"
 msgid_plural "%s · %d with problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/core/viewmodel.js:582
+#: lib/core/viewmodel.js:602
 #, javascript-format
 msgid "Resets in %s"
 msgstr ""
 
-#: lib/core/viewmodel.js:596
+#: lib/core/viewmodel.js:616
 msgid "The quota is nearly used up."
 msgstr ""
 
-#: lib/core/viewmodel.js:598
+#: lib/core/viewmodel.js:618
 msgid "The quota is getting high."
 msgstr ""
 
-#: lib/core/viewmodel.js:599
+#: lib/core/viewmodel.js:619
 msgid "Approximate"
 msgstr ""
 
-#: lib/core/viewmodel.js:600
+#: lib/core/viewmodel.js:620
 msgid "The last known value; the service could not be reached just now."
 msgstr ""
 
-#: lib/core/viewmodel.js:602
+#: lib/core/viewmodel.js:622
 msgid "Sign in again, or add a key, in Preferences."
 msgstr ""
 
-#: lib/core/viewmodel.js:603
+#: lib/core/viewmodel.js:623
 msgid "Problem"
 msgstr ""
 
-#: lib/core/viewmodel.js:604
+#: lib/core/viewmodel.js:624
 msgid "The service could not be reached or replied in an unexpected way."
 msgstr ""
 
-#: lib/core/viewmodel.js:605
+#: lib/core/viewmodel.js:625
 msgid "Pace"
 msgstr ""
 
-#: lib/core/viewmodel.js:606
+#: lib/core/viewmodel.js:626
 msgid ""
 "The mark on a bar is where the usage would be if it were spread evenly until "
 "the reset."
@@ -672,7 +885,7 @@ msgstr ""
 msgid "Could not open the report page"
 msgstr ""
 
-#: lib/prefs/about.js:72 lib/prefs/configuration.js:19 lib/ui/indicator.js:204
+#: lib/prefs/about.js:72 lib/prefs/configuration.js:21 lib/ui/indicator.js:204
 msgid "Account setup"
 msgstr ""
 
@@ -705,8 +918,8 @@ msgstr ""
 
 #: lib/prefs/about.js:94 lib/prefs/accounts.js:63 lib/prefs/accounts.js:230
 #: lib/prefs/accounts.js:270 lib/prefs/accounts.js:399
-#: lib/prefs/configuration.js:100 lib/prefs/configuration.js:161
-#: lib/prefs/configurationWidgets.js:49 lib/prefs/credentialModeControl.js:75
+#: lib/prefs/configuration.js:102 lib/prefs/configuration.js:179
+#: lib/prefs/configurationWidgets.js:50 lib/prefs/credentialModeControl.js:75
 #: lib/prefs/disconnectDialog.js:38 lib/prefs/oauthGroup.js:63
 #: lib/prefs/oauthGroup.js:195 lib/prefs/suggestedFonts.js:59
 #: lib/prefs/suggestedFonts.js:136 lib/prefs/termsDialog.js:48
@@ -827,7 +1040,7 @@ msgstr ""
 msgid "Connected. Not checked yet."
 msgstr ""
 
-#: lib/prefs/accounts.js:37 lib/prefs/configuration.js:404
+#: lib/prefs/accounts.js:37 lib/prefs/configuration.js:462
 msgid "Accounts"
 msgstr ""
 
@@ -918,7 +1131,7 @@ msgstr ""
 msgid "No connectors"
 msgstr ""
 
-#: lib/prefs/accounts.js:103 lib/prefs/configuration.js:264
+#: lib/prefs/accounts.js:103 lib/prefs/configuration.js:299
 msgid "Paused"
 msgstr ""
 
@@ -1074,11 +1287,11 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: lib/prefs/accounts.js:349 lib/prefs/configuration.js:174
+#: lib/prefs/accounts.js:349
 msgid "Use an OpenAI organization Admin API key to read costs."
 msgstr ""
 
-#: lib/prefs/accounts.js:350 lib/prefs/configuration.js:175
+#: lib/prefs/accounts.js:350
 msgid ""
 "Use a Claude Console Admin API key or an Enterprise Analytics API key to "
 "read costs."
@@ -1102,8 +1315,8 @@ msgid ""
 "It is deleted from the extension keyring. The key stays valid on the %s site."
 msgstr ""
 
-#: lib/prefs/accounts.js:400 lib/prefs/configuration.js:323
-#: lib/prefs/configuration.js:326
+#: lib/prefs/accounts.js:400 lib/prefs/configuration.js:373
+#: lib/prefs/configuration.js:376
 msgid "Remove"
 msgstr ""
 
@@ -1258,573 +1471,618 @@ msgstr ""
 msgid "Choose which connectors take the slots, or let the most used ones show."
 msgstr ""
 
-#: lib/prefs/configuration.js:20
+#: lib/prefs/configuration.js:22
 msgid "Alerts"
 msgstr ""
 
-#: lib/prefs/configuration.js:25
+#: lib/prefs/configuration.js:27
 msgid "Demo"
 msgstr ""
 
-#: lib/prefs/configuration.js:25
+#: lib/prefs/configuration.js:27
 msgid "Live"
 msgstr ""
 
-#: lib/prefs/configuration.js:26
+#: lib/prefs/configuration.js:28
 msgid "Changing usage"
 msgstr ""
 
-#: lib/prefs/configuration.js:26
+#: lib/prefs/configuration.js:28
 msgid "Intermittent failures"
 msgstr ""
 
-#: lib/prefs/configuration.js:26
+#: lib/prefs/configuration.js:28
 msgid "Steady"
 msgstr ""
 
-#: lib/prefs/configuration.js:51
+#: lib/prefs/configuration.js:53
 msgid ""
 "Another monitor or account operation owns this profile. Stop it and try "
 "again."
 msgstr ""
 
-#: lib/prefs/configuration.js:52
+#: lib/prefs/configuration.js:54
 msgid ""
 "The profile changed in another window. Review the latest settings and try "
 "again."
 msgstr ""
 
-#: lib/prefs/configuration.js:53
+#: lib/prefs/configuration.js:55
 msgid "The configuration service is unavailable. Use Configure to start it."
 msgstr ""
 
-#: lib/prefs/configuration.js:54
+#: lib/prefs/configuration.js:56
 msgid "Create a profile before configuring Elfvision."
 msgstr ""
 
-#: lib/prefs/configuration.js:55
+#: lib/prefs/configuration.js:57
 msgid "The configuration service refused this request."
 msgstr ""
 
-#: lib/prefs/configuration.js:56
+#: lib/prefs/configuration.js:58
 msgid "Check the values and try again."
 msgstr ""
 
-#: lib/prefs/configuration.js:57
+#: lib/prefs/configuration.js:59
 msgid "Check the API key format and try again."
 msgstr ""
 
-#: lib/prefs/configuration.js:58
+#: lib/prefs/configuration.js:60
 msgid "Choose a vault that is available in this session."
 msgstr ""
 
-#: lib/prefs/configuration.js:59
+#: lib/prefs/configuration.js:61
 msgid "Disable the legacy extension in every session before continuing."
 msgstr ""
 
-#: lib/prefs/configuration.js:60
+#: lib/prefs/configuration.js:62
 msgid "Confirm the provider terms before continuing."
 msgstr ""
 
-#: lib/prefs/configuration.js:61
+#: lib/prefs/configuration.js:63
 msgid "Choose an existing vault binding first."
 msgstr ""
 
-#: lib/prefs/configuration.js:62
+#: lib/prefs/configuration.js:64
 msgid "The credential is missing. Reconnect the account."
 msgstr ""
 
-#: lib/prefs/configuration.js:63
+#: lib/prefs/configuration.js:65
 msgid "Switch to an Elfvision-managed credential first."
 msgstr ""
 
-#: lib/prefs/configuration.js:64
+#: lib/prefs/configuration.js:66
 msgid "The destination vault cannot verify the credential."
 msgstr ""
 
-#: lib/prefs/configuration.js:65
+#: lib/prefs/configuration.js:67
 msgid "Configure the provider’s OAuth client before signing in."
 msgstr ""
 
-#: lib/prefs/configuration.js:66
+#: lib/prefs/configuration.js:68
 msgid "Unlock the vault and try again."
 msgstr ""
 
-#: lib/prefs/configuration.js:67
+#: lib/prefs/configuration.js:69
 msgid "Sign-in is unavailable. Check the provider’s OAuth client settings."
 msgstr ""
 
-#: lib/prefs/configuration.js:68
+#: lib/prefs/configuration.js:70
 msgid "Complete or cancel the vault transfer before continuing."
 msgstr ""
 
-#: lib/prefs/configuration.js:69
+#: lib/prefs/configuration.js:71
 msgid "The configuration service could not complete the request."
 msgstr ""
 
-#: lib/prefs/configuration.js:90
+#: lib/prefs/configuration.js:92
 msgid "Sign in with your browser"
 msgstr ""
 
-#: lib/prefs/configuration.js:91
+#: lib/prefs/configuration.js:93
 msgid ""
 "After signing in, return here. You can also paste the callback URL or "
 "authorization code."
 msgstr ""
 
-#: lib/prefs/configuration.js:94
+#: lib/prefs/configuration.js:96
 msgid "Open sign-in page"
 msgstr ""
 
-#: lib/prefs/configuration.js:96 lib/prefs/configuration.js:97
+#: lib/prefs/configuration.js:98 lib/prefs/configuration.js:99
 msgid "Callback URL or authorization code"
 msgstr ""
 
-#: lib/prefs/configuration.js:101
+#: lib/prefs/configuration.js:103
 msgid "Submit callback"
 msgstr ""
 
-#: lib/prefs/configuration.js:117
+#: lib/prefs/configuration.js:119
 msgid "Could not open the sign-in page."
 msgstr ""
 
-#: lib/prefs/configuration.js:161
+#: lib/prefs/configuration.js:151
+msgid "Set up Google OAuth"
+msgstr ""
+
+#: lib/prefs/configuration.js:152
+msgid "Before signing in to Google"
+msgstr ""
+
+#: lib/prefs/configuration.js:153
+#, javascript-format
+msgid "Get an API key for %s"
+msgstr ""
+
+#: lib/prefs/configuration.js:179
 msgid "Account operation in progress"
 msgstr ""
 
-#: lib/prefs/configuration.js:170
+#: lib/prefs/configuration.js:187
 msgid "Enter an API key"
 msgstr ""
 
-#: lib/prefs/configuration.js:171
+#: lib/prefs/configuration.js:188
 msgid "Configure an OAuth client"
 msgstr ""
 
-#: lib/prefs/configuration.js:171
+#: lib/prefs/configuration.js:188
 msgid "Enter the sign-in callback"
 msgstr ""
 
-#: lib/prefs/configuration.js:173
+#: lib/prefs/configuration.js:191
+msgid ""
+"In Google Cloud, create an OAuth client of type Desktop app. Download its "
+"JSON and paste it here."
+msgstr ""
+
+#: lib/prefs/configuration.js:192
 msgid "Paste the client ID or the JSON client settings."
 msgstr ""
 
-#: lib/prefs/configuration.js:176
+#: lib/prefs/configuration.js:193
 msgid "This input is sent privately to the configuration service."
 msgstr ""
 
-#: lib/prefs/configuration.js:177
+#: lib/prefs/configuration.js:194
 msgid "Submit"
 msgstr ""
 
-#: lib/prefs/configuration.js:216 lib/prefs/configuration.js:452
-msgid "No vaults are available in this session."
+#: lib/prefs/configuration.js:229 lib/prefs/configuration.js:315
+msgid "Google Cloud project number"
 msgstr ""
 
-#: lib/prefs/configuration.js:220
-msgid "Choose a vault"
-msgstr ""
-
-#: lib/prefs/configuration.js:221 lib/prefs/firstUse.js:36
+#: lib/prefs/configuration.js:230 lib/prefs/configuration.js:256
+#: lib/prefs/configurationWidgets.js:97 lib/prefs/firstUse.js:36
 #: lib/prefs/firstUse.js:94
 msgid "Continue"
 msgstr ""
 
-#: lib/prefs/configuration.js:221
+#: lib/prefs/configuration.js:251 lib/prefs/configuration.js:522
+msgid "No vaults are available in this session."
+msgstr ""
+
+#: lib/prefs/configuration.js:255
+msgid "Choose a vault"
+msgstr ""
+
+#: lib/prefs/configuration.js:256
 msgid "Select a vault provided by the current desktop session."
 msgstr ""
 
-#: lib/prefs/configuration.js:226
+#: lib/prefs/configuration.js:261
 msgid "Original vault"
 msgstr ""
 
-#: lib/prefs/configuration.js:227
+#: lib/prefs/configuration.js:262
 msgid "Delete the credential from the original vault?"
 msgstr ""
 
-#: lib/prefs/configuration.js:228 lib/prefs/configuration.js:230
+#: lib/prefs/configuration.js:263 lib/prefs/configuration.js:265
 msgid "Delete original"
 msgstr ""
 
-#: lib/prefs/configuration.js:228
+#: lib/prefs/configuration.js:263
 msgid ""
 "Elfvision verifies the destination before it removes the original credential."
 msgstr ""
 
-#: lib/prefs/configuration.js:231
+#: lib/prefs/configuration.js:266
 msgid "Keep the original credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:232
+#: lib/prefs/configuration.js:267
 msgid "Finish without deleting the original credential?"
 msgstr ""
 
-#: lib/prefs/configuration.js:233 lib/prefs/configuration.js:235
+#: lib/prefs/configuration.js:268 lib/prefs/configuration.js:270
 msgid "Keep original"
 msgstr ""
 
-#: lib/prefs/configuration.js:233
+#: lib/prefs/configuration.js:268
 msgid "The original vault entry will remain after the transfer is cleared."
 msgstr ""
 
-#: lib/prefs/configuration.js:237
+#: lib/prefs/configuration.js:272
 msgid "Retry transfer"
 msgstr ""
 
-#: lib/prefs/configuration.js:238
+#: lib/prefs/configuration.js:273
 msgid "Discard the incomplete copy"
 msgstr ""
 
-#: lib/prefs/configuration.js:239
+#: lib/prefs/configuration.js:274
 msgid "Cancel the vault transfer?"
 msgstr ""
 
-#: lib/prefs/configuration.js:239 lib/prefs/configuration.js:241
+#: lib/prefs/configuration.js:274 lib/prefs/configuration.js:276
 msgid "Cancel transfer"
 msgstr ""
 
-#: lib/prefs/configuration.js:239
+#: lib/prefs/configuration.js:274
 msgid "The original credential remains in its vault."
 msgstr ""
 
-#: lib/prefs/configuration.js:243
+#: lib/prefs/configuration.js:278
 msgid "Bind to vault"
 msgstr ""
 
-#: lib/prefs/configuration.js:243
+#: lib/prefs/configuration.js:278
 msgid "Credential vault"
 msgstr ""
 
-#: lib/prefs/configuration.js:245
+#: lib/prefs/configuration.js:280
 msgid "Move to another vault"
 msgstr ""
 
-#: lib/prefs/configuration.js:245
+#: lib/prefs/configuration.js:280
 msgid "Transfer credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:256
+#: lib/prefs/configuration.js:291
 msgid "Stored in a vault"
 msgstr ""
 
-#: lib/prefs/configuration.js:257
+#: lib/prefs/configuration.js:292
 msgid "Vault unavailable"
 msgstr ""
 
-#: lib/prefs/configuration.js:258
+#: lib/prefs/configuration.js:293
 msgid "Credential available"
 msgstr ""
 
-#: lib/prefs/configuration.js:258
+#: lib/prefs/configuration.js:293
 msgid "Using the tool’s credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:263
+#: lib/prefs/configuration.js:298
 msgid "Simulated account connected"
 msgstr ""
 
-#: lib/prefs/configuration.js:263
+#: lib/prefs/configuration.js:298
 msgid "Simulated account disconnected"
 msgstr ""
 
-#: lib/prefs/configuration.js:264 lib/prefs/configuration.js:292
+#: lib/prefs/configuration.js:299 lib/prefs/configuration.js:339
 msgid "Tracking"
 msgstr ""
 
-#: lib/prefs/configuration.js:273
+#: lib/prefs/configuration.js:308
 msgid "Account name"
 msgstr ""
 
-#: lib/prefs/configuration.js:274
+#: lib/prefs/configuration.js:309
 msgid "Rename account"
 msgstr ""
 
-#: lib/prefs/configuration.js:274
+#: lib/prefs/configuration.js:309 lib/prefs/configuration.js:317
 msgid "Save"
 msgstr ""
 
-#: lib/prefs/configuration.js:277
+#: lib/prefs/configuration.js:312
 msgid "Rename"
 msgstr ""
 
-#: lib/prefs/configuration.js:279 lib/prefs/popup.js:108
+#: lib/prefs/configuration.js:315
+msgid "OpenAI project ID"
+msgstr ""
+
+#: lib/prefs/configuration.js:323
+msgid "Set project ID"
+msgstr ""
+
+#: lib/prefs/configuration.js:323
+msgid "Set project number"
+msgstr ""
+
+#: lib/prefs/configuration.js:326 lib/prefs/popup.js:108
 msgid "Move down"
 msgstr ""
 
-#: lib/prefs/configuration.js:279 lib/prefs/popup.js:107
+#: lib/prefs/configuration.js:326 lib/prefs/popup.js:107
 msgid "Move up"
 msgstr ""
 
-#: lib/prefs/configuration.js:290
+#: lib/prefs/configuration.js:337
 msgid "Connect demo account"
 msgstr ""
 
-#: lib/prefs/configuration.js:290
+#: lib/prefs/configuration.js:337
 msgid "Disconnect demo account"
 msgstr ""
 
-#: lib/prefs/configuration.js:291
+#: lib/prefs/configuration.js:338
 msgid "Pause"
 msgstr ""
 
-#: lib/prefs/configuration.js:291 lib/ui/popupExtras.js:106
+#: lib/prefs/configuration.js:338 lib/ui/popupExtras.js:106
 msgid "Resume"
 msgstr ""
 
-#: lib/prefs/configuration.js:298
+#: lib/prefs/configuration.js:344
+msgid "Continue setup"
+msgstr ""
+
+#: lib/prefs/configuration.js:344
+msgid "Google AI Studio setup"
+msgstr ""
+
+#: lib/prefs/configuration.js:347
 msgid "Credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:302
+#: lib/prefs/configuration.js:351
 msgid "Connect with browser"
 msgstr ""
 
-#: lib/prefs/configuration.js:302
+#: lib/prefs/configuration.js:351
 msgid "Set API key"
 msgstr ""
 
-#: lib/prefs/configuration.js:304
+#: lib/prefs/configuration.js:353
 msgid "Provider OAuth client"
 msgstr ""
 
-#: lib/prefs/configuration.js:305
+#: lib/prefs/configuration.js:354
 msgid "Configure OAuth client"
 msgstr ""
 
-#: lib/prefs/configuration.js:309
+#: lib/prefs/configuration.js:359
 msgid "Credential source"
 msgstr ""
 
-#: lib/prefs/configuration.js:310
+#: lib/prefs/configuration.js:360
 msgid "Use the credential from the provider’s tool?"
 msgstr ""
 
-#: lib/prefs/configuration.js:311
+#: lib/prefs/configuration.js:361
 msgid ""
 "Elfvision will use the tool’s existing sign-in. The tool still manages "
 "renewal."
 msgstr ""
 
-#: lib/prefs/configuration.js:311 lib/prefs/configuration.js:317
+#: lib/prefs/configuration.js:361 lib/prefs/configuration.js:367
 msgid "Use tool credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:317
+#: lib/prefs/configuration.js:367
 msgid "Use Elfvision credential"
 msgstr ""
 
-#: lib/prefs/configuration.js:320
+#: lib/prefs/configuration.js:370
 msgid "Remove account"
 msgstr ""
 
-#: lib/prefs/configuration.js:321
+#: lib/prefs/configuration.js:371
 msgid "Remove this simulated account from the Demo list."
 msgstr ""
 
-#: lib/prefs/configuration.js:322
+#: lib/prefs/configuration.js:372
 msgid ""
 "Remove this account and its Elfvision-managed credential from this profile."
 msgstr ""
 
-#: lib/prefs/configuration.js:323
+#: lib/prefs/configuration.js:373
 msgid "Remove this account?"
 msgstr ""
 
-#: lib/prefs/configuration.js:339
+#: lib/prefs/configuration.js:389
 msgid "Local service"
 msgstr ""
 
-#: lib/prefs/configuration.js:341
+#: lib/prefs/configuration.js:391
 msgid "Configuration service unavailable"
 msgstr ""
 
-#: lib/prefs/configuration.js:350
+#: lib/prefs/configuration.js:400
 msgid ""
 "Could not start the configuration service. Make sure Elfvision is installed."
 msgstr ""
 
-#: lib/prefs/configuration.js:358
+#: lib/prefs/configuration.js:408
 msgid ""
 "The configuration service could not start. Try running elfvision configure-"
 "service in a terminal."
 msgstr ""
 
-#: lib/prefs/configuration.js:372
+#: lib/prefs/configuration.js:422
 msgid "Configure"
 msgstr ""
 
-#: lib/prefs/configuration.js:372
+#: lib/prefs/configuration.js:422
 msgid ""
 "Start the local service to create a profile, edit accounts and configure "
 "alerts."
 msgstr ""
 
-#: lib/prefs/configuration.js:376
+#: lib/prefs/configuration.js:426
 msgid "Demo monitor running"
 msgstr ""
 
-#: lib/prefs/configuration.js:376
+#: lib/prefs/configuration.js:426
 msgid "Live monitor running"
 msgstr ""
 
-#: lib/prefs/configuration.js:376
+#: lib/prefs/configuration.js:426
 msgid "Monitor stopped"
 msgstr ""
 
-#: lib/prefs/configuration.js:381 lib/prefs/configuration.js:395
+#: lib/prefs/configuration.js:431 lib/prefs/configuration.js:453
 msgid "Monitor"
 msgstr ""
 
-#: lib/prefs/configuration.js:381 lib/prefs/configuration.js:395
+#: lib/prefs/configuration.js:431 lib/prefs/configuration.js:453
 msgid "Stop monitor"
 msgstr ""
 
-#: lib/prefs/configuration.js:383 lib/prefs/configuration.js:401
+#: lib/prefs/configuration.js:433 lib/prefs/configuration.js:459
 msgid "Start"
 msgstr ""
 
-#: lib/prefs/configuration.js:383 lib/prefs/configuration.js:400
+#: lib/prefs/configuration.js:433 lib/prefs/configuration.js:458
 msgid "Start Demo monitor"
 msgstr ""
 
-#: lib/prefs/configuration.js:384
+#: lib/prefs/configuration.js:434
 msgid "New profile"
 msgstr ""
 
-#: lib/prefs/configuration.js:385
+#: lib/prefs/configuration.js:435
 msgid "Create profile"
 msgstr ""
 
-#: lib/prefs/configuration.js:386
+#: lib/prefs/configuration.js:436
 msgid "Import the legacy GNOME profile"
 msgstr ""
 
-#: lib/prefs/configuration.js:387
+#: lib/prefs/configuration.js:437
 msgid "Migrate the legacy profile?"
 msgstr ""
 
-#: lib/prefs/configuration.js:388
+#: lib/prefs/configuration.js:438
 msgid ""
 "Confirm that the legacy extension is disabled in all sessions before "
 "importing its settings."
 msgstr ""
 
-#: lib/prefs/configuration.js:388 lib/prefs/configuration.js:390
+#: lib/prefs/configuration.js:438 lib/prefs/configuration.js:440
 msgid "Migrate"
 msgstr ""
 
-#: lib/prefs/configuration.js:393
+#: lib/prefs/configuration.js:443
 msgid "Profile ready"
 msgstr ""
 
+#: lib/prefs/configuration.js:445
 msgid "Start Live monitoring at login"
 msgstr ""
 
-#: lib/prefs/configuration.js:397
+#: lib/prefs/configuration.js:455
 msgid "Switch to Demo"
 msgstr ""
 
-#: lib/prefs/configuration.js:397
+#: lib/prefs/configuration.js:455
 msgid "Switch to Live"
 msgstr ""
 
-#: lib/prefs/configuration.js:400
+#: lib/prefs/configuration.js:458
 msgid "Start Live monitor"
 msgstr ""
 
-#: lib/prefs/configuration.js:405
+#: lib/prefs/configuration.js:463
 msgid "Accounts to manage"
 msgstr ""
 
-#: lib/prefs/configuration.js:419
+#: lib/prefs/configuration.js:477
 msgid "Demo scenario"
 msgstr ""
 
-#: lib/prefs/configuration.js:427
+#: lib/prefs/configuration.js:485
 msgid "New account"
 msgstr ""
 
-#: lib/prefs/configuration.js:428
+#: lib/prefs/configuration.js:486
 msgid "Add"
 msgstr ""
 
-#: lib/prefs/configuration.js:428
+#: lib/prefs/configuration.js:486
 msgid "Add an account"
 msgstr ""
 
-#: lib/prefs/configuration.js:428
+#: lib/prefs/configuration.js:486
 msgid "Choose a provider."
 msgstr ""
 
-#: lib/prefs/configuration.js:431
+#: lib/prefs/configuration.js:501
 msgid "Add account"
 msgstr ""
 
-#: lib/prefs/configuration.js:434
+#: lib/prefs/configuration.js:504
 msgid "No accounts"
 msgstr ""
 
-#: lib/prefs/configuration.js:440 lib/prefs/configuration.js:459
+#: lib/prefs/configuration.js:510 lib/prefs/configuration.js:529
 msgid "Remove all accounts"
 msgstr ""
 
-#: lib/prefs/configuration.js:441
+#: lib/prefs/configuration.js:511
 msgid "Remove all Demo accounts?"
 msgstr ""
 
-#: lib/prefs/configuration.js:442 lib/prefs/configuration.js:444
-#: lib/prefs/configuration.js:461 lib/prefs/configuration.js:463
+#: lib/prefs/configuration.js:512 lib/prefs/configuration.js:514
+#: lib/prefs/configuration.js:531 lib/prefs/configuration.js:533
 msgid "Remove all"
 msgstr ""
 
-#: lib/prefs/configuration.js:442
+#: lib/prefs/configuration.js:512
 msgid "This removes the simulated accounts from the Demo list."
 msgstr ""
 
-#: lib/prefs/configuration.js:447
+#: lib/prefs/configuration.js:517
 msgid "Vaults"
 msgstr ""
 
-#: lib/prefs/configuration.js:448
+#: lib/prefs/configuration.js:518
 msgid "Available vaults"
 msgstr ""
 
-#: lib/prefs/configuration.js:453
+#: lib/prefs/configuration.js:523
 msgid "List vaults"
 msgstr ""
 
-#: lib/prefs/configuration.js:454
+#: lib/prefs/configuration.js:524
 msgid "Recover accounts"
 msgstr ""
 
-#: lib/prefs/configuration.js:455
+#: lib/prefs/configuration.js:525
 msgid "Recover accounts from the vault?"
 msgstr ""
 
-#: lib/prefs/configuration.js:456
+#: lib/prefs/configuration.js:526
 msgid ""
 "Elfvision looks for its saved credentials and restores the corresponding "
 "accounts to this profile."
 msgstr ""
 
-#: lib/prefs/configuration.js:456 lib/prefs/configuration.js:458
+#: lib/prefs/configuration.js:526 lib/prefs/configuration.js:528
 msgid "Recover"
 msgstr ""
 
-#: lib/prefs/configuration.js:460
+#: lib/prefs/configuration.js:530
 msgid "Remove all Live accounts?"
 msgstr ""
 
-#: lib/prefs/configuration.js:461
+#: lib/prefs/configuration.js:531
 msgid ""
 "This removes the Live accounts and their Elfvision-managed credentials from "
 "this profile."
 msgstr ""
 
-#: lib/prefs/configuration.js:472
+#: lib/prefs/configuration.js:542
 msgid "Shared alert rules"
 msgstr ""
 
-#: lib/prefs/configuration.js:535
+#: lib/prefs/configuration.js:605
 msgid "Use Configure in Account setup to change this setting."
 msgstr ""
 
@@ -3325,7 +3583,7 @@ msgstr ""
 msgid "Expand %s"
 msgstr ""
 
-#: lib/ui/providerCard.js:243
+#: lib/ui/providerCard.js:250
 msgid "Try again"
 msgstr ""
 

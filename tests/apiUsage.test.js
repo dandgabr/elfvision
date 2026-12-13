@@ -64,8 +64,14 @@ test('API usage: Anthropic uses administrative headers and fractional cents', as
 });
 
 test('API usage: an Anthropic report awaiting data cannot display zero spend', async () => {
-    const unavailable = setup('anthropic-api', [reply({data: [], has_more: false, next_page: null, data_refreshed_at: null})]);
-    assertEqual((await failure(unavailable.provider.fetch())).code, 'network');
+    const unavailable = setup('anthropic-api', [
+        reply({data: [], has_more: false, next_page: null, data_refreshed_at: null}),
+        reply({data: [{group: {type: 'model_group', display_name: 'Claude Sonnet'},
+            limits: [{type: 'requests_per_minute', value: 100}]}], has_more: false}),
+        reply({}, 403),
+    ]);
+    assertEqual(await unavailable.provider.fetch(), {metrics: [], quotaAvailability: 'awaiting_data',
+        configuredLimits: [{name: 'Claude Sonnet', unit: 'rpm', value: 100}]});
     const empty = setup('anthropic-api', [reply({data: [], has_more: false, next_page: null, data_refreshed_at: '2026-10-08T09:00:00Z'})]);
     assertEqual((await empty.provider.fetch()).metrics[0].amount, 0);
 });
@@ -162,4 +168,94 @@ test('OAuth usage: harness-owned credentials are not invalidated or retried afte
     let failure;
     try { await provider.fetch({isCancelled: () => false}); } catch (error) { failure = error; }
     assertEqual([failure?.code, failure?.reason, requests, reads, invalidations], ['auth_required', 'expired', 1, 1, 0]);
+});
+
+test('API usage: empty effective month waits without sending a request', async () => {
+    for (const [id, time] of [['openai-api', '2026-12-01T00:00:00.500Z'], ['anthropic-api', '2026-12-01T00:59:59Z']]) {
+        const t = setup(id, [], {now: () => Date.parse(time)});
+        const result = await t.provider.fetch();
+        assertEqual(result.metrics, []);
+        assertEqual(result.quotaAvailability, 'awaiting_data');
+        assertTrue(t.sent.every(request => !request.url.includes('/analytics/cost')));
+        assertEqual(t.sent.length, id === 'anthropic-api' ? 2 : 0);
+    }
+});
+
+test('API usage: Anthropic keeps report freshness and publishes configured limits separately', async () => {
+    const {normalizeSnapshot} = await import('../lib/core/contract.js');
+    const t = setup('anthropic-api', [
+        reply({...anthropic('123.4'), data_refreshed_at: '2026-10-08T08:00:00Z'}),
+        reply({data: [{group: {id: 'rlg_example', type: 'model_group', display_name: 'Claude Sonnet'},
+            limits: [{type: 'requests_per_minute', value: 100}, {type: 'tokens_per_day', value: 600000},
+                {type: 'fast_itpmca', value: 1000}, {type: 'fast_otpm', value: 200}]}], has_more: false, next_page: null}),
+        reply({data: [{scope: {type: 'usage_tier'}, is_enabled: true, period: 'monthly', currency: 'USD', amount: '25000'}],
+            has_more: false, next_page: null}),
+    ]);
+    const result = await t.provider.fetch();
+    assertEqual(result.dataRefreshedAt, Date.parse('2026-10-08T08:00:00Z'));
+    assertEqual(result.metrics[0].amount, 1.234);
+    const {snapshot} = normalizeSnapshot({id: 'anthropic-api', ...result});
+    assertEqual(snapshot.configuredLimits.map(({name, unit, value}) => [name, unit, value]),
+        [['Usage tier', 'usd_month', 250], ['Claude Sonnet', 'rpm', 100], ['Claude Sonnet', 'tpd', 600000],
+            ['Claude Sonnet', 'fast_uncached_itpm', 1000], ['Claude Sonnet', 'fast_otpm', 200]]);
+});
+
+test('API usage: Anthropic keeps the monthly cap when the snapshot truncates model rates', async () => {
+    const {normalizeSnapshot} = await import('../lib/core/contract.js');
+    const data = Array.from({length: 128}, (_, index) => ({
+        group: {type: 'model_group', display_name: 'Claude group ' + index},
+        limits: [{type: 'requests_per_minute', value: 100}],
+    }));
+    const t = setup('anthropic-api', [
+        reply(anthropic('0')),
+        reply({data, has_more: false}),
+        reply({data: [{scope: {type: 'usage_tier'}, is_enabled: true, period: 'monthly', currency: 'USD', amount: '25000'}],
+            has_more: false}),
+    ]);
+    const {snapshot} = normalizeSnapshot({id: 'anthropic-api', ...await t.provider.fetch()});
+    assertTrue(snapshot.limitsTruncated);
+    assertEqual(snapshot.configuredLimits.find(row => row.unit === 'usd_month')?.value, 250);
+});
+
+test('API usage: OpenAI project limits paginate and partial failures preserve costs', async () => {
+    const first = reply({data: [{id: 'rl_1', model: 'model-a', max_requests_per_1_minute: 50, max_tokens_per_1_minute: 900}],
+        has_more: true, last_id: 'rl_1'});
+    const t = setup('openai-api', [reply(cost(4)), reply(null, 404), first,
+        reply({data: [{id: 'rl_2', model: 'model-b', max_requests_per_1_day: 100}], has_more: false})],
+    {projectId: 'proj_test'});
+    const result = await t.provider.fetch();
+    assertEqual(result.metrics[0].amount, 4);
+    assertEqual(result.configuredLimits.map(({name, unit, value}) => [name, unit, value]),
+        [['model-a', 'rpm', 50], ['model-a', 'tpm', 900], ['model-b', 'rpd', 100]]);
+    assertTrue(t.sent[3].url.includes('/projects/proj_test/rate_limits?after=rl_1'));
+    const partial = setup('openai-api', [reply(cost(4)), reply(null, 404), first, reply({}, 403)],
+        {projectId: 'proj_test'});
+    const rejected = await partial.provider.fetch();
+    assertEqual(rejected.metrics[0].amount, 4);
+    assertEqual(rejected.limitsStatus, 'permission');
+    assertTrue(!rejected.configuredLimits);
+});
+
+test('API usage: optional limits yield their request budget to successfully fetched costs', async () => {
+    const t = setup('anthropic-api', [reply(anthropic('500'))]);
+    const result = await t.provider.fetch({isCancelled: () => false, remainingMs: () => 400});
+    assertEqual(result.metrics[0].amount, 5);
+    assertEqual(result.limitsStatus, 'unavailable');
+    assertEqual(t.sent.length, 1);
+});
+
+test('API usage: rate-limit retry hints pause optional calls without suppressing costs', async () => {
+    let timestamp = NOW;
+    const t = setup('openai-api', [
+        reply(cost(3)), reply(null, 404), reply({}, 429, '600'),
+        reply(cost(4)), reply(null, 404),
+        reply(cost(5)), reply(null, 404),
+        reply({data: [{model: 'model-a', max_requests_per_1_minute: 5}], has_more: false}),
+    ], {projectId: 'proj_test', now: () => timestamp});
+    assertEqual((await t.provider.fetch()).limitsStatus, 'rate_limited');
+    timestamp += 300_000;
+    const held = await t.provider.fetch();
+    assertEqual([held.metrics[0].amount, held.limitsStatus, t.sent.length], [4, 'rate_limited', 5]);
+    timestamp += 300_000;
+    assertEqual((await t.provider.fetch()).configuredLimits.map(row => row.value), [5]);
 });

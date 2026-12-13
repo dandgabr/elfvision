@@ -39,6 +39,26 @@
             "enum": ["locked", "credential_missing", "credential_unbound", "unreadable", "unavailable", "ambiguous", "transfer_pending"]
           },
           "fetchedAt": { "$ref": "#/$defs/timestamp" },
+          "dataRefreshedAt": { "$ref": "#/$defs/timestamp" },
+          "quotaAvailability": { "enum": ["unsupported", "available", "awaiting_data"] },
+          "limitsStatus": { "enum": ["permission", "rate_limited", "unavailable", "project_required", "no_matching_data"] },
+          "limitsTruncated": { "const": true },
+          "configuredLimits": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "required": ["name", "unit", "value"],
+              "properties": {
+                "name": { "type": "string", "maxLength": 64 },
+                "model": { "type": "string", "maxLength": 64 },
+                "tier": { "enum": ["free tier", "paid tier 1", "paid tier 2", "paid tier 3"] },
+                "location": { "type": "string", "maxLength": 64 },
+                "unit": { "enum": ["rpm", "rpd", "tpm", "tpd", "itpm", "uncached_itpm", "otpm", "fast_uncached_itpm", "fast_otpm", "usd_month"] },
+                "value": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
           "freshness": { "type": "string", "minLength": 1 },
           "metrics": {
             "type": "array",

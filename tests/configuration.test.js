@@ -337,3 +337,49 @@ test('configuration reconnects a safely confirmed missing bound key without repl
     assertEqual(result.revision, 4);
     assertEqual((await profile.load()).bindings[connector], newBinding);
 });
+
+test('configuration saves and clears only the selected OpenAI connector project', async () => {
+    const {applyConfiguration} = await import('../lib/services/configuration.js');
+    const profile = openPortableProfile(tmpDir());
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'openai-api'}, context);
+    const connector = added.connectors[0].id;
+    const duplicate = await applyConfiguration(profile, {revision: 2, action: 'add', provider: 'openai-api'}, context);
+    const edit = (revision, value) => applyConfiguration(profile, {revision, action: 'project', connector, value}, context);
+    assertEqual(await edit(duplicate.revision, 'proj_../wrong').catch(error => error.code), 'invalid_input');
+    const saved = await edit(duplicate.revision, 'proj_example');
+    assertEqual(saved.connectors.map(row => row.projectId ?? ''), ['proj_example', '']);
+    assertEqual((await edit(saved.revision, '')).connectors.map(row => row.projectId ?? ''), ['', '']);
+});
+
+test('configuration creates a Google AI Studio connector and validates its project number', async () => {
+    const {applyConfiguration} = await import('../lib/services/configuration.js');
+    const profile = openPortableProfile(tmpDir());
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const added = await applyConfiguration(profile, {revision: 1, action: 'add', provider: 'gemini-api'}, context);
+    const connector = added.connectors[0].id;
+    const edit = value => applyConfiguration(profile, {revision: 2, action: 'project', connector, value}, context);
+    assertEqual(await edit('my-project').catch(error => error.code), 'invalid_input');
+    assertEqual((await edit('123456789012')).connectors[0].projectId, '123456789012');
+});
+
+test('Google AI Studio setup resumes by project and reuses a saved Desktop app client', async () => {
+    const {applyConfiguration, readConfiguration} = await import('../lib/services/configuration.js');
+    const {writeOAuthClient} = await import('../lib/services/guiOAuth.js');
+    const {readLocalConfigAsync} = await import('../lib/services/localConfig.js');
+    const profile = openPortableProfile(tmpDir());
+    const localPath = tmpDir() + '/providers.local.json';
+    const read = () => readConfiguration(profile, null, {readOAuth: () => readLocalConfigAsync(localPath)});
+    await applyConfiguration(profile, {revision: 0, action: 'create'}, context);
+    const add = (revision, value) => applyConfiguration(profile, {revision, action: 'add', provider: 'gemini-api', value}, context);
+    const first = await add(1, '123456789012');
+    const second = await add(first.revision, '123456789012');
+    assertEqual(second.connectors.map(row => row.id), first.connectors.map(row => row.id));
+    assertEqual((await read()).connectors[0].geminiSetup, 'client');
+    await writeOAuthClient('gemini-api', JSON.stringify({installed: {client_id: 'synthetic-client',
+        client_secret: 'synthetic-secret', token_uri: 'https://example.invalid/token'}}), {localPath});
+    const configured = await read();
+    assertEqual(configured.connectors[0].geminiSetup, 'login');
+    assertTrue(!JSON.stringify(configured).includes('synthetic-secret'));
+    assertTrue(!JSON.stringify(configured).includes('synthetic-client'));
+});

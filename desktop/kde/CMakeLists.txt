@@ -26,18 +26,21 @@ target_link_libraries(elfvision-panel-client PUBLIC Qt6::Core Qt6::DBus Qt6::Gui
 
 plasma_add_applet(io.github.dandgabr.elfvision
     CPP_SOURCES applet.cpp notifications.cpp notificationhistory.cpp themeCatalog.cpp
-    QML_SOURCES main.qml QuotaCard.qml presentation.mjs config.qml ConfigGeneral.qml ConfigAccounts.qml ConfigAlerts.qml
+    QML_SOURCES main.qml QuotaCard.qml GeminiQuotaDetails.qml presentation.mjs config.qml ConfigGeneral.qml ConfigAccounts.qml ApiSetupHelp.qml ConfigAlerts.qml
         ConfigIndicator.qml ConfigPopup.qml ConfigAppearance.qml ConfigAbout.qml ConfigPresentation.qml
         PopupSurface.qml ThemePicker.qml themePresentation.mjs decorationPainting.mjs
     RESOURCES main.xml)
 target_link_libraries(io.github.dandgabr.elfvision PRIVATE elfvision-panel-client Qt6::Quick
     KF6::CoreAddons KF6::ConfigCore KF6::I18n KF6::Notifications KF6::WindowSystem Plasma::Plasma)
 set(elfvision_provider_icons)
-foreach(provider IN ITEMS antigravity anthropic-api claude codex command-code openai-api)
+foreach(provider IN ITEMS antigravity anthropic-api claude codex command-code gemini-api openai-api)
     list(APPEND elfvision_provider_icons "${CMAKE_CURRENT_SOURCE_DIR}/../../icons/${provider}-symbolic.svg")
 endforeach()
 ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES ${elfvision_provider_icons} PATH icons)
 ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../../icons/theme-effects/leaves.svg")
+# QML imports standard JavaScript modules from .mjs resources.
+configure_file(../../lib/core/apiSetupHelp.js apiSetupHelp.mjs COPYONLY)
+ecm_target_qml_sources(io.github.dandgabr.elfvision SOURCES "${CMAKE_CURRENT_BINARY_DIR}/apiSetupHelp.mjs")
 
 include(CTest)
 if(BUILD_TESTING)

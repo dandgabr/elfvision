@@ -127,3 +127,26 @@ test('Plasma popup manual disclosure survives data refresh until connector atten
     assertEqual(cardExpanded(false, true, 'network:ok', null), false);
     assertEqual(cardExpanded(false, false, 'ok:ok', {state: 'ok:ok', expanded: true}), true);
 });
+
+test('Plasma Gemini quotas group model rows by tier and location without misreporting missing or conflicting limits', async () => {
+    const {geminiLimitGroups} = await import('../desktop/kde/presentation.mjs');
+    const groups = geminiLimitGroups([
+        {name: 'gemini-b · free tier', unit: 'rpm', value: 10},
+        {name: 'gemini-a · free tier', unit: 'rpm', value: 0},
+        {name: 'gemini-a · free tier', unit: 'rpm', value: 0},
+        {name: 'gemini-a · free tier', unit: 'rpm', value: 5},
+        {name: 'gemini-a · free tier', unit: 'itpm', value: 4000},
+        {name: 'Truncated legacy label', unit: 'rpd', value: 67, model: 'gemini-a', tier: 'paid tier 1', location: 'us'},
+        {name: 'gemini-a · paid tier 1 · eu', unit: 'rpd', value: 70},
+        {name: 'free tier · us', unit: 'rpd', value: 3},
+    ]);
+    assertEqual(groups.map(group => [group.tier, group.location]), [
+        ['free tier', ''], ['free tier', 'us'], ['paid tier 1', 'eu'], ['paid tier 1', 'us'],
+    ]);
+    assertEqual(groups[0].rows.map(row => [row.model, row.rpm, row.itpm, row.rpd]), [
+        ['gemini-a', [0, 5], [4000], []], ['gemini-b', [10], [], []],
+    ]);
+    assertEqual(groups[1].rows[0].model, '');
+    assertEqual(groups[3].rows[0].rpd, [67]);
+    assertEqual(groups[3].rows[0].model, 'gemini-a');
+});

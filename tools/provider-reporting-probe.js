@@ -73,6 +73,10 @@
             check(card._body.visible, `${id}: expanded report body is visible`);
             check(walk(card._body).filter(a => a instanceof MeterBar).length === (capped ? 1 : 0), `${id}: expanded meter matches cap availability`);
             check(!walk(card).some(a => a instanceof St.Label && /NaN|undefined/.test(a.text)), `${id}: expanded amounts are valid`);
+            const labels = walk(card._body).filter(a => a instanceof St.Label).map(a => a.text);
+            check(labels.some(text => text.includes(capped ? 'Example model' : 'Example model group')), `${id}: configured limits reach the card`);
+            if (!capped)
+                check(labels.some(text => text.includes('Provider data as of')), `${id}: report freshness reaches the card`);
             const expanded = Gio.File.new_for_path(`${directory}/${id}-expanded.png`).replace(null, false, Gio.FileCreateFlags.NONE, null);
             try { await new Shell.Screenshot().screenshot(false, expanded); } finally { expanded.close(null); }
             result.cases.push(id);
