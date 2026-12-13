@@ -53,7 +53,7 @@ assert len({row["id"] for row in fresh["connectors"]}) == len(fresh["connectors"
 for row in fresh["connectors"]:
     assert row["state"] == "ok" and row["metrics"]
     assert row["fetchedAt"].endswith("Z")
-    assert set(row) == set(connectors_schema["items"]["required"])
+    assert set(connectors_schema["items"]["required"]) <= set(row) <= set(connectors_schema["items"]["properties"])
     assert len(row["metrics"]) <= connectors_schema["items"]["properties"]["metrics"]["maxItems"]
 PY
         printf '%s\n' 'PASS offline Demo collection and cache'

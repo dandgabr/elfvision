@@ -135,3 +135,55 @@ test('billing permission survives the public snapshot for both panels', async ()
     equal(accountRows({}, false, snapshot.connectors, true)[0].reason, row.reason);
     equal(model.snapshots()[0].reason, row.reason);
 });
+
+test('quota metadata survives the cache and both panels while project changes hide old rate limits', async () => {
+    const {publicSnapshot} = await import('../lib/services/demoRuntime.js');
+    const {parseCache, serializeCache} = await import('../lib/core/cache.js');
+    const {accountRows} = await import('../desktop/kde/presentation.mjs');
+    const now = Date.now();
+    const limits = [{name: 'Example', unit: 'rpm', value: 10}];
+    const source = {kind: 'fresh', fetchedAt: now};
+    const dataRefreshedAt = now - 3_600_000;
+    const rows = [
+        {id: 'anthropic-api', source, metrics: [], dataRefreshedAt, configuredLimits: limits},
+        {id: 'openai-api', source, metrics: [], limitsProjectId: 'proj_old', configuredLimits: limits},
+    ];
+    const cached = parseCache(serializeCache(rows, now)).snapshots;
+    const providers = [
+        {id: 'anthropic-api', providerId: 'anthropic-api', intervalMs: 300000},
+        {id: 'openai-api', providerId: 'openai-api', intervalMs: 300000, projectId: 'proj_new'},
+    ];
+    const snapshot = publicSnapshot(cached, providers, 'live', 'default');
+    const model = createPanelModel({refresh: async () => {}});
+    model.observe(snapshot);
+    const [gnome, oldProject] = model.snapshots();
+    const [plasma] = accountRows({}, false, snapshot.connectors, true);
+    equal(gnome.dataRefreshedAt, dataRefreshedAt);
+    equal(Date.parse(plasma.dataRefreshedAt), dataRefreshedAt);
+    equal(gnome.configuredLimits, limits);
+    equal(plasma.configuredLimits, limits);
+    assert(!oldProject.configuredLimits);
+    providers[1].projectId = 'proj_old';
+    equal(publicSnapshot(cached, providers, 'live', 'default').connectors[1].configuredLimits, limits);
+});
+
+test('optional rate tables cannot crowd out spend on a full panel snapshot', async () => {
+    const {publicSnapshot} = await import('../lib/services/demoRuntime.js');
+    const {parseCache, serializeCache} = await import('../lib/core/cache.js');
+    const now = Date.now();
+    const configuredLimits = Array.from({length: 128}, (_, index) => ({
+        name: 'x'.repeat(60) + index, unit: 'rpm', value: 1_000_000,
+    }));
+    const rows = Array.from({length: 32}, (_, index) => ({
+        id: 'openai-api-' + index, state: 'ok', source: {kind: 'fresh', fetchedAt: now},
+        metrics: [{kind: 'spend', amount: 10, limit: 20, currency: 'USD', window: 'month'}],
+        limitsProjectId: 'proj_test', configuredLimits,
+    }));
+    const providers = rows.map(({id}) => ({id, providerId: 'openai-api', projectId: 'proj_test', intervalMs: 300000}));
+    const {connectors} = publicSnapshot(rows, providers, 'live', 'default');
+    equal(connectors.length, 32);
+    assert(connectors.every(row => row.metrics[0].amount === '10' && row.limitsTruncated && row.configuredLimits.length < 128));
+    const {snapshots} = parseCache(serializeCache(rows, now));
+    equal(snapshots.length, 32);
+    assert(snapshots.every(row => row.metrics[0].amount === 10 && row.limitsTruncated && row.configuredLimits.length < 128));
+});

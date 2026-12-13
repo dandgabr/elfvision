@@ -56,7 +56,9 @@ Elfvision extension in every session, import its profile with
 `./elfvision bind CONNECTOR`. For a new profile, use `./elfvision add PROVIDER`
 and authorize the returned connector using `key` or `connect`. API keys entered
 at the terminal are hidden. Use `key CONNECTOR --stdin` for explicit automation.
-The TUI lists connectors and provides account actions under **Accounts**.
+The TUI lists connectors and provides account actions under **Accounts**. For
+Google AI Studio, add the connector in the Plasma or GNOME Accounts page to
+enter the Cloud project number and complete OAuth setup.
 
 For Antigravity OAuth configuration, run
 `python3 -I tools/import-client-ids.py antigravity` from the checkout or
@@ -124,11 +126,13 @@ Missing limits never become a made-up percentage or balance.
 | **Codex** | OAuth 2 with PKCE | Subscription rate-limit windows, reset times and plan |
 | **Claude** | OAuth 2 with PKCE | Subscription five-hour and seven-day usage |
 | **Antigravity** | Google OAuth 2 with PKCE | Gemini and shared Claude/GPT subscription pools |
-| **OpenAI API** | Organization Admin API key | Current UTC-month organization costs and the amount left within a configured monthly spending limit, when available |
-| **Anthropic API** | Claude Console Admin API key or Claude Enterprise Analytics API key | Current UTC-month organization costs through the Usage and Cost Analytics API |
+| **OpenAI API** | Organization Admin API key | Current UTC-month organization costs, an active monthly spending limit and configured model limits for an optional project |
+| **Anthropic API** | Claude Console Admin API key or Claude Enterprise Analytics API key | Current UTC-month organization costs and reporting freshness. Configured rate limits and the usage-tier spend cap depend on account access. |
+| **Google AI Studio** | Google OAuth 2 with PKCE and a Cloud project number | Configured Gemini quotas and recent minute usage where Google Cloud publishes comparable data |
 
 The provider selector identifies API keys and OAuth 2 with icons and text.
-Gemini and Z.ai are deferred to future versions.
+Adding Google AI Studio starts guided setup and reuses a saved connector for
+the same project. Z.ai is deferred.
 OpenAI and Anthropic require organization-level reporting credentials.
 See [provider endpoints and limitations](docs/providers.md) for exact APIs and
 primary sources. Synthetic tests cover all supported reporting contracts; no

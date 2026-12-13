@@ -680,6 +680,61 @@ private Q_SLOTS:
         QTRY_VERIFY(configuration(page).value(u"connectors"_s).toList().size() == 1);
         QCOMPARE(demoAccounts(page).size(), original.size() + 1);
         QCOMPARE(configuration(page).value(u"appearance"_s).toMap().value(u"colorScheme"_s).toString(), u"dark"_s);
+
+        // Provider links appear before a new account or credential operation is created.
+        QQuickItem *apiProvider = nullptr;
+        QTRY_VERIFY((apiProvider = namedItem(page, u"Provider"_s)));
+        const auto providers = configuration(page).value(u"providers"_s).toList();
+        const auto selectProvider = [&](const QString &id) {
+            const auto match = std::find_if(providers.cbegin(), providers.cend(), [&](const auto &entry) {
+                return entry.toMap().value(u"id"_s) == id;
+            });
+            QVERIFY(match != providers.cend());
+            QVERIFY(apiProvider->setProperty("currentIndex", int(match - providers.cbegin())));
+            QCOMPARE(apiProvider->property("currentValue").toString(), id);
+        };
+        selectProvider(u"anthropic-api"_s);
+        press(textItem(page, u"Add account"_s));
+        QTRY_VERIFY(textItem(overlayRoot, u"Open Claude organization settings"_s));
+        QVERIFY(textItem(overlayRoot, u"Open Claude Console Admin keys"_s));
+        QVERIFY(!objectItem(page, u"elfvisionCredentialInput"_s));
+        captureSettings(view, u"anthropic-api-guide"_s, true);
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTRY_VERIFY(!textItem(overlayRoot, u"Open Claude Console Admin keys"_s));
+        QCOMPARE(configuration(page).value(u"connectors"_s).toList().size(), 1);
+
+        selectProvider(u"gemini-api"_s);
+        press(textItem(page, u"Add account"_s));
+        QTRY_VERIFY(textItem(overlayRoot, u"Open Google Cloud project settings"_s));
+        QVERIFY(!textItem(overlayRoot, u"Open Claude Console Admin keys"_s));
+        QQuickItem *projectField = nullptr;
+        QTRY_VERIFY((projectField = objectItem(overlayRoot, u"elfvisionAccountValue"_s)));
+        QVERIFY(projectField->setProperty("text", u"my-project-id"_s));
+        press(projectField, Qt::Key_Return);
+        QVERIFY(textItem(overlayRoot, u"Open Google Cloud project settings"_s));
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTRY_VERIFY(!textItem(overlayRoot, u"Open Google Cloud project settings"_s));
+        QCOMPARE(configuration(page).value(u"connectors"_s).toList().size(), 1);
+
+        selectProvider(u"openai-api"_s);
+        press(textItem(page, u"Add account"_s));
+        QTRY_VERIFY(textItem(overlayRoot, u"Open OpenAI Admin keys"_s));
+        QCOMPARE(configuration(page).value(u"connectors"_s).toList().size(), 1);
+        click(textItem(overlayRoot, u"Continue"_s));
+        QTRY_VERIFY(objectItem(page, u"elfvisionCredentialInput"_s));
+        press(textItem(page, u"Cancel operation"_s));
+        QTRY_COMPARE(configuration(page).value(u"connectors"_s).toList().size(), 2);
+
+        selectProvider(u"gemini-api"_s);
+        press(textItem(page, u"Add account"_s));
+        QTRY_VERIFY((projectField = objectItem(overlayRoot, u"elfvisionAccountValue"_s)));
+        QVERIFY(projectField->setProperty("text", u"123456789012"_s));
+        press(projectField, Qt::Key_Return);
+        QTRY_VERIFY(textItem(overlayRoot, u"Open Google OAuth clients"_s));
+        QVERIFY(textItem(overlayRoot, u"Open Google OAuth audience"_s));
+        QVERIFY(!objectItem(page, u"elfvisionOAuthClientId"_s));
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QTRY_VERIFY(textItem(page, u"Continue setup"_s));
     }
 };
 

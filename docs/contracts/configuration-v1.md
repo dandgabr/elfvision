@@ -59,7 +59,7 @@ before retrying an edit whose outcome is uncertain.
 | `revision` | Nonnegative JSON safe integer scoped to this service owner. Initially zero for an idle service with no profile. |
 | `mode` | `"live"`, `"demo"`, or null when collection is stopped. |
 | `autoStartLive` | Boolean preference for the next graphical login. Older profiles default to true. Without a profile the service reports false. Older brokers omit this field. |
-| `connectors` | Ordered Live connectors. Each has `id`, `providerId` and `label` strings, a `paused` boolean, `credentialMode` (`extension` or `harness`), and `credentialState` (`credential_unbound`, `bound`, `borrowed`, or `transfer_pending`). |
+| `connectors` | Ordered Live connectors with `id`, `providerId`, `label`, `paused`, `credentialMode` and `credentialState`. OpenAI API and Google AI Studio can have a `projectId`. Google AI Studio uses the numeric project number and reports `geminiSetup` as `project`, `client`, `login` or `ready`. |
 | `providers` | Available providers with string `id` and `name`, `auth` (`api-key` or `oauth-pkce`), and boolean `terms` indicating whether the provider has terms that require consent. |
 | `alertRules`, `terminalAlerts` | Alert rules and the boolean that controls publication of monitor alerts to terminal and desktop clients. See the `alerts` action for field types. |
 | `appearance` | Portable color scheme and clock format. See the `appearance` action for choices. Desktop-specific settings such as panel geometry and custom GNOME themes use native persistence. |
@@ -97,6 +97,7 @@ connector edits. `monitor` has its own mode rules.
 | `add` | `provider` from `providers[].id`. Optional `label` defaults to the provider name. The service assigns the connector ID. |
 | `rename` | Existing `connector` ID and new `label`. |
 | `reorder` | `order`, or `value.order`, is an array of distinct IDs from the selected connector list. A subset is valid. Omitted connectors follow in their existing registry order. |
+| `project` | For a Live `connector`, set `value` to the `proj_…` ID for OpenAI API or the numeric Cloud project number for Google AI Studio. An empty string clears the project. Google AI Studio also accepts the project number as `value` on `add` and reuses any connector already associated with it. |
 | `pause`, `resume` | Existing `connector` ID. For Live this sets or clears `paused`. For Demo this removes or adds the ID in `demo.connected`. |
 | `alerts` | `value` may include boolean `terminalAlerts` and an `alertRules` object. Fields and ranges are defined below. |
 | `appearance` | `value.colorScheme` is `system`, `light`, or `dark`. `value.clockFormat` is `system`, `12h`, or `24h`. |

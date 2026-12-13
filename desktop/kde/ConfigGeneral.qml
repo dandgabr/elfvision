@@ -3,6 +3,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
+import "apiSetupHelp.mjs" as ApiHelp
 
 ConfigPresentation {
     id: page
@@ -22,8 +23,13 @@ ConfigPresentation {
     property var confirmedRequest
     property bool confirmedOperation
     property string confirmationText
-    property string keyHint
+    property var apiGuide
+    property var pendingApiAccount
     property var renameRequest
+    property bool editingGoogleProject
+    property bool resumeGoogleAfterProject
+    property string pendingGoogleProject
+    property string googleLoginAfterClient
     property var vaultRequest
     property string observedMode
     property string seenVaultOperation
@@ -43,9 +49,95 @@ ConfigPresentation {
     }
 
     function rename(connector, mode) {
+        editingGoogleProject = false
         renameRequest = capture({action: "rename", connector: connector.id, mode})
         labelInput.text = connector.label
         renameDialog.open()
+    }
+
+    function editProject(connector, resumeSetup = false) {
+        editingGoogleProject = connector.providerId === "gemini-api"
+        resumeGoogleAfterProject = resumeSetup
+        renameRequest = capture({action: "project", connector: connector.id, mode: "live"})
+        labelInput.text = connector.projectId ?? ""
+        renameDialog.open()
+    }
+
+    function addGoogleAccount() {
+        editingGoogleProject = true
+        renameRequest = capture({action: "add", provider: "gemini-api", mode: "live"})
+        labelInput.text = ""
+        renameDialog.open()
+    }
+
+    function showApiGuide(provider, stage, request, resumeSetup = false) {
+        apiGuide = {provider, stage, request: capture(request), resumeSetup}
+        apiGuideDialog.open()
+    }
+
+    function finishApiGuide() {
+        const guide = apiGuide
+        apiGuide = null
+        if (!guide || !editable)
+            return
+        const request = guide.request
+        if (request.action === "add") {
+            pendingApiAccount = {provider: guide.provider, ids: Array.from(config.connectors ?? [], row => row.id)}
+            client.apply(request)
+        } else {
+            if (guide.resumeSetup)
+                googleLoginAfterClient = request.connector
+            client.begin(request)
+        }
+    }
+
+    function advanceApiAccount() {
+        if (!pendingApiAccount || !visible || client.busy)
+            return
+        const pending = pendingApiAccount
+        pendingApiAccount = null
+        if (!editable || client.error)
+            return
+        const added = Array.from(config.connectors ?? []).filter(row =>
+            row.providerId === pending.provider && !pending.ids.includes(row.id))
+        if (added.length === 1)
+            client.begin({action: "key", connector: added[0].id})
+    }
+
+    function continueGoogleSetup(account) {
+        if (account.geminiSetup === "project")
+            editProject(account, true)
+        else if (account.geminiSetup === "client")
+            showApiGuide("gemini-api", "oauth", {action: "oauth-client", connector: account.id}, true)
+        else if (account.geminiSetup === "login")
+            showApiGuide("gemini-api", "signin", {action: "connect", connector: account.id})
+    }
+
+    function advanceGoogleSetup() {
+        if (!visible || client.busy)
+            return
+        const rows = Array.from(config.connectors ?? [])
+        if (pendingGoogleProject) {
+            if (!editable || client.error) {
+                pendingGoogleProject = ""
+                return
+            }
+            const account = rows.find(row => row.providerId === "gemini-api" && row.projectId === pendingGoogleProject)
+            if (account) {
+                pendingGoogleProject = ""
+                continueGoogleSetup(account)
+            }
+        } else if (googleLoginAfterClient) {
+            if (!editable || client.error || ["failed", "cancelled"].includes(op.state)) {
+                googleLoginAfterClient = ""
+                return
+            }
+            const account = rows.find(row => row.id === googleLoginAfterClient)
+            if (account?.geminiSetup === "login" && op.state === "succeeded" && op.result?.result === "oauth-client") {
+                googleLoginAfterClient = ""
+                continueGoogleSetup(account)
+            }
+        }
     }
 
     function vaults(request) {
@@ -117,9 +209,14 @@ ConfigPresentation {
             confirmation.close()
             renameDialog.close()
             vaultDialog.close()
+            apiGuideDialog.close()
             renameRequest = null
+            apiGuide = null
+            pendingApiAccount = null
             confirmedRequest = null
             vaultRequest = null
+            pendingGoogleProject = ""
+            googleLoginAfterClient = ""
             importPending = false
             client.close()
         }
@@ -132,16 +229,25 @@ ConfigPresentation {
         function onOwnerChanged() {
             page.confirmedRequest = null
             page.renameRequest = null
+            page.apiGuide = null
+            page.pendingApiAccount = null
             page.vaultRequest = null
+            page.pendingGoogleProject = ""
+            page.googleLoginAfterClient = ""
             page.importPending = false
             page.importedAccounts = -1
             confirmation.close()
             renameDialog.close()
             vaultDialog.close()
+            apiGuideDialog.close()
         }
 
         function onChanged() {
             const config = page.config
+            if (page.pendingApiAccount)
+                Qt.callLater(page.advanceApiAccount)
+            if (page.pendingGoogleProject || page.googleLoginAfterClient)
+                Qt.callLater(page.advanceGoogleSetup)
             if (page.importPending && page.client.error) {
                 page.importPending = false
             } else if (page.importPending && config.profile) {
@@ -201,8 +307,10 @@ ConfigPresentation {
                 Layout.fillWidth: true
                 Kirigami.FormData.label: i18n("Account operation")
                 text: page.op.state === "authorize" ? i18n("Sign in using your browser. Paste the authorization response here if prompted.")
-                    : page.enteringOAuthClient ? i18n("Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field.")
-                    : page.op.state === "input" ? (page.op.kind === "key" && page.keyHint ? page.keyHint : i18n("Enter the requested credential."))
+                    : page.enteringOAuthClient ? (page.googleLoginAfterClient.length
+                        ? i18n("Create a Desktop app OAuth client in Google Cloud. Paste the downloaded JSON in the OAuth client ID field.")
+                        : i18n("Enter the OAuth application details for this provider. For advanced settings, paste OAuth client JSON into the ID field."))
+                    : page.op.state === "input" ? i18n("Enter the requested credential.")
                     : i18n("Working…")
                 wrapMode: Text.Wrap
             }
@@ -212,7 +320,6 @@ ConfigPresentation {
                 text: i18n("Open sign-in page")
                 onClicked: page.client.authorize()
             }
-
             Controls.TextField {
                 id: oauthClientId
                 objectName: "elfvisionOAuthClientId"
@@ -242,6 +349,7 @@ ConfigPresentation {
 
             Controls.TextField {
                 id: secretInput
+                objectName: "elfvisionCredentialInput"
                 Layout.fillWidth: true
                 visible: !page.enteringOAuthClient && (page.op.state === "input" || page.op.state === "authorize")
                 Kirigami.FormData.label: page.op.kind === "key" ? i18n("API key")
@@ -494,22 +602,94 @@ ConfigPresentation {
     }
 
     Controls.Dialog {
-        id: renameDialog
-        title: i18n("Rename account")
+        id: apiGuideDialog
+        objectName: "elfvisionApiGuideDialog"
+        title: page.apiGuide?.stage === "oauth" ? i18n("Set up Google OAuth")
+            : page.apiGuide?.stage === "signin" ? i18n("Before signing in to Google")
+            : i18n("Get an API key for %1", page.config.providers?.find(
+                provider => provider.id === page.apiGuide?.provider)?.name ?? "")
         modal: true
         anchors.centerIn: Controls.Overlay.overlay
+        width: Math.min(Kirigami.Units.gridUnit * 29, page.width - Kirigami.Units.largeSpacing * 2)
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        onOpened: labelInput.forceActiveFocus()
+        onOpened: standardButton(Controls.Dialog.Ok).text = i18n("Continue")
+        onAccepted: page.finishApiGuide()
+        onRejected: page.apiGuide = null
+
+        contentItem: Controls.ScrollView {
+            contentWidth: availableWidth
+            implicitHeight: Math.min(apiGuideSteps.implicitHeight, page.height * 0.62)
+            Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
+
+            ApiSetupHelp {
+                id: apiGuideSteps
+                width: parent ? parent.width : 0
+                steps: page.apiGuide
+                    ? ApiHelp.apiSetupSteps(page.apiGuide.provider, page.apiGuide.stage, text => i18n(text))
+                    : []
+            }
+        }
+    }
+
+    Controls.Dialog {
+        id: renameDialog
+        readonly property bool validInput: {
+            const value = labelInput.text.trim()
+            if (page.editingGoogleProject)
+                return /^[1-9][0-9]{4,19}$/.test(value) ||
+                    (!value && page.renameRequest?.action === "project" && !page.resumeGoogleAfterProject)
+            return page.renameRequest?.action === "project" || Boolean(value)
+        }
+        title: ["add", "project"].includes(page.renameRequest?.action) ? (page.editingGoogleProject
+            ? i18n("Google Cloud project number") : i18n("OpenAI project ID")) : i18n("Rename account")
+        modal: true
+        anchors.centerIn: Controls.Overlay.overlay
+        width: Math.min(Kirigami.Units.gridUnit * 26, page.width - Kirigami.Units.largeSpacing * 2)
+        standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
+        onOpened: {
+            standardButton(Controls.Dialog.Ok).enabled = validInput
+            labelInput.forceActiveFocus()
+        }
+        onValidInputChanged: {
+            if (visible)
+                standardButton(Controls.Dialog.Ok).enabled = validInput
+        }
         onAccepted: {
-            if (page.renameRequest && page.editable && labelInput.text.trim())
-                page.client.apply(Object.assign({}, page.renameRequest, {label: labelInput.text.trim()}))
+            if (page.renameRequest && page.editable) {
+                const value = labelInput.text.trim()
+                if (page.renameRequest.action === "add" && value) {
+                    page.pendingGoogleProject = value
+                    page.client.apply(Object.assign({}, page.renameRequest, {value}))
+                } else if (page.renameRequest.action === "project") {
+                    if (page.resumeGoogleAfterProject && value)
+                        page.pendingGoogleProject = value
+                    page.client.apply(Object.assign({}, page.renameRequest, {value}))
+                } else if (value)
+                    page.client.apply(Object.assign({}, page.renameRequest, {label: value}))
+            }
         }
 
-        contentItem: Controls.TextField {
-            id: labelInput
-            maximumLength: 64
-            Accessible.name: i18n("Account name")
-            onAccepted: renameDialog.accept()
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+
+            ApiSetupHelp {
+                Layout.fillWidth: true
+                visible: steps.length > 0
+                steps: ["add", "project"].includes(page.renameRequest?.action)
+                    ? ApiHelp.apiSetupSteps(page.editingGoogleProject ? "gemini-api" : "openai-api",
+                        "project", text => i18n(text))
+                    : []
+            }
+
+            Controls.TextField {
+                id: labelInput
+                objectName: "elfvisionAccountValue"
+                Layout.fillWidth: true
+                maximumLength: page.editingGoogleProject ? 20 : page.renameRequest?.action === "project" ? 105 : 64
+                Accessible.name: page.renameRequest?.action === "rename" ? i18n("Account name") : renameDialog.title
+                placeholderText: page.editingGoogleProject ? "123456789012" : page.renameRequest?.action === "project" ? "proj_…" : ""
+                onAccepted: if (renameDialog.validInput) renameDialog.accept()
+            }
         }
     }
 

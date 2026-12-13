@@ -469,9 +469,67 @@ msgstr "reinicia em %s"
 msgid "Expected by now: %s%%"
 msgstr "Esperado até agora: %s%%"
 
+#: lib/core/viewmodel.js:371
+msgid "requests/day"
+msgstr "requisições/dia"
+
+#: lib/core/viewmodel.js:371
+msgid "requests/min"
+msgstr "requisições/min"
+
+#: lib/core/viewmodel.js:371
+msgid "tokens/min"
+msgstr "tokens/min"
+
+#: lib/core/viewmodel.js:372
+msgid "input tokens/min"
+msgstr "tokens de entrada/min"
+
+#: lib/core/viewmodel.js:372
+msgid "uncached input tokens/min"
+msgstr "tokens de entrada sem cache/min"
+
+#: lib/core/viewmodel.js:373
+msgid "output tokens/min"
+msgstr "tokens de saída/min"
+
 #: lib/core/viewmodel.js:381
 msgid "left"
 msgstr "disponível"
+
+#: lib/core/viewmodel.js:397
+#, javascript-format
+msgid "Usage-tier monthly cap · %s"
+msgstr "Teto mensal do nível de uso · %s"
+
+#: lib/core/viewmodel.js:401
+msgid "Google Cloud denied access to the project quotas."
+msgstr "O Google Cloud negou o acesso às cotas do projeto."
+
+#: lib/core/viewmodel.js:401
+msgid "This credential cannot read rate limits."
+msgstr "Esta credencial não tem permissão para consultar os limites de taxa."
+
+#: lib/core/viewmodel.js:402
+msgid "Enter the Google Cloud project number in account settings."
+msgstr "Informe o número do projeto no Google Cloud nas configurações da conta."
+
+#: lib/core/viewmodel.js:403
+msgid "Google Cloud has no recent matching quota usage."
+msgstr "O Google Cloud não tem uma leitura recente de uso que corresponda às cotas."
+
+#: lib/core/viewmodel.js:404 lib/core/viewmodel.js:405
+msgid "Rate limits are temporarily unavailable."
+msgstr "Os limites de taxa estão temporariamente indisponíveis."
+
+#: lib/core/viewmodel.js:406
+msgid "Showing only some configured limits."
+msgstr "Apenas parte dos limites configurados está sendo exibida."
+
+#: lib/core/viewmodel.js:408 lib/core/viewmodel.js:460
+#, javascript-format
+msgid "Provider data as of %s"
+msgstr "Dados do provedor atualizados em %s"
 
 #: lib/core/viewmodel.js:398 lib/core/viewmodel.js:414
 msgid "Open Settings"
@@ -510,6 +568,10 @@ msgstr ""
 #: lib/core/viewmodel.js:428
 msgid "No quota data yet."
 msgstr "Ainda sem dados de cota."
+
+#: lib/core/viewmodel.js:444
+msgid "Waiting for this month’s data."
+msgstr "Aguardando os dados deste mês."
 
 #: lib/core/viewmodel.js:439
 msgid "Reported spend"
@@ -1517,6 +1579,14 @@ msgstr "Configure um cliente OAuth"
 msgid "Enter the sign-in callback"
 msgstr "Informe o retorno do login"
 
+#: lib/prefs/configuration.js:174
+msgid ""
+"In Google Cloud, create an OAuth client of type Desktop app. Download its "
+"JSON and paste it here."
+msgstr ""
+"No Google Cloud, crie um cliente OAuth do tipo Aplicativo para computador. "
+"Baixe o JSON e cole aqui."
+
 #: lib/prefs/configuration.js:173
 msgid "Paste the client ID or the JSON client settings."
 msgstr "Cole o ID do cliente ou as configurações do cliente em JSON."
@@ -1529,6 +1599,19 @@ msgstr "Este valor é enviado de forma privada ao serviço de configuração."
 msgid "Submit"
 msgstr "Enviar"
 
+#: lib/prefs/configuration.js:214 lib/prefs/configuration.js:300
+msgid "Google Cloud project number"
+msgstr "Número do projeto no Google Cloud"
+
+#: lib/prefs/configuration.js:221 lib/prefs/firstUse.js:36
+#: lib/prefs/firstUse.js:94
+msgid "Continue"
+msgstr "Continuar"
+
+#: lib/prefs/configuration.js:215 lib/prefs/configuration.js:302
+msgid "Enter the numeric project number from Google Cloud."
+msgstr "Informe o número do projeto no Google Cloud."
+
 #: lib/prefs/configuration.js:216 lib/prefs/configuration.js:452
 msgid "No vaults are available in this session."
 msgstr "Nenhum cofre está disponível nesta sessão."
@@ -1536,11 +1619,6 @@ msgstr "Nenhum cofre está disponível nesta sessão."
 #: lib/prefs/configuration.js:220
 msgid "Choose a vault"
 msgstr "Escolha um cofre"
-
-#: lib/prefs/configuration.js:221 lib/prefs/firstUse.js:36
-#: lib/prefs/firstUse.js:94
-msgid "Continue"
-msgstr "Continuar"
 
 #: lib/prefs/configuration.js:221
 msgid "Select a vault provided by the current desktop session."
@@ -1661,6 +1739,22 @@ msgstr "Salvar"
 msgid "Rename"
 msgstr "Renomear"
 
+#: lib/prefs/configuration.js:300
+msgid "OpenAI project ID"
+msgstr "ID do projeto na OpenAI"
+
+#: lib/prefs/configuration.js:303
+msgid "Leave blank to show organization spending only."
+msgstr "Deixe em branco para exibir apenas os gastos da organização."
+
+#: lib/prefs/configuration.js:307
+msgid "Set project ID"
+msgstr "Definir ID do projeto"
+
+#: lib/prefs/configuration.js:307
+msgid "Set project number"
+msgstr "Definir número do projeto"
+
 #: lib/prefs/configuration.js:279 lib/prefs/popup.js:108
 msgid "Move down"
 msgstr "Mover para baixo"
@@ -1684,6 +1778,14 @@ msgstr "Pausar"
 #: lib/prefs/configuration.js:291 lib/ui/popupExtras.js:106
 msgid "Resume"
 msgstr "Retomar"
+
+#: lib/prefs/configuration.js:328
+msgid "Continue setup"
+msgstr "Continuar configuração"
+
+#: lib/prefs/configuration.js:328
+msgid "Google AI Studio setup"
+msgstr "Configuração do Google AI Studio"
 
 #: lib/prefs/configuration.js:298
 msgid "Credential"
@@ -3872,6 +3974,111 @@ msgstr "Os dados de demonstração não consultam nenhuma conta."
 #: prefs.js:329
 msgid "Show desktop notifications"
 msgstr "Mostrar notificações na área de trabalho"
+
+msgid "tokens/day"
+msgstr "tokens/dia"
+
+msgid "fast uncached input tokens/min"
+msgstr "tokens de entrada sem cache/min (modo rápido)"
+
+msgid "fast output tokens/min"
+msgstr "tokens de saída/min (modo rápido)"
+
+msgid "In the OpenAI API platform, select the organization whose usage you want to monitor. An organization owner can create the key."
+msgstr "Na plataforma de API da OpenAI, selecione a organização cujo uso você quer acompanhar. Um proprietário da organização pode criar a chave."
+
+msgid "Open Admin keys, create an organization Admin API key and copy it when shown."
+msgstr "Abra as chaves administrativas, crie uma chave de administrador da organização e copie-a quando ela for exibida."
+
+msgid "Open OpenAI Admin keys"
+msgstr "Abrir chaves administrativas da OpenAI"
+
+msgid "Continue and paste the secret into the API key field in Elfvision."
+msgstr "Continue e cole o segredo no campo Chave de API do Elfvision."
+
+msgid "If the Claude Console shows Individual Org, set up an organization or switch to one where you are an admin. Admin keys are unavailable in Individual Org."
+msgstr "Se o Claude Console mostrar Individual Org, configure uma organização ou mude para uma em que você seja administrador. Organizações individuais não podem criar chaves administrativas."
+
+msgid "Open Claude organization settings"
+msgstr "Abrir configurações da organização no Claude"
+
+msgid "In Admin keys, choose Create admin key, name the key, select an expiration and copy the secret when shown."
+msgstr "Em Admin keys, clique em Create admin key, dê um nome à chave, escolha quando ela expira e copie o segredo quando ele for exibido."
+
+msgid "Open Claude Console Admin keys"
+msgstr "Abrir chaves administrativas do Claude Console"
+
+msgid "For Claude Enterprise, an Analytics key with read:analytics can read costs. Continue and paste the key into the API key field in Elfvision."
+msgstr "No Claude Enterprise, uma chave Analytics com read:analytics pode consultar custos. Continue e cole a chave no campo Chave de API do Elfvision."
+
+msgid "Open Claude credential documentation"
+msgstr "Abrir documentação de credenciais do Claude"
+
+msgid "Select the same OpenAI organization, open your project and copy its ID beginning with proj_."
+msgstr "Selecione a mesma organização da OpenAI, abra o projeto e copie o ID que começa com proj_."
+
+msgid "Open OpenAI projects"
+msgstr "Abrir projetos da OpenAI"
+
+msgid "Enter it to see the project’s rate limits. Leave the field empty for organization spending only."
+msgstr "Digite o ID para ver as cotas do projeto. Deixe o campo vazio para ver apenas os gastos da organização."
+
+msgid "Select the Google Cloud project used by your Gemini API key in Google AI Studio."
+msgstr "Selecione o projeto do Google Cloud usado pela sua chave da API Gemini no Google AI Studio."
+
+msgid "Open Google AI Studio projects"
+msgstr "Abrir projetos do Google AI Studio"
+
+msgid "Open settings for that project in Google Cloud, then copy the numeric project number into the field below."
+msgstr "Abra as configurações desse projeto no Google Cloud e copie o número do projeto para o campo abaixo. O número contém apenas dígitos."
+
+msgid "Open Google Cloud project settings"
+msgstr "Abrir configurações do projeto no Google Cloud"
+
+msgid "In the same project, configure the consent screen. For an external app in Testing, add your Google account under Audience → Test users. In Testing, you’ll need to sign in again after seven days."
+msgstr "No mesmo projeto, configure a tela de consentimento. Para um app externo em teste, adicione sua conta em Público → Usuários de teste. Durante os testes, será preciso entrar novamente após sete dias."
+
+msgid "Open Google OAuth audience"
+msgstr "Abrir público do OAuth no Google Cloud"
+
+msgid "In Clients, create an OAuth client of type Desktop app and download its JSON."
+msgstr "Em Clientes, crie um cliente OAuth do tipo App para computador e baixe o JSON."
+
+msgid "Open Google OAuth clients"
+msgstr "Abrir clientes OAuth no Google Cloud"
+
+msgid "Continue and paste the downloaded JSON into the OAuth client field in Elfvision."
+msgstr "Continue e cole o JSON baixado no campo Cliente OAuth do Elfvision."
+
+msgid "Sign in with the Google account that has access to the same Cloud project. If Google blocks a test app, check that this exact account is listed under Audience → Test users."
+msgstr "Entre com a conta do Google que tem acesso ao mesmo projeto. Se o Google bloquear o app de teste, confira se essa conta está em Público → Usuários de teste."
+
+msgid "Enable the Gemini API, Cloud Resource Manager, Service Usage and Cloud Monitoring in the project."
+msgstr "Ative as APIs Gemini, Cloud Resource Manager, Service Usage e Cloud Monitoring no projeto."
+
+msgid "Open Google Cloud API library"
+msgstr "Abrir biblioteca de APIs do Google Cloud"
+
+msgid "If Google denies access to quotas, check the project permissions for your Google account. The required permissions are resourcemanager.projects.get, serviceusage.quotas.get and monitoring.timeSeries.list."
+msgstr "Se o Google negar acesso às cotas, confira as permissões da sua conta no projeto. As permissões necessárias são resourcemanager.projects.get, serviceusage.quotas.get e monitoring.timeSeries.list."
+
+msgid "Open Google Cloud IAM"
+msgstr "Abrir IAM do Google Cloud"
+
+msgid "Set up Google OAuth"
+msgstr "Configurar OAuth do Google"
+
+msgid "Before signing in to Google"
+msgstr "Antes de entrar no Google"
+
+msgid "Get an API key for %s"
+msgstr "Obter uma chave de API para %s"
+
+#~ msgid "Gemini API quotas"
+#~ msgstr "Cotas da API Gemini"
+
+#~ msgid "Open quota dashboard"
+#~ msgstr "Abrir painel de cotas"
 
 #~ msgid ""
 #~ "Use a Team Admin API key. A personal subscription sign-in cannot read "

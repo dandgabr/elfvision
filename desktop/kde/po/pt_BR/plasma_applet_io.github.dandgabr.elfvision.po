@@ -1126,3 +1126,249 @@ msgstr "▲ Perto do limite. ! Cota crítica ou problema de conexão. +N conta a
 
 msgid "Start Live monitoring at login"
 msgstr "Iniciar monitoração Live ao entrar"
+
+msgid "Gemini API"
+msgstr "API Gemini"
+
+msgid "Project spend ↗"
+msgstr "Gastos do projeto ↗"
+
+msgid "Open project spend in Google AI Studio"
+msgstr "Abrir gastos do projeto no Google AI Studio"
+
+msgid "Select the same project in Google AI Studio."
+msgstr "Selecione o mesmo projeto no Google AI Studio."
+
+msgid "Highest recent usage · %1 · %2"
+msgstr "Maior uso recente · %1 · %2"
+
+msgid "No recent usage data"
+msgstr "Sem dados recentes de uso"
+
+msgid "Hide recent usage"
+msgstr "Ocultar uso recente"
+
+msgid "Req/min"
+msgstr "Req/min"
+
+msgid "Requests per minute"
+msgstr "Requisições por minuto"
+
+msgid "Tok/min"
+msgstr "Tok/min"
+
+msgid "Input tokens per minute"
+msgstr "Tokens de entrada por minuto"
+
+msgid "Req/day"
+msgstr "Req/dia"
+
+msgid "Requests per day"
+msgstr "Requisições por dia"
+
+msgid "Project default"
+msgstr "Padrão do projeto"
+
+msgid "Free tier"
+msgstr "Nível gratuito"
+
+msgid "Tier 1"
+msgstr "Nível 1"
+
+msgid "Tier 2"
+msgstr "Nível 2"
+
+msgid "Tier 3"
+msgstr "Nível 3"
+
+msgid "Unspecified tier"
+msgstr "Nível não informado"
+
+msgid "Configured limits · %1"
+msgstr "Limites configurados · %1"
+
+msgid "Configured limits"
+msgstr "Limites configurados"
+
+msgid "Quota tier and region"
+msgstr "Nível e região da cota"
+
+msgid "Find model in this group"
+msgstr "Buscar modelo neste grupo"
+
+msgid "Find model"
+msgstr "Buscar modelo"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Not reported"
+msgstr "Não informado"
+
+msgid "No models match this search."
+msgstr "Nenhum modelo encontrado."
+
+msgid "Show fewer models"
+msgstr "Mostrar menos modelos"
+
+msgid "Monthly cost before credits"
+msgstr "Custo mensal antes dos créditos"
+
+msgid "Waiting for the monthly cost report"
+msgstr "Aguardando o relatório de custos do mês"
+
+msgid "Usage-tier monthly cap · %1 USD"
+msgstr "Teto mensal do nível de uso · US$ %1"
+
+msgid "Monthly cap not reported"
+msgstr "Teto mensal não informado"
+
+msgid "Credit balance ↗"
+msgstr "Saldo de créditos ↗"
+
+msgid "Open credit balance in Claude Console"
+msgstr "Abrir saldo de créditos no Claude Console"
+
+msgid "Organization rate limits"
+msgstr "Limites de uso da organização"
+
+msgid "tokens/day"
+msgstr "tokens/dia"
+
+msgid "fast uncached input tokens/min"
+msgstr "tokens de entrada sem cache/min (modo rápido)"
+
+msgid "fast output tokens/min"
+msgstr "tokens de saída/min (modo rápido)"
+
+msgid "This credential cannot read rate limits."
+msgstr "Esta credencial não tem acesso aos limites de uso."
+
+msgid "Show fewer model groups"
+msgstr "Mostrar menos grupos de modelos"
+
+msgid "Show %1 more model group"
+msgid_plural "Show %1 more model groups"
+msgstr[0] "Mostrar mais %1 grupo de modelos"
+msgstr[1] "Mostrar mais %1 grupos de modelos"
+
+msgid "Showing only some configured limits."
+msgstr "Lista parcial de limites."
+
+msgid "Provider data as of %1"
+msgstr "Dados do provedor atualizados em %1"
+
+msgid "Google Cloud denied access to the project quotas."
+msgstr "O Google Cloud negou o acesso às cotas do projeto."
+
+msgid "Enter the Google Cloud project number in account settings."
+msgstr "Informe o número do projeto do Google Cloud nas configurações da conta."
+
+msgid "Rate limits are temporarily unavailable."
+msgstr "Os limites de taxa estão temporariamente indisponíveis."
+
+msgid "Show %1 more reading"
+msgid_plural "Show %1 more readings"
+msgstr[0] "Mostrar mais %1 leitura"
+msgstr[1] "Mostrar mais %1 leituras"
+
+msgid "Show %1 more model"
+msgid_plural "Show %1 more models"
+msgstr[0] "Mostrar mais %1 modelo"
+msgstr[1] "Mostrar mais %1 modelos"
+
+msgid "In the OpenAI API platform, select the organization whose usage you want to monitor. An organization owner can create the key."
+msgstr "Na plataforma de API da OpenAI, selecione a organização cujo uso você quer acompanhar. Um proprietário da organização pode criar a chave."
+
+msgid "Open Admin keys, create an organization Admin API key and copy it when shown."
+msgstr "Abra as chaves administrativas, crie uma chave de administrador da organização e copie-a quando ela for exibida."
+
+msgid "Open OpenAI Admin keys"
+msgstr "Abrir chaves administrativas da OpenAI"
+
+msgid "Continue and paste the secret into the API key field in Elfvision."
+msgstr "Continue e cole o segredo no campo Chave de API do Elfvision."
+
+msgid "If the Claude Console shows Individual Org, set up an organization or switch to one where you are an admin. Admin keys are unavailable in Individual Org."
+msgstr "Se o Claude Console mostrar Individual Org, configure uma organização ou mude para uma em que você seja administrador. Organizações individuais não podem criar chaves administrativas."
+
+msgid "Open Claude organization settings"
+msgstr "Abrir configurações da organização no Claude"
+
+msgid "In Admin keys, choose Create admin key, name the key, select an expiration and copy the secret when shown."
+msgstr "Em Admin keys, clique em Create admin key, dê um nome à chave, escolha quando ela expira e copie o segredo quando ele for exibido."
+
+msgid "Open Claude Console Admin keys"
+msgstr "Abrir chaves administrativas do Claude Console"
+
+msgid "For Claude Enterprise, an Analytics key with read:analytics can read costs. Continue and paste the key into the API key field in Elfvision."
+msgstr "No Claude Enterprise, uma chave Analytics com read:analytics pode consultar custos. Continue e cole a chave no campo Chave de API do Elfvision."
+
+msgid "Open Claude credential documentation"
+msgstr "Abrir documentação de credenciais do Claude"
+
+msgid "Select the same OpenAI organization, open your project and copy its ID beginning with proj_."
+msgstr "Selecione a mesma organização da OpenAI, abra o projeto e copie o ID que começa com proj_."
+
+msgid "Open OpenAI projects"
+msgstr "Abrir projetos da OpenAI"
+
+msgid "Enter it to see the project’s rate limits. Leave the field empty for organization spending only."
+msgstr "Digite o ID para ver as cotas do projeto. Deixe o campo vazio para ver apenas os gastos da organização."
+
+msgid "Select the Google Cloud project used by your Gemini API key in Google AI Studio."
+msgstr "Selecione o projeto do Google Cloud usado pela sua chave da API Gemini no Google AI Studio."
+
+msgid "Open Google AI Studio projects"
+msgstr "Abrir projetos do Google AI Studio"
+
+msgid "Open settings for that project in Google Cloud, then copy the numeric project number into the field below."
+msgstr "Abra as configurações desse projeto no Google Cloud e copie o número do projeto para o campo abaixo. O número contém apenas dígitos."
+
+msgid "Open Google Cloud project settings"
+msgstr "Abrir configurações do projeto no Google Cloud"
+
+msgid "In the same project, configure the consent screen. For an external app in Testing, add your Google account under Audience → Test users. In Testing, you’ll need to sign in again after seven days."
+msgstr "No mesmo projeto, configure a tela de consentimento. Para um app externo em teste, adicione sua conta em Público → Usuários de teste. Durante os testes, será preciso entrar novamente após sete dias."
+
+msgid "Open Google OAuth audience"
+msgstr "Abrir público do OAuth no Google Cloud"
+
+msgid "In Clients, create an OAuth client of type Desktop app and download its JSON."
+msgstr "Em Clientes, crie um cliente OAuth do tipo App para computador e baixe o JSON."
+
+msgid "Open Google OAuth clients"
+msgstr "Abrir clientes OAuth no Google Cloud"
+
+msgid "Continue and paste the downloaded JSON into the OAuth client field in Elfvision."
+msgstr "Continue e cole o JSON baixado no campo Cliente OAuth do Elfvision."
+
+msgid "Sign in with the Google account that has access to the same Cloud project. If Google blocks a test app, check that this exact account is listed under Audience → Test users."
+msgstr "Entre com a conta do Google que tem acesso ao mesmo projeto. Se o Google bloquear o app de teste, confira se essa conta está em Público → Usuários de teste."
+
+msgid "Enable the Gemini API, Cloud Resource Manager, Service Usage and Cloud Monitoring in the project."
+msgstr "Ative as APIs Gemini, Cloud Resource Manager, Service Usage e Cloud Monitoring no projeto."
+
+msgid "Open Google Cloud API library"
+msgstr "Abrir biblioteca de APIs do Google Cloud"
+
+msgid "If Google denies access to quotas, check the project permissions for your Google account. The required permissions are resourcemanager.projects.get, serviceusage.quotas.get and monitoring.timeSeries.list."
+msgstr "Se o Google negar acesso às cotas, confira as permissões da sua conta no projeto. As permissões necessárias são resourcemanager.projects.get, serviceusage.quotas.get e monitoring.timeSeries.list."
+
+msgid "Open Google Cloud IAM"
+msgstr "Abrir IAM do Google Cloud"
+
+msgid "Set up Google OAuth"
+msgstr "Configurar OAuth do Google"
+
+msgid "Before signing in to Google"
+msgstr "Antes de entrar no Google"
+
+msgid "Get an API key for %1"
+msgstr "Obter uma chave de API para %1"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "%1. %2"
+msgstr "%1. %2"

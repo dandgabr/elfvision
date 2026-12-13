@@ -129,7 +129,7 @@ app.connect('activate', () => {
         const livePicker = walk(liveAdd).find(item => item instanceof Adw.ComboRow);
         check(livePicker.model.get_n_items() === availableProviders().length, 'live Add lists all live providers and excludes demo credits');
         liveAdd.emit('response', 'cancel'); liveAdd.close(); await wait();
-        check(!availableProviders().some(meta => ['gemini-api', 'zai'].includes(meta.id)), 'deferred providers absent');
+        check(!availableProviders().some(meta => meta.id === 'zai'), 'deferred providers absent');
         settings.set_string('data-source', 'demo'); await wait();
         check(settings.get_string('demo-connectors') === demoBefore && accounts.controllers.size === 0, 'switching mode keeps recovered empty demo list');
         print(`Native connectors: add/connect/rename/cancel/remove/bulk-delete/restart/recovery passed (${ARGV.join(' ') || 'LTR'})`);

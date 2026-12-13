@@ -32,8 +32,14 @@ ColumnLayout {
 
     function connectAccount(connector, provider) {
         const request = {action: provider.auth === "api-key" ? "key" : "connect", connector: connector.id}
-        settingsPage.keyHint = provider.id === "openai-api" ? i18n("Use an OpenAI organization Admin API key to read costs.")
-            : provider.id === "anthropic-api" ? i18n("Use a Claude Console Admin API key or a Claude Enterprise Analytics API key to read costs.") : ""
+        if (["openai-api", "anthropic-api"].includes(provider.id)) {
+            settingsPage.showApiGuide(provider.id, "key", request)
+            return
+        }
+        if (provider.id === "gemini-api") {
+            settingsPage.showApiGuide(provider.id, "signin", request)
+            return
+        }
         if (provider.terms) {
             settingsPage.confirm(i18n("Using %1 through Elfvision may be restricted by the provider’s terms. Confirm that you understand the provider’s terms and want to continue.", provider.name),
                 Object.assign({}, request, {acceptTerms: true}))
@@ -79,7 +85,15 @@ ColumnLayout {
         Controls.Button {
             text: accounts.demo ? i18n("Add Demo account") : i18n("Add account")
             enabled: providerPicker.currentIndex >= 0
-            onClicked: accounts.client.apply({action: "add", provider: providerPicker.currentValue, mode: accounts.mode})
+            onClicked: {
+                if (!accounts.demo && providerPicker.currentValue === "gemini-api")
+                    accounts.settingsPage.addGoogleAccount()
+                else if (!accounts.demo && ["openai-api", "anthropic-api"].includes(providerPicker.currentValue))
+                    accounts.settingsPage.showApiGuide(providerPicker.currentValue, "key",
+                        {action: "add", provider: providerPicker.currentValue, mode: "live"})
+                else
+                    accounts.client.apply({action: "add", provider: providerPicker.currentValue, mode: accounts.mode})
+            }
         }
     }
 
@@ -120,6 +134,8 @@ ColumnLayout {
             readonly property bool canBorrow: ["command-code", "codex", "claude", "antigravity"].includes(modelData.providerId)
             readonly property bool apiKey: provider.auth === "api-key"
             readonly property bool canConnect: !accounts.demo && !borrowed && !transfer
+            readonly property bool requiresGoogleSetup: row.modelData.providerId === "gemini-api"
+                && Boolean(row.modelData.geminiSetup) && row.modelData.geminiSetup !== "ready"
 
             Layout.fillWidth: true
 
@@ -136,7 +152,11 @@ ColumnLayout {
 
                 Controls.Label {
                     Layout.fillWidth: true
-                    text: accounts.demo ? (row.paused ? i18n("Disabled") : i18n("Enabled"))
+                    text: !accounts.demo && row.requiresGoogleSetup ? ({
+                        project: i18n("Step 1 of 3 · Enter the Google Cloud project number"),
+                        client: i18n("Step 2 of 3 · Create a Desktop app OAuth client in Google Cloud and paste its JSON"),
+                        login: i18n("Step 3 of 3 · Sign in to Google")
+                    })[row.modelData.geminiSetup] : accounts.demo ? (row.paused ? i18n("Disabled") : i18n("Enabled"))
                         : row.paused ? i18n("Paused · %1", accounts.credentialStatus(row.modelData))
                             : accounts.credentialStatus(row.modelData)
                     textFormat: Text.PlainText
@@ -156,10 +176,12 @@ ColumnLayout {
 
             Controls.Button {
                 visible: row.canConnect
-                text: row.apiKey ? (row.bound ? i18n("Replace API key") : i18n("Set API key"))
+                text: row.requiresGoogleSetup ? i18n("Continue setup") : row.apiKey ? (row.bound ? i18n("Replace API key") : i18n("Set API key"))
                     : row.bound ? i18n("Relink vault credential") : i18n("Connect")
                 onClicked: {
-                    if (row.bound && !row.apiKey)
+                    if (row.requiresGoogleSetup)
+                        accounts.settingsPage.continueGoogleSetup(row.modelData)
+                    else if (row.bound && !row.apiKey)
                         accounts.settingsPage.vaults({action: "bind", connector: row.modelData.id})
                     else
                         accounts.connectAccount(row.modelData, row.provider)
@@ -178,6 +200,11 @@ ColumnLayout {
                     Controls.MenuItem {
                         text: i18n("Rename")
                         onTriggered: accounts.settingsPage.rename(row.modelData, accounts.mode)
+                    }
+                    Controls.MenuItem {
+                        visible: !accounts.demo && ["openai-api", "gemini-api"].includes(row.modelData.providerId)
+                        text: row.modelData.providerId === "gemini-api" ? i18n("Google Cloud project number") : i18n("OpenAI project ID")
+                        onTriggered: accounts.settingsPage.editProject(row.modelData)
                     }
                     Controls.MenuItem {
                         text: accounts.demo ? (row.paused ? i18n("Enable") : i18n("Disable"))
@@ -206,7 +233,13 @@ ColumnLayout {
                     Controls.MenuItem {
                         visible: !accounts.demo && !row.borrowed && row.provider.auth === "oauth-pkce"
                         text: i18n("Enter OAuth client details…")
-                        onTriggered: accounts.client.begin({action: "oauth-client", connector: row.modelData.id})
+                        onTriggered: {
+                            const request = {action: "oauth-client", connector: row.modelData.id}
+                            if (row.provider.id === "gemini-api")
+                                accounts.settingsPage.showApiGuide(row.provider.id, "oauth", request)
+                            else
+                                accounts.client.begin(request)
+                        }
                     }
                     Controls.MenuItem {
                         visible: !accounts.demo && !row.borrowed && row.canBorrow && row.provider.auth === "oauth-pkce"

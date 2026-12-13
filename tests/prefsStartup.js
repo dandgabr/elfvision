@@ -325,6 +325,24 @@ app.connect('activate', () => {
             const modeSelector = await waitFor(() => walk(accountPage).find(w => w instanceof Adw.ComboRow &&
                 w.title === 'Accounts to manage'), 'the new profile did not reach the Accounts page');
             check(latest().profile, 'the account page initialized a real isolated profile');
+            button(accountPage, 'Add account').emit('clicked');
+            const liveDialog = window.get_visible_dialog();
+            const livePicker = walk(liveDialog).find(w => w instanceof Gtk.DropDown);
+            const index = Array.from({length: livePicker.model.get_n_items()}, (_, i) => livePicker.model.get_string(i))
+                .indexOf('Anthropic API');
+            check(index >= 0, 'the picker includes Anthropic API');
+            livePicker.selected = index;
+            button(liveDialog, 'Add').emit('clicked');
+            const apiGuide = await waitFor(() => {
+                const guide = window.get_visible_dialog();
+                return guide?.heading === 'Get an API key for Anthropic API' ? guide : null;
+            }, 'adding Anthropic did not open its credential guide');
+            const links = walk(apiGuide).filter(w => w instanceof Gtk.LinkButton).map(w => w.uri);
+            check(links[0] === 'https://platform.claude.com/settings/organization' &&
+                links[1] === 'https://platform.claude.com/keys/admin-keys', 'organization prerequisite precedes Admin keys');
+            check(!walk(apiGuide).some(w => w instanceof Gtk.PasswordEntry), 'no credential input while reading the guide');
+            button(apiGuide, 'Cancel').emit('clicked');
+            check(latest().connectors.length === 0, 'cancelling the guide does not add a connector');
             modeSelector.selected = 1;
             const beforeAdd = new Set(latest().demo.connectors.map(entry => entry.id));
             button(accountPage, 'Add account').emit('clicked');

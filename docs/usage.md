@@ -93,7 +93,9 @@ in Plasma. You can also open GNOME Preferences using
    [import an older GNOME profile](#import-an-older-gnome-profile).
 3. Select the Live account list and choose **Add account**, then select a
    provider. If you add several accounts for the same provider, give each
-   connector a distinctive label.
+   connector a distinctive label. For OpenAI API, Anthropic API and Google AI
+   Studio, the setup shows the required credentials and links to the provider's
+   settings alongside the current step.
 4. Set the API key, use one of the [OAuth options](#oauth-and-local-tool-options)
    or link an existing vault credential. If the browser cannot return to Elfvision
    on its own, enter the requested callback address or authorization code in the
@@ -290,9 +292,12 @@ details.
 ## Provider capabilities and reporting
 
 See [Providers](providers.md) for API permissions, monetary semantics and supported
-endpoints. Connection icons distinguish API keys from OAuth 2. Gemini and Z.ai
-are deferred to future versions and do not appear in the provider selector. Demo includes synthetic templates for all listed
-providers; every demo connector is removable.
+endpoints. Connection icons distinguish API keys from OAuth 2. To add configured
+model limits to an OpenAI API account, open its settings and enter its OpenAI
+project ID. Clear the field to return to organization spending alone. To track
+Gemini quotas, add **Google AI Studio** in the Plasma or GNOME Accounts page and
+follow the guided Google Cloud setup. Demo includes synthetic templates for the
+supported providers.
 
 The theme picker describes each validated built-in theme's default background.
 Its transparency icon names the default material; its effects icon names motion

@@ -130,6 +130,12 @@ with subprocess.Popen(["./elfvision", "configure-service"], stdout=subprocess.DE
                                stdout=subprocess.DEVNULL, timeout=6)
                 wait_line(monitor.stdout, b"ConfigurationChanged")
                 assert any(row["providerId"] == "codex" for row in config("GetConfiguration")["connectors"])
+                current = config("GetConfiguration")
+                added = apply(current["revision"], "add", provider="gemini-api", value="123456789012")
+                gemini = next(row for row in added["connectors"] if row["providerId"] == "gemini-api")
+                assert gemini["projectId"] == "123456789012" and gemini["geminiSetup"] == "client"
+                repeated = apply(added["revision"], "add", provider="gemini-api", value=gemini["projectId"])
+                assert [row["id"] for row in repeated["connectors"] if row["providerId"] == "gemini-api"] == [gemini["id"]]
             finally:
                 monitor.terminate()
                 monitor.wait(timeout=6)

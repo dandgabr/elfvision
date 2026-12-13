@@ -64,6 +64,7 @@ QString authorizationHost(const QVariantMap &configuration, const QVariant &conn
         {u"codex"_s, u"auth.openai.com"_s},
         {u"claude"_s, u"claude.com"_s},
         {u"antigravity"_s, u"accounts.google.com"_s},
+        {u"gemini-api"_s, u"accounts.google.com"_s},
     };
     const auto connectors = configuration.value(u"connectors"_s).toList();
     for (const auto &entry : connectors) {
