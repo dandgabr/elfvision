@@ -219,6 +219,7 @@ the quota snapshots.
 | Problem | What to check |
 |---|---|
 | Elfvision is missing after installation | Sign out and back in. Enable Elfvision in GNOME Extensions, or add Elfvision in the Plasma widget picker. See the [installation steps](docs/install.md). |
+| Plasma widget fails to load after a system update (`Qt_6.x_PRIVATE_API` not found) | Qt minor upgrades change the private QML ABI used by compiled Plasma plugins. Re-run the KDE installer (or rebuild your source install) against the updated Qt and Plasma development packages, then restart Plasma or sign out and back in. See [First run and upgrades](docs/install.md#first-run-and-upgrades). |
 | The indicator asks to start a monitor | Open account settings and start the Demo or Live monitor in the same session. |
 | Browser sign-in asks for an OAuth client | Use the client configuration or import action for that provider. See [OAuth and local tool options](docs/usage.md#oauth-and-local-tool-options). |
 | A read-only tool credential is missing or expired | Sign in again in the provider tool, then refresh Elfvision. |
