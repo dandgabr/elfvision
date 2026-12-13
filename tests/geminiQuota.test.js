@@ -30,7 +30,8 @@ function setup({usage = series('usage', 20), limit = series('limit', 100), statu
                 ...(daily ? [{unit: '1/d/{project}/{model}', quotaBuckets: [{effectiveLimit: '100', dimensions: {model: 'gemini-example'}}]}] : []),
             ]}]}};
         const isUsage = decodeURIComponent(url).includes('/usage');
-        return {status: 200, json: {timeSeries: [isUsage ? usage : limit]}};
+        const rows = isUsage ? usage : limit;
+        return {status: 200, json: {timeSeries: Array.isArray(rows) ? rows : [rows]}};
     }};
     return {requests, provider: createGeminiQuotaProvider({projectNumber: '123456',
         now: () => now, http, tokens: {accessToken: async () => 'fixture-token'}})};
@@ -46,6 +47,25 @@ test('Gemini quota: reads a matching minute from Service Usage and Monitoring', 
     assertTrue(requests.slice(2).every(([url]) => decodeURIComponent(url).includes('project = "gemini-test-project"')));
     assertTrue(requests.every(([url, options]) => !url.includes('fixture-token') &&
         options.method === 'GET' && options.headers.Authorization === 'Bearer fixture-token'));
+});
+
+test('Gemini quota: keeps the highest comparable usage when more than 16 models report', async () => {
+    const models = Array.from({length: 17}, (_, index) => 'gemini-model-' + index);
+    const sample = (kind, value, model) => {
+        const row = series(kind, value);
+        row.metric.labels.model = model;
+        return row;
+    };
+    const {provider} = setup({
+        usage: models.map((model, index) => sample('usage', index === 16 ? 99 : index, model)),
+        limit: models.map(model => sample('limit', 100, model)),
+        quotaMetrics: [{metric, consumerQuotaLimits: [{unit: '1/min/{project}/{model}',
+            quotaBuckets: models.map(model => ({effectiveLimit: '100', dimensions: {model}}))}]}],
+    });
+    const {metrics} = await provider.fetch();
+    assertEqual(metrics.length, 16);
+    assertEqual(metrics[0].percentUsed, 99);
+    assertTrue(metrics[0].pool.name.includes(models[16]));
 });
 
 test('Gemini quota: project mismatch, stale points and mismatched limits never produce percentages', async () => {

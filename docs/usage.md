@@ -295,8 +295,9 @@ See [Providers](providers.md) for API permissions, monetary semantics and suppor
 endpoints. Connection icons distinguish API keys from OAuth 2. To add configured
 model limits to an OpenAI API account, open its settings and enter its OpenAI
 project ID. Clear the field to return to organization spending alone. To track
-Gemini quotas, add **Google AI Studio** in Accounts and follow the guided Google
-Cloud setup. Demo includes synthetic templates for the supported providers.
+Gemini quotas, add **Google AI Studio** in the Plasma or GNOME Accounts page and
+follow the guided Google Cloud setup. Demo includes synthetic templates for the
+supported providers.
 
 The theme picker describes each validated built-in theme's default background.
 Its transparency icon names the default material; its effects icon names motion

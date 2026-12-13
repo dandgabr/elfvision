@@ -56,7 +56,9 @@ Elfvision extension in every session, import its profile with
 `./elfvision bind CONNECTOR`. For a new profile, use `./elfvision add PROVIDER`
 and authorize the returned connector using `key` or `connect`. API keys entered
 at the terminal are hidden. Use `key CONNECTOR --stdin` for explicit automation.
-The TUI lists connectors and provides account actions under **Accounts**.
+The TUI lists connectors and provides account actions under **Accounts**. For
+Google AI Studio, add the connector in the Plasma or GNOME Accounts page to
+enter the Cloud project number and complete OAuth setup.
 
 For Antigravity OAuth configuration, run
 `python3 -I tools/import-client-ids.py antigravity` from the checkout or
