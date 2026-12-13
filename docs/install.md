@@ -110,6 +110,13 @@ added for its plugin path so Plasma loads the packaged widget.
   out and back in to load the updated code. Live resumes with the existing
   profile and vault bindings when **Start Live monitoring at login** is enabled.
   If the vault starts locked, the monitor retries after it becomes available.
+- On KDE Plasma, a system upgrade to a new Qt minor version (for example Qt 6.11
+  to 6.12) breaks the private QML ABI (`Qt_6.x_PRIVATE_API`) of the previously
+  compiled native plugin, and Plasma reports an invalid package or missing
+  library version. Re-run `./install.sh` from the extracted KDE archive (or
+  rebuild and reinstall your source build against the updated Qt and Plasma
+  development packages), then restart Plasma (`systemctl --user restart
+  plasma-plasmashell.service`) or sign out and back in.
 
 OpenRouter and Cursor are unavailable in this version. Existing records and vault
 bindings stay in the profile and do not count against the active connector
